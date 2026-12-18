@@ -1869,9 +1869,9 @@
       </div>
       <div id="comm-preset-edit-list" class="comm-preset-edit-list"></div>
     </div>
-    <div class="widget-body" style="position:relative;">
-      <div class="pane-scroll">
-        <div id="comm-list-box"></div>
+    <div class="widget-body" style="position:relative;display:flex;flex-direction:column;overflow:hidden;">
+      <div id="comm-list-box" style="flex:1;overflow-y:auto;min-height:60px;"></div>
+      <div class="pane-scroll" style="flex:0 0 auto;overflow:visible;">
         <div style="display:flex;gap:6px;margin:6px 0;">
           <input id="comm-msg-input" class="tool-btn" style="flex:1;text-align:left;" placeholder="전체 칭찬·응원 메시지 입력..." />
           <button id="btn-comm-send" class="tool-btn active">보내기</button>
@@ -3363,7 +3363,7 @@
     box.innerHTML = '';
     const msgs = state.commMessages || [];
     const startIdx = Math.max(0, msgs.length - 20);
-    for (let i = msgs.length - 1; i >= startIdx; i--) {
+    for (let i = startIdx; i < msgs.length; i++) {
       const m = msgs[i];
       const text = typeof m === 'string' ? m : (m && m.text) || '';
       const d = document.createElement('div');
@@ -3385,6 +3385,7 @@
       });
       box.appendChild(d);
     }
+    box.scrollTop = box.scrollHeight;
   }
   // === 10. QR 연결 ===
   function getAppBaseUrl() {
