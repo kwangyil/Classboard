@@ -556,6 +556,8 @@
 #sheetbar.show { display: flex; }
 
 /* 모둠 단계/피드백 보조 바 */
+#w-groups .widget-body { padding-top: 34px; }
+#w-groups.tools-open .widget-body { padding-top: 4px; }
 .group-stage-bar { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px 8px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
 .grp-pill {
   display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
@@ -1196,7 +1198,8 @@
 .submit-fb-inline.open { display: flex; }
 
 /* 3. QR 크게 보기 & 커스텀 주소 */
-#qr-big-modal .modal-box, .modal-card { max-width: 460px; text-align: center; }
+#qr-big-modal .modal-box { max-width: 460px; text-align: center; }
+.modal-card { padding: 18px; }
 #qr-big-img { width: min(340px, 78vw); height: min(340px, 78vw); border: 1px solid #cbd5e1; border-radius: 14px; background: #fff; margin: 8px auto; display: block; }
 
 /* 5. 화상기: 실시간 크게 보기 + 줌 + 방향 고정 + 사진 편집/비교 */
@@ -1450,7 +1453,7 @@
       <span id="fb-sync-badge" style="font-size:10.5px;font-weight:700;color:#0369a1;">☁️ 자동동기화</span>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
     </div>
-    <div class="widget-body" style="display:flex;flex-direction:column;padding:34px 0 0;overflow:hidden;">
+    <div class="widget-body" style="display:flex;flex-direction:column;padding:0;overflow:hidden;">
       <div id="group-stage-bar" class="group-stage-bar" style="display:none;"></div>
       <div id="roster-grid" class="group-board"></div>
       <div id="fb-preset-bar" class="fb-preset-bar"></div>
@@ -4234,11 +4237,11 @@
             box.removeEventListener('pointermove', onM);
             box.removeEventListener('pointerup', onU);
             if ((Math.abs(tb.x - ox) > 2 || Math.abs(tb.y - oy) > 2) && window.__cbPushUndo) {
-              const nx = tb.x, ny = tb.y, sIdx = state.sceneIdx;
+              const nx = tb.x, ny = tb.y, sIdx = state.sceneIdx, pIdx = state.scenes[sIdx] ? (state.scenes[sIdx].pageIdx || 0) : 0;
               window.__cbPushUndo({
                 label: '글상자 이동',
-                undo: () => { tb.x = ox; tb.y = oy; state.sceneIdx = sIdx; window.__cbRefreshBoard(); },
-                redo: () => { tb.x = nx; tb.y = ny; state.sceneIdx = sIdx; window.__cbRefreshBoard(); }
+                undo: () => { tb.x = ox; tb.y = oy; state.sceneIdx = sIdx; if (state.scenes[sIdx]) state.scenes[sIdx].pageIdx = pIdx; window.__cbRefreshBoard(); },
+                redo: () => { tb.x = nx; tb.y = ny; state.sceneIdx = sIdx; if (state.scenes[sIdx]) state.scenes[sIdx].pageIdx = pIdx; window.__cbRefreshBoard(); }
               });
             }
             persistLocal();
@@ -6545,7 +6548,8 @@
   });
   function renderMediaBlob(blob, label) {
     const box = document.getElementById('media-preview-box');
-    const url = URL.createObjectURL(blob);
+    if (window.__cbMediaUrl) URL.revokeObjectURL(window.__cbMediaUrl);
+    const url = URL.createObjectURL(blob); window.__cbMediaUrl = url;
     const mime = blob.type || '';
     if (mime.startsWith('video/')) {
       box.innerHTML = `<div style="font-size:11px;font-weight:800;margin-bottom:4px;">🎬 ${escHtml(label || '동영상')}</div><video src="${url}" controls style="width:100%;max-height:260px;border-radius:8px;background:#000;"></video>`;
