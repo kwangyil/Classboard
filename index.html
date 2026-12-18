@@ -6873,7 +6873,13 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   });
-  document.getElementById('btn-send-gas').addEventListener('click', async () => {
+  document.getElementById('btn-send-gas').addEventListener('click', async (ev) => {
+    const __btn = ev.currentTarget; const __orig = __btn.textContent;
+    __btn.disabled = true; __btn.textContent = '⏳ 전송 중... (수십 초 걸릴 수 있어요)';
+    showToast('☁️ 드라이브·시트로 전송 중...');
+    try { await __sendGasInner(); } finally { __btn.disabled = false; __btn.textContent = __orig; }
+  });
+  async function __sendGasInner() {
     const modeOpt = document.querySelector('input[name="saveModeOpt"]:checked');
     const overwrite = !(modeOpt && modeOpt.value === 'new');
     if (!overwrite) state.lessonId = 'LSN_' + Date.now();
