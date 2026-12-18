@@ -4740,7 +4740,7 @@
           sttProvider: provider,
           sttApiKey: state.sttApiKey || ''
         });
-        const finalText = txt || ((r && r.text && !r.text.includes('확인필요')) ? r.text : '') || '[음성녹음됨 - 전사 실패. 브라우저 전사 결과 없음]';
+        const finalText = txt || ((r && r.text && !r.text.includes('확인필요')) ? r.text : '') || '[음성녹음됨 - 전사 실패' + (window._cbRecogErr ? ': ' + window._cbRecogErr : '') + ']';
         state.voiceNotes.push({ scope, ai: provider, targetName: stuVal, text: finalText, driveUrl: (r && r.audioUrl) || '' });
         if (scope === 'private') {
           state.feedbacks.push({ id: 'fb_v_' + Date.now(), className: state.selectedClass, targetType, targetName, visibility: 'private', text: finalText });
@@ -4797,7 +4797,7 @@
           if (SR) {
             const rec = new SR(); rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = true;
             rec.onresult = (ev) => { for (let i = ev.resultIndex; i < ev.results.length; i++) window._cbRecogText = Array.from(ev.results).map(r => r[0].transcript).join(' '); };
-            rec.onerror = () => {};
+            rec.onerror = (e) => { window._cbRecogErr = e.error || ''; };
             rec.start(); window._cbRecog = rec;
           }
         } catch (_) {}
