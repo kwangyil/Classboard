@@ -629,13 +629,13 @@
 .info-card { font-size: calc(12.5px * var(--w-scale)); }
 /* === [2단계] 긍정 소통 카드 드래그 + 피드백 프리셋 + 설문 빠른양식 === */
 .comm-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
   gap: 5px; margin-bottom: 8px;
 }
 .comm-card {
   position: relative; padding: 6px 5px; border-radius: 9px;
   border: 1.5px solid #cbd5e1; background: #fff; text-align: center;
-  font-size: calc(11.5px * var(--w-scale, 1)); font-weight: 800;
+  font-size: 12px; font-weight: 800;
   cursor: grab; touch-action: none; transition: transform 0.12s, border-color 0.12s;
 }
 .comm-card.dragging { opacity: 0.45; transform: scale(0.95); }
@@ -1868,13 +1868,13 @@
     </div>
     <div class="widget-body" style="position:relative;">
       <div class="pane-scroll">
-        <div style="font-size:11px;color:#64748b;font-weight:700;">💡 친구 카드를 내(또는 받을 친구) 카드 위로 끌어다 놓으세요</div>
-        <div id="comm-card-grid" class="comm-grid"></div>
-        <div style="display:flex;gap:6px;">
+        <div id="comm-list-box"></div>
+        <div style="display:flex;gap:6px;margin:6px 0;">
           <input id="comm-msg-input" class="tool-btn" style="flex:1;text-align:left;" placeholder="전체 칭찬·응원 메시지 입력..." />
           <button id="btn-comm-send" class="tool-btn active">보내기</button>
         </div>
-        <div id="comm-list-box"></div>
+        <div style="font-size:11px;color:#64748b;font-weight:700;">💡 친구 카드를 내(또는 받을 친구) 카드 위로 끌어다 놓으세요</div>
+        <div id="comm-card-grid" class="comm-grid"></div>
       </div>
       <div id="comm-send-popup" class="comm-popup">
         <div id="comm-popup-title" style="font-weight:900;font-size:14px;color:#be185d;"></div>
