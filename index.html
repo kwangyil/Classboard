@@ -1643,11 +1643,11 @@
       <button id="btn-poll-reset" class="tool-btn">🗑️ 초기화</button>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
     </div>
-    <div class="widget-body" style="display:flex;flex-direction:column;overflow:hidden;">
+    <div class="widget-body" style="display:flex;flex-direction:column;overflow-y:auto;">
       <div id="poll-q-display" style="padding:6px 10px;font-weight:800;font-size:15px;">오늘 수업 활동은 어땠나요?</div>
       <div id="poll-remote-badge" style="padding:0 10px 4px;font-size:11.5px;color:#0369a1;display:none;"></div>
       <div id="poll-qr-box" style="display:none;text-align:center;padding:4px 10px;">
-        <img id="poll-qr-img" alt="설문 QR" style="width:170px;height:170px;background:#fff;border-radius:10px;" />
+        <img id="poll-qr-img" alt="설문 QR" style="width:120px;height:120px;background:#fff;border-radius:10px;" />
         <div style="font-size:11.5px;font-weight:800;color:#0369a1;">폰으로 찍어 투표하세요</div>
       </div>
       <div id="poll-touch-grid" class="poll-touch-grid"></div>
@@ -7130,7 +7130,7 @@
   gear.addEventListener('click',function(){set.style.display=set.style.display==='none'?'flex':'none';});
   body.insertBefore(top, body.firstChild);
   var bottom=document.createElement('div');
-  bottom.style.cssText='display:flex;gap:5px;padding:6px 10px;';
+  bottom.style.cssText='display:flex;gap:5px;padding:6px 10px;position:sticky;bottom:0;background:#e8edf3;';
   ['btn-poll-remote-create','btn-poll-remote-fetch','btn-poll-touch-undo','btn-poll-reveal','btn-poll-reset'].forEach(function(id){var e=el(id); if(e){e.style.flex='1';e.style.height='34px';e.style.whiteSpace='nowrap';bottom.appendChild(e);}});
   body.appendChild(bottom);
 })();
