@@ -1774,13 +1774,16 @@
     <div class="w-drawer">
       <button id="btn-cam-start" class="tool-btn active">▶ 카메라</button>
       <button id="btn-cam-peer" class="tool-btn success-tool">📡 무선 연결</button>
+      <button id="btn-cam-snap" class="tool-btn">📸 사진찍기</button>
+      <button id="btn-cam-more" class="tool-btn" onclick="document.getElementById('cam-more-row').style.display=document.getElementById('cam-more-row').style.display==='none'?'flex':'none'">⚙️</button>
+      <span id="cam-more-row" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;">
       <button id="btn-cam-orient" class="tool-btn" title="카메라 방향 직접 고정(기본 가로)">🔄 가로 고정</button>
       <span class="w-opacity-wrap" title="실시간 화면 확대">확대<input type="range" id="cam-zoom-range" min="100" max="300" value="100" /><span id="cam-zoom-val" style="min-width:34px;">1.0x</span></span>
-      <button id="btn-cam-snap" class="tool-btn">📸 사진찍기</button>
       <button id="btn-cam-snap-save" class="tool-btn">☁️ 저장</button>
       <button id="btn-cam-to-board" class="tool-btn">🖼️ 판서 띄우기</button>
       <button id="btn-cam-snapshots" class="tool-btn">🗂️ 최근 스냅샷</button>
       <button id="btn-cam-stop" class="tool-btn">■ 끄기</button>
+      </span>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
     </div>
     <div class="widget-body" style="display:flex;flex-direction:column;overflow:hidden;">
