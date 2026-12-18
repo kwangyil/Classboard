@@ -4740,7 +4740,7 @@
           sttProvider: provider,
           sttApiKey: state.sttApiKey || ''
         });
-        const finalText = txt || ((r && r.text && !r.text.includes('확인필요')) ? r.text : '') || '[음성녹음됨 - 전사 실패. 설정에서 Groq 키 확인]';
+        const finalText = txt || ((r && r.text && !r.text.includes('확인필요')) ? r.text : '') || '[음성녹음됨 - 전사 실패. 브라우저 전사 결과 없음]';
         state.voiceNotes.push({ scope, ai: provider, targetName: stuVal, text: finalText, driveUrl: (r && r.audioUrl) || '' });
         if (scope === 'private') {
           state.feedbacks.push({ id: 'fb_v_' + Date.now(), className: state.selectedClass, targetType, targetName, visibility: 'private', text: finalText });
@@ -4780,9 +4780,10 @@
           player.src = url;
           player.style.display = 'block';
           const fr = new FileReader();
-          fr.onloadend = () => {
+          fr.onloadend = async () => {
             const b64 = String(fr.result || '').split(',')[1] || '';
             try { if (window._cbRecog) window._cbRecog.stop(); } catch (_) {}
+            await new Promise(r => setTimeout(r, 900));
             const memoTxt = (document.getElementById('voice-memo-input') && document.getElementById('voice-memo-input').value.trim()) || (window._cbRecogText || '').trim();
             if (document.getElementById('voice-memo-input')) document.getElementById('voice-memo-input').value = '';
             saveVoiceRecord(memoTxt, b64, mime);
@@ -4794,8 +4795,8 @@
         try {
           const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (SR) {
-            const rec = new SR(); rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = false;
-            rec.onresult = (ev) => { for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) window._cbRecogText += ev.results[i][0].transcript + ' '; };
+            const rec = new SR(); rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = true;
+            rec.onresult = (ev) => { for (let i = ev.resultIndex; i < ev.results.length; i++) window._cbRecogText = Array.from(ev.results).map(r => r[0].transcript).join(' '); };
             rec.onerror = () => {};
             rec.start(); window._cbRecog = rec;
           }
@@ -5435,7 +5436,7 @@
         tfbRec.onstop = () => {
           const blob = new Blob(tfbChunks, { type: tfbRec.mimeType || 'audio/webm' });
           const fr = new FileReader();
-          fr.onloadend = () => { tfbB64 = String(fr.result || '').split(',')[1] || ''; };
+          fr.onloadend = async () => { tfbB64 = String(fr.result || '').split(',')[1] || ''; };
           fr.readAsDataURL(blob);
           st.getTracks().forEach(t => t.stop());
           if (tfbStt) { try { tfbStt.stop(); } catch (_) {} tfbStt = null; }
