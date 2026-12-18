@@ -6488,7 +6488,7 @@
     if (!txt) return;
     state.commMessages.push({
       id: 'cm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-      text: `${(state.selectedClass || '').replace('-', '학년 ')}반 ${txt}`
+      text: `선생님 → ${state.selectedClass}: "${txt}"`
     });
     inp.value = '';
     persistLocal(); renderComm();
