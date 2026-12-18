@@ -1054,6 +1054,250 @@
 }
 .comm-msg-del:hover { color: #dc2626; }
 .comm-preset-edit-list { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+
+/* === 3차 디자인 통일 · 전자칠판 터치 최적화 · 신규 UI 스타일 === */
+:root {
+  --cb-primary: #2563eb;
+  --cb-primary-dark: #1d4ed8;
+  --cb-success: #16a34a;
+  --cb-warn: #d97706;
+  --cb-danger: #dc2626;
+  --cb-surface: #ffffff;
+  --cb-surface-sub: #f8fafc;
+  --cb-border: #cbd5e1;
+}
+/* 9. 디자인 통일 + 전자칠판 터치 기준 버튼 확대 + 위젯 머리 단순화 */
+.widget {
+  border: 1.5px solid rgba(148, 163, 184, 0.65);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.36);
+}
+.w-float-bar {
+  top: 5px;
+  left: 6px;
+  right: 6px;
+  gap: 4px;
+}
+.w-pill, .w-act-pill {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.w-act-pill { width: 32px; padding: 0; font-size: 13px; }
+/* 위젯 머리 단순화: 접기/고정은 위젯 제어 메뉴(오른쪽 상단 꾹 누르기/우클릭)로 일원화하고 핵심 버튼만 노출 */
+.w-float-bar .w-pin-btn,
+.w-float-bar .w-min-btn { display: none; }
+.widget.pinned .w-float-bar .w-pin-btn { display: inline-flex; }
+.widget.minimized .w-float-bar .w-min-btn { display: inline-flex; }
+.widget-body { padding-top: 42px; }
+.w-drawer { padding: 44px 8px 7px 8px; gap: 6px; background: var(--cb-surface-sub); }
+.tool-btn {
+  height: 33px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--cb-border);
+  background: var(--cb-surface);
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+}
+.tool-btn:active { transform: scale(0.97); }
+.tool-btn.active { background: var(--cb-primary); color: #fff; border-color: var(--cb-primary-dark); }
+.tool-btn.success-tool { background: var(--cb-success); color: #fff; border-color: #15803d; }
+.tool-btn.warn-tool { background: var(--cb-warn); color: #fff; border-color: #b45309; }
+.tool-btn.danger-tool { background: var(--cb-danger); color: #fff; border-color: #b91c1c; }
+.icon-btn {
+  min-width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+.icon-btn .dock-lbl { font-size: 9.5px; margin-top: 2px; }
+.info-pill-btn { height: 32px; padding: 0 11px; border-radius: 8px; font-size: 12.5px; }
+
+/* 1. 음성 위젯 단순화 */
+.voice-top-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+.voice-rec-btn {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: none;
+  background: #16a34a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.voice-rec-btn.recording {
+  background: #dc2626;
+  animation: cbPulse 1s infinite;
+}
+.voice-item-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.voice-del-btn {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-weight: 900;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.voice-del-btn:hover { color: #dc2626; }
+
+/* 2. 제출함: 미제출 학생 + 크게 보기 + 피드백 연결 */
+.submit-missing-bar {
+  padding: 6px 10px;
+  background: #fffbeb;
+  border-bottom: 1px solid #fde68a;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #92400e;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.missing-stu-chip {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 800;
+}
+.submit-fb-inline {
+  display: none;
+  gap: 4px;
+  margin-top: 6px;
+  align-items: center;
+}
+.submit-fb-inline.open { display: flex; }
+
+/* 3. QR 크게 보기 & 커스텀 주소 */
+#qr-big-modal .modal-box { max-width: 460px; text-align: center; }
+#qr-big-img { width: min(340px, 78vw); height: min(340px, 78vw); border: 1px solid #cbd5e1; border-radius: 14px; background: #fff; margin: 8px auto; display: block; }
+
+/* 5. 화상기: 실시간 크게 보기 + 줌 + 방향 고정 + 사진 편집/비교 */
+.cam-stage {
+  position: relative;
+  width: 100%;
+  flex: 1 1 240px;
+  min-height: 220px;
+  background: #0f172a;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#cam-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: center center;
+  transition: transform 0.15s ease;
+}
+.cam-snap-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0f172a;
+  margin-top: 6px;
+}
+.cam-snap-canvas {
+  width: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+.cam-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 6px;
+}
+.cam-compare-grid img {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #0f172a;
+}
+
+/* 7. 배치 메뉴 팝업 */
+#layout-menu-popup {
+  position: fixed;
+  bottom: 58px;
+  right: 14px;
+  z-index: 19600;
+  min-width: 220px;
+  background: rgba(15, 23, 42, 0.97);
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 14px 32px rgba(0,0,0,0.45);
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+}
+#layout-menu-popup.open { display: flex; }
+
+/* 8. 설정 탭 구분 */
+.settings-tabs {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+.settings-tab-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.settings-tab-btn.active {
+  background: #2563eb;
+  color: #fff;
+  border-color: #1d4ed8;
+}
+.settings-pane { display: none; flex-direction: column; gap: 10px; }
+.settings-pane.active { display: flex; }
+.pin-warn-box {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+}
 </style>
 </head>
 <body>
@@ -1400,12 +1644,12 @@
     </div>
     <div class="resize-handle"></div>
   </section>
-  <!-- 8. 음성 기록 (교사 녹음 + 전사/메모 + 서버 수합 조회) -->
+  <!-- 8. 음성 기록 (원버튼 녹음·자동 Groq 전사·학생 연결·자동 수합·즉시 목록 노출) -->
   <section id="w-voice" class="widget hidden" data-wname="음성 기록">
     <div class="w-float-bar">
       <div class="w-pill w-pill-drag"><span>⋮⋮</span><span>🎙️ 음성</span></div>
       <div class="w-pill-group">
-        <button class="w-pill w-pill-tools">🎛️</button>
+        <button class="w-pill w-pill-tools" title="음성 설정(공개/비공개·전사)">🎛️</button>
         <button class="w-act-pill w-pin-btn" title="위치 고정">📌</button>
         <button class="w-act-pill w-min-btn" title="접기">–</button>
         <button class="w-act-pill w-max-btn">⛶</button>
@@ -1413,40 +1657,31 @@
       </div>
     </div>
     <div class="w-drawer">
-      <select id="voice-scope-select" class="tool-btn">
-        <option value="public">📢 공개 칭찬/발표</option>
+      <select id="voice-scope-select" class="tool-btn" title="공개/비공개 설정">
+        <option value="public">📢 공개 기록</option>
         <option value="private">🔒 비공개 관찰 메모</option>
       </select>
-      <select id="voice-ai-select" class="tool-btn">
-        <option value="none">전사: 드라이브 보관만</option>
-        <option value="gemini">전사: 무료 Gemini</option>
-        <option value="groq">전사: 무료 Groq</option>
-      </select>
-      <button id="btn-voice-rec" class="tool-btn success-tool">● 교사 녹음</button>
-      <button id="btn-voice-stop" class="tool-btn warn-tool">■ 중지</button>
-      <button id="btn-voice-server-load" class="tool-btn active">🔄 학생 음성 수합</button>
+      <span class="tool-btn" style="cursor:default;background:#f1f5f9;">🤖 전사: Groq 자동</span>
+      <span id="voice-autosync-badge" style="font-size:11px;font-weight:700;color:#0369a1;">☁️ 학생음성 자동수합</span>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
     </div>
-    <div class="widget-body">
-      <div class="pane-scroll">
-        <div class="info-card">
-          <div style="font-weight:800;margin-bottom:4px;">교사·학생 음성 피드백 / 관찰 메모</div>
-          <div id="voice-status-text" style="color:#334155;">녹음 버튼을 누르거나 학생 음성 QR(?mode=voice)로 수합할 수 있습니다.</div>
-          <audio id="voice-audio-player" controls style="width:100%;margin-top:6px;display:none;"></audio>
-          <div style="display:flex;gap:6px;margin-top:6px;">
-            <input id="voice-memo-input" class="tool-btn" style="flex:1;text-align:left;" placeholder="음성 전사 텍스트 또는 관찰 메모..." />
-            <button id="btn-voice-save-memo" class="tool-btn active">메모 저장</button>
-          </div>
-        </div>
-        <div id="voice-items-box"></div>
+    <div class="widget-body" style="display:flex;flex-direction:column;overflow:hidden;">
+      <div class="voice-top-bar">
+        <button id="btn-voice-toggle" class="voice-rec-btn">● 녹음 시작</button>
+        <select id="voice-student-select" class="tool-btn" style="max-width:130px;" title="대상 학생 연결"></select>
+        <input id="voice-memo-input" class="tool-btn" style="flex:1;min-width:110px;text-align:left;" placeholder="직접 메모 입력..." />
+        <button id="btn-voice-save-memo" class="tool-btn active">저장</button>
       </div>
+      <div id="voice-status-text" style="padding:4px 10px;font-size:11.5px;color:#475569;background:#f8fafc;border-bottom:1px solid #e2e8f0;">녹음 버튼을 누르면 시작, 다시 누르면 종료 후 Groq로 자동 전사됩니다.</div>
+      <audio id="voice-audio-player" controls style="width:100%;display:none;flex:0 0 auto;"></audio>
+      <div id="voice-items-box" class="pane-scroll" style="flex:1;"></div>
     </div>
     <div class="resize-handle"></div>
   </section>
-  <!-- 9. 학생 제출함 -->
+  <!-- 9. 학생 제출함 (미제출 표시 + 크게 보기 + 피드백 연결 + 자동 새로고침) -->
   <section id="w-submit" class="widget hidden" data-wname="학생 제출함">
     <div class="w-float-bar">
-      <div class="w-pill w-pill-drag"><span>⋮⋮</span><span>📥 제출함</span></div>
+      <div class="w-pill w-pill-drag"><span>⋮⋮</span><span>📥 제출함</span><span id="submit-stat-pill">0건</span></div>
       <div class="w-pill-group">
         <button class="w-pill w-pill-tools">🎛️</button>
         <button class="w-act-pill w-pin-btn" title="위치 고정">📌</button>
@@ -1456,17 +1691,19 @@
       </div>
     </div>
     <div class="w-drawer">
-      <button id="btn-submit-refresh" class="tool-btn active">🔄 제출물 불러오기</button>
+      <button id="btn-submit-refresh" class="tool-btn active">🔄 새로고침</button>
+      <label class="tool-btn"><input id="chk-submit-auto" type="checkbox" checked />자동 새로고침</label>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
     </div>
-    <div class="widget-body">
-      <div id="submit-items-box" class="pane-scroll">
-        <div class="info-card">Apps Script 웹앱이 연결되면 [제출물 불러오기]로 학생 제출 목록을 볼 수 있습니다.</div>
+    <div class="widget-body" style="display:flex;flex-direction:column;overflow:hidden;">
+      <div id="submit-missing-bar" class="submit-missing-bar" style="display:none;"></div>
+      <div id="submit-items-box" class="pane-scroll" style="flex:1;">
+        <div class="info-card">제출함을 열면 자동으로 오늘 제출 목록을 불러옵니다.</div>
       </div>
     </div>
     <div class="resize-handle"></div>
   </section>
-  <!-- 10. QR 연결 (수업 접속 / 음성 제출 / 설문 참여) -->
+  <!-- 10. QR 연결 (수업/음성/설문/교사 + 임의 웹주소 + 자주 쓰는 주소 저장 + 크게 보기) -->
   <section id="w-qr" class="widget hidden" data-wname="QR 연결">
     <div class="w-float-bar">
       <div class="w-pill w-pill-drag"><span>⋮⋮</span><span>📱 QR</span></div>
@@ -1479,23 +1716,34 @@
       </div>
     </div>
     <div class="w-drawer">
-      <button id="btn-qr-mode-normal" class="tool-btn active">수업 접속 QR</button>
-      <button id="btn-qr-mode-voice" class="tool-btn">🎙️ 음성 제출 QR</button>
-      <button id="btn-qr-mode-poll" class="tool-btn">📊 설문 QR</button>
-      <button id="btn-qr-mode-teacher" class="tool-btn">🧑‍🏫 교사 피드백 QR</button>
+      <button id="btn-qr-mode-normal" class="tool-btn active">수업 접속</button>
+      <button id="btn-qr-mode-voice" class="tool-btn">🎙️ 음성</button>
+      <button id="btn-qr-mode-poll" class="tool-btn">📊 설문</button>
+      <button id="btn-qr-mode-teacher" class="tool-btn">🧑‍🏫 교사</button>
+      <button id="btn-qr-mode-custom" class="tool-btn">🌐 웹주소</button>
+      <div id="qr-custom-row" style="display:flex;gap:4px;align-items:center;width:100%;flex-wrap:wrap;">
+        <input id="qr-custom-url-input" class="tool-btn" style="flex:1;min-width:130px;text-align:left;" placeholder="https://... 아무 웹 주소 입력" />
+        <button id="btn-qr-custom-apply" class="tool-btn active">띄우기</button>
+        <button id="btn-qr-save-url" class="tool-btn" title="자주 쓰는 주소로 저장">⭐저장</button>
+        <select id="qr-saved-select" class="tool-btn" style="max-width:130px;" title="자주 쓰는 주소"></select>
+        <button id="btn-qr-del-url" class="tool-btn" title="선택한 저장 주소 삭제">🗑️</button>
+      </div>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
     </div>
     <div class="widget-body">
       <div class="pane-scroll" style="align-items:center;text-align:center;">
         <div id="qr-title-label" style="font-weight:800;">모바일 수업 접속 QR</div>
-        <img id="qr-img" alt="QR Code" style="width:154px;height:154px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;" />
+        <img id="qr-img" alt="QR Code" title="눌러서 크게 보기" style="width:168px;height:168px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;cursor:pointer;" />
         <div id="qr-url-text" style="font-size:11px;color:#475569;word-break:break-all;"></div>
-        <button id="btn-qr-copy" class="tool-btn active">📋 주소 복사</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+          <button id="btn-qr-big" class="tool-btn active">🔍 크게 보기</button>
+          <button id="btn-qr-copy" class="tool-btn">📋 주소 복사</button>
+        </div>
       </div>
     </div>
     <div class="resize-handle"></div>
   </section>
-  <!-- 11. 실물화상기 / 스냅샷 / PeerJS 무선 스트리밍 -->
+  <!-- 11. 실물화상기 (실시간 크게 + 줌 + 방향 고정 + 글씨 진하게/회전/이름가리기/2장비교) -->
   <section id="w-cam" class="widget hidden" data-wname="실물화상기">
     <div class="w-float-bar">
       <div class="w-pill w-pill-drag"><span>⋮⋮</span><span>📷 실물화상기</span></div>
@@ -1508,18 +1756,22 @@
       </div>
     </div>
     <div class="w-drawer">
-      <button id="btn-cam-start" class="tool-btn active">▶ 카메라 켜기</button>
+      <button id="btn-cam-start" class="tool-btn active">▶ 카메라</button>
       <button id="btn-cam-peer" class="tool-btn success-tool">📡 무선 연결</button>
-      <button id="btn-cam-snap" class="tool-btn">📸 스냅샷</button>
-      <button id="btn-cam-snap-save" class="tool-btn">☁️ 스냅샷 저장</button>
+      <button id="btn-cam-orient" class="tool-btn" title="카메라 방향 직접 고정(기본 가로)">🔄 가로 고정</button>
+      <span class="w-opacity-wrap" title="실시간 화면 확대">확대<input type="range" id="cam-zoom-range" min="100" max="300" value="100" /><span id="cam-zoom-val" style="min-width:34px;">1.0x</span></span>
+      <button id="btn-cam-snap" class="tool-btn">📸 사진찍기</button>
+      <button id="btn-cam-snap-save" class="tool-btn">☁️ 저장</button>
       <button id="btn-cam-to-board" class="tool-btn">🖼️ 판서 띄우기</button>
       <button id="btn-cam-snapshots" class="tool-btn">🗂️ 최근 스냅샷</button>
       <button id="btn-cam-stop" class="tool-btn">■ 끄기</button>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
     </div>
-    <div class="widget-body">
-      <div class="pane-scroll">
-        <video id="cam-video" autoplay playsinline muted style="width:100%;max-height:190px;background:#0f172a;border-radius:8px;"></video>
+    <div class="widget-body" style="display:flex;flex-direction:column;overflow:hidden;">
+      <div class="pane-scroll" style="flex:1;">
+        <div class="cam-stage">
+          <video id="cam-video" autoplay playsinline muted></video>
+        </div>
         <div id="cam-peer-panel" class="peer-box" style="display:none;">
           <div id="cam-peer-status" style="font-weight:800;color:#0f766e;">무선 수신 대기 중...</div>
           <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
@@ -1530,13 +1782,21 @@
             </div>
           </div>
         </div>
+        <div id="cam-snap-tools" style="display:none;flex-wrap:wrap;gap:5px;align-items:center;padding:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;">
+          <button id="btn-cam-sharp" class="tool-btn">🖋️ 글씨 진하게</button>
+          <button id="btn-cam-rot" class="tool-btn">↻ 90° 회전</button>
+          <button id="btn-cam-mask-mode" class="tool-btn">⬛ 이름 가리기</button>
+          <button id="btn-cam-mask-clear" class="tool-btn">가림 해제</button>
+          <button id="btn-cam-compare" class="tool-btn">🆚 2장 비교</button>
+        </div>
         <div id="cam-snap-preview"></div>
+        <div id="cam-compare-box" style="display:none;"></div>
         <div id="cam-snapshots-box" style="margin-top:6px;"></div>
       </div>
     </div>
     <div class="resize-handle"></div>
   </section>
-  <!-- 12. 수업 매체 -->
+  <!-- 12. 수업 매체 (웹 링크 + 이 기기 파일 불러오기 + 폰에서 파일 보내기) -->
   <section id="w-media" class="widget hidden" data-wname="수업 매체">
     <div class="w-float-bar">
       <div class="w-pill w-pill-drag"><span>⋮⋮</span><span>🎬 매체</span></div>
@@ -1549,15 +1809,28 @@
       </div>
     </div>
     <div class="w-drawer">
+      <button id="btn-media-local-file" class="tool-btn active">💻 이 기기 파일</button>
+      <button id="btn-media-phone-send" class="tool-btn success-tool">📱 폰에서 파일 보내기</button>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
     </div>
     <div class="widget-body">
       <div class="pane-scroll">
-        <div style="display:flex;gap:6px;">
-          <input id="media-url-input" class="tool-btn" style="flex:1;text-align:left;" placeholder="유튜브 또는 이미지·웹 링크 붙여넣기..." />
-          <button id="btn-media-load" class="tool-btn active">불러오기</button>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <input id="media-url-input" class="tool-btn" style="flex:1;min-width:140px;text-align:left;" placeholder="유튜브·이미지·웹 링크 붙여넣기..." />
+          <button id="btn-media-load" class="tool-btn active">링크 열기</button>
         </div>
-        <div id="media-preview-box" class="info-card">링크를 입력하거나 안내/자료 링크를 열어 보세요.</div>
+        <input id="file-media-local" type="file" accept="image/*,video/*" style="display:none;" />
+        <div id="media-phone-panel" class="peer-box" style="display:none;">
+          <div id="media-phone-status" style="font-weight:800;color:#0f766e;">📱 폰에서 이미지·동영상 수신 대기 중...</div>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
+            <img id="media-phone-qr" alt="폰 매체 전송 QR" style="width:96px;height:96px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;" />
+            <div style="flex:1;word-break:break-all;font-size:11px;color:#475569;">
+              <div>휴대폰으로 QR을 찍고 사진·동영상을 선택하면 전자칠판에 바로 뜹니다.</div>
+              <div id="media-phone-url" style="margin-top:4px;"></div>
+            </div>
+          </div>
+        </div>
+        <div id="media-preview-box" class="info-card">링크를 입력하거나 [💻 이 기기 파일] / [📱 폰에서 파일 보내기]를 이용해 보세요.</div>
       </div>
     </div>
     <div class="resize-handle"></div>
@@ -1630,59 +1903,81 @@
     <button id="btn-save-lesson" class="icon-btn save-icon">💾<span class="dock-lbl">저장</span></button>
   </div>
 </footer>
-<!-- 설정 모달 (시트 양방향 연동 + 학반 복사 + PIN 설정 + 1~7교시 시간표) -->
+<!-- 설정 모달 (구분 탭 정리 + PIN 확인/복구 안내 + Groq 전사 키) -->
 <div id="modal-settings" class="modal-backdrop">
   <div class="modal-box">
     <div class="modal-header">
-      <span>⚙️ 설정 · 반별 명렬 · 학반 복사 · 1~7교시 시간표</span>
+      <span>⚙️ 설정 (기기별 저장)</span>
       <button class="tool-btn close-modal">×</button>
     </div>
-    <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
-      <div>
-        <label style="font-weight:800;font-size:13px;">Google Apps Script 웹앱 URL</label>
-        <input id="setting-gas-url" class="code-preview" style="min-height:36px;" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
-      <div>
-        <label style="font-weight:800;font-size:13px;">🔑 백엔드 API 토큰 (스크립트 속성 CLASSBOARD_API_TOKEN과 동일하게 입력)</label>
-        <input id="setting-api-token" type="password" autocomplete="off" class="code-preview" style="min-height:36px;" placeholder="Apps Script 스크립트 속성에 설정한 비밀 토큰" />
-      </div>
-      <div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-          <label style="font-weight:800;font-size:13px;">반별 학생 명렬 (예: 1-1: 1101 홍길동, 1102 김철수)</label>
-          <div style="display:flex;gap:4px;">
-            <button id="btn-rosters-pull" class="tool-btn">☁️ 시트 불러오기</button>
-            <button id="btn-rosters-push" class="tool-btn">☁️ 시트 저장</button>
+    <div class="settings-tabs">
+      <button class="settings-tab-btn active" data-stab="conn">🔗 연결·API</button>
+      <button class="settings-tab-btn" data-stab="roster">👥 명렬·학반</button>
+      <button class="settings-tab-btn" data-stab="security">🔒 보안(PIN)</button>
+      <button class="settings-tab-btn" data-stab="schedule">🕒 시간표</button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-pane active" id="stab-conn">
+        <div class="info-card" style="display:flex;flex-direction:column;gap:6px;">
+          <label style="font-weight:800;font-size:13px;">Google Apps Script 웹앱 URL</label>
+          <input id="setting-gas-url" class="code-preview" style="min-height:36px;" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="info-card" style="display:flex;flex-direction:column;gap:6px;">
+          <label style="font-weight:800;font-size:13px;">🔑 백엔드 API 토큰 (CLASSBOARD_API_TOKEN)</label>
+          <input id="setting-api-token" type="password" autocomplete="off" class="code-preview" style="min-height:36px;" placeholder="Apps Script 스크립트 속성에 설정한 비밀 토큰" />
+        </div>
+        <div class="info-card" style="display:flex;flex-direction:column;gap:6px;">
+          <div style="font-weight:800;font-size:13px;">🎙️ Groq 음성 자동 전사 API 키 (무료)</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <select id="setting-stt-provider" class="tool-btn">
+              <option value="groq">Groq Whisper (기본)</option>
+              <option value="none">사용 안 함 (원본 보관만)</option>
+            </select>
+            <input id="setting-stt-key" type="password" autocomplete="off" class="tool-btn" style="flex:1;min-width:160px;text-align:left;" placeholder="gsk_... (Groq API 키)" />
           </div>
         </div>
-        <textarea id="setting-rosters-text" class="code-preview" style="min-height:95px;margin-top:4px;"></textarea>
       </div>
-      <div class="info-card" style="display:flex;flex-direction:column;gap:6px;">
-        <div style="font-weight:800;font-size:13px;">📋 학반 복사 (명렬·위젯 배치·설정 복사)</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <select id="copy-src-class" class="tool-btn"></select>
-          <span>→</span>
-          <input id="copy-dst-class" class="tool-btn" style="width:110px;text-align:left;" placeholder="새 학반(예: 1-3)" />
-          <button id="btn-copy-class" class="tool-btn active">학반 복사</button>
+
+      <div class="settings-pane" id="stab-roster">
+        <div class="info-card" style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <label style="font-weight:800;font-size:13px;">반별 학생 명렬 (예: 1-1: 1101 홍길동, 1102 김철수)</label>
+            <div style="display:flex;gap:4px;">
+              <button id="btn-rosters-pull" class="tool-btn">☁️ 시트 불러오기</button>
+              <button id="btn-rosters-push" class="tool-btn">☁️ 시트 저장</button>
+            </div>
+          </div>
+          <textarea id="setting-rosters-text" class="code-preview" style="min-height:110px;"></textarea>
+        </div>
+        <div class="info-card" style="display:flex;flex-direction:column;gap:6px;">
+          <div style="font-weight:800;font-size:13px;">📋 학반 복사 (명렬·위젯 배치·설정 복사)</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <select id="copy-src-class" class="tool-btn"></select>
+            <span>→</span>
+            <input id="copy-dst-class" class="tool-btn" style="width:120px;text-align:left;" placeholder="새 학반(예: 1-3)" />
+            <button id="btn-copy-class" class="tool-btn active">학반 복사</button>
+          </div>
         </div>
       </div>
-      <div class="info-card" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <label style="font-weight:800;font-size:13px;">🔒 교사 잠금 PIN (4자리)</label>
-        <input id="setting-pin-input" type="password" maxlength="8" class="tool-btn" style="width:100px;" placeholder="미설정" />
-      </div>
-      <div class="info-card" style="display:flex;flex-direction:column;gap:5px;">
-        <div style="font-weight:800;font-size:13px;">🎙️ 무료 AI 음성 전사 API 키 (선택 · 0원 원칙)</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <select id="setting-stt-provider" class="tool-btn">
-            <option value="none">사용 안 함 (브라우저 STT + 원본 보관)</option>
-            <option value="gemini">무료 Gemini API</option>
-            <option value="groq">무료 Groq Whisper API</option>
-          </select>
-          <input id="setting-stt-key" type="password" autocomplete="off" class="tool-btn" style="flex:1;min-width:160px;text-align:left;" placeholder="비워두면 무료 키 없이 기본 동작" />
+
+      <div class="settings-pane" id="stab-security">
+        <div class="info-card" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label style="font-weight:800;font-size:13px;">🔒 교사 잠금 PIN (화면 잠금·설정 보호)</label>
+            <input id="setting-pin-input" type="password" inputmode="numeric" maxlength="8" class="tool-btn" style="width:120px;" placeholder="미설정" />
+            <button id="btn-pin-clear" class="tool-btn" title="PIN 해제">PIN 삭제</button>
+          </div>
+          <div class="pin-warn-box">
+            ⚠️ <b>PIN 복구 안내:</b> PIN은 이 기기의 브라우저에만 저장됩니다. PIN을 잊어버리면 브라우저의 사이트 저장 데이터(로컬 스토리지)를 삭제해야 잠금이 풀리며, 이때 기기에 저장된 설정과 임시 작업 내용도 함께 초기화됩니다.
+          </div>
         </div>
       </div>
-      <div>
-        <label style="font-weight:800;font-size:13px;">1~7교시 시간표</label>
-        <div id="setting-schedule-list" style="display:flex;flex-direction:column;gap:4px;margin-top:4px;"></div>
+
+      <div class="settings-pane" id="stab-schedule">
+        <div class="info-card">
+          <label style="font-weight:800;font-size:13px;">🕒 1~7교시 시간표</label>
+          <div id="setting-schedule-list" style="display:flex;flex-direction:column;gap:5px;margin-top:6px;"></div>
+        </div>
       </div>
     </div>
     <div class="modal-footer">
@@ -1770,6 +2065,7 @@
       <button data-smode="poll">📊 설문</button>
       <button data-smode="voice">🎙️ 음성</button>
       <button data-smode="cam">📡 화상기</button>
+      <button data-smode="media">🎬 매체전송</button>
       <button data-smode="teacher">🧑‍🏫 교사피드백</button>
     </div>
 
@@ -1823,6 +2119,13 @@
       <div id="scam-msg" style="font-size:13px;font-weight:700;color:#0f766e;"></div>
     </div>
 
+    <div id="stu-pane-media" style="display:none;flex-direction:column;gap:8px;">
+      <input id="smedia-peer-id" class="stu-field" autocomplete="off" placeholder="칠판 매체 ID (QR 접속 시 자동 입력)" />
+      <input id="smedia-file" class="stu-field" type="file" accept="image/*,video/*" />
+      <button id="btn-smedia-send" class="stu-btn success">📤 전자칠판으로 파일 보내기</button>
+      <div id="smedia-msg" style="font-size:13px;font-weight:700;color:#0f766e;">사진이나 동영상을 선택해 전자칠판 매체 위젯으로 보냅니다.</div>
+    </div>
+
     <div id="stu-pane-teacher" style="display:none;flex-direction:column;gap:8px;">
       <div style="font-size:12px;color:#475569;font-weight:700;">칠판 조작 없이 대상 선택 → 칩 탭 또는 말하기로 즉시 시트 반영</div>
       <select id="tfb-target-select" class="stu-field"></select>
@@ -1840,6 +2143,50 @@
       <div id="tfb-msg" style="font-size:13px;font-weight:700;color:#0f766e;"></div>
     </div>
   </div>
+</div>
+<!-- QR 크게 보기 모달 -->
+<div id="qr-big-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span id="qr-big-title">📱 QR 크게 보기</span>
+      <button class="tool-btn close-modal">×</button>
+    </div>
+    <div class="modal-body" style="text-align:center;">
+      <img id="qr-big-img" alt="QR Code Large" />
+      <div id="qr-big-url" style="font-size:12px;color:#475569;word-break:break-all;margin-top:6px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="tool-btn close-modal">닫기</button>
+    </div>
+  </div>
+</div>
+<!-- 제출물 크게 보기 모달 -->
+<div id="submit-big-modal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:860px;">
+    <div class="modal-header">
+      <span id="submit-big-title">📥 제출물 크게 보기</span>
+      <button class="tool-btn close-modal">×</button>
+    </div>
+    <div class="modal-body" style="text-align:center;background:#0f172a;">
+      <img id="submit-big-img" alt="제출물" style="max-width:100%;max-height:72vh;border-radius:8px;" />
+    </div>
+    <div class="modal-footer">
+      <button id="btn-submit-big-board" class="tool-btn active">🖼️ 판서로 띄우기</button>
+      <button class="tool-btn close-modal">닫기</button>
+    </div>
+  </div>
+</div>
+<!-- 배치 메뉴 팝업 -->
+<div id="layout-menu-popup">
+  <div class="wctx-title">⊞ 수업 형태별 배치</div>
+  <button class="wctx-item" data-layout-preset="lecture"><span>📖 강의형 (판서 + 안내)</span></button>
+  <button class="wctx-item" data-layout-preset="group"><span>👥 모둠활동형 (활동 + 타이머 + 안내)</span></button>
+  <button class="wctx-item" data-layout-preset="eval"><span>🎯 발표·평가형 (뽑기 + 설문 + 판서)</span></button>
+  <div id="layout-saved-list"></div>
+  <div class="wctx-sep"></div>
+  <button class="wctx-item" id="btn-layout-save-cur"><span>💾 현재 배치 저장...</span></button>
+  <div class="wctx-sep"></div>
+  <button class="wctx-item danger" id="btn-layout-reset-do" style="font-size:11.5px;opacity:0.88;"><span>↺ 기본 배치 초기화</span></button>
 </div>
 <div id="widget-ctx-menu">
   <div class="wctx-title" id="wctx-title">위젯 제어</div>
@@ -2078,7 +2425,11 @@
     pastSessions: [],
     gasUrl: GAS_PARAMS.gas || localStorage.getItem('cb_v4_gas_url') || DEFAULT_GAS_URL,
     apiToken: GAS_PARAMS.token || localStorage.getItem('cb_v4_api_token') || '',
-    sttProvider: localStorage.getItem('cb_v4_stt_provider') || 'none',
+    sttProvider: localStorage.getItem('cb_v4_stt_provider') || 'groq',
+    deletedVoiceKeys: [],
+    savedQrUrls: [],
+    qrCustomUrl: '',
+    savedLayouts: [],
     sttApiKey: localStorage.getItem('cb_v4_stt_key') || '',
     rosters: JSON.parse(JSON.stringify(DEFAULT_ROSTERS)),
     classLayouts: {},
@@ -2169,6 +2520,12 @@
       if (Array.isArray(state.feedbacks)) {
         state.feedbacks.forEach((f, idx) => { if (f && !f.id) f.id = 'fb_old_' + idx; });
       }
+      // 3차 신규 필드 옛 저장본 방어
+      if (!Array.isArray(state.deletedVoiceKeys)) state.deletedVoiceKeys = [];
+      if (!Array.isArray(state.savedQrUrls)) state.savedQrUrls = [];
+      if (typeof state.qrCustomUrl !== 'string') state.qrCustomUrl = '';
+      if (!Array.isArray(state.savedLayouts)) state.savedLayouts = [];
+      if (!state.sttProvider || state.sttProvider === 'gemini') state.sttProvider = 'groq';
       if (GAS_PARAMS.gas) state.gasUrl = GAS_PARAMS.gas;
       if (GAS_PARAMS.token) state.apiToken = GAS_PARAMS.token;
       if (!state.gasUrl) state.gasUrl = localStorage.getItem('cb_v4_gas_url') || DEFAULT_GAS_URL;
@@ -2762,17 +3119,54 @@
     });
     if (multiBar) multiBar.style.display = (state.pollMulti && pollMultiSelected.size) ? 'block' : 'none';
   }
-  // === 8. 음성 기록 ===
+  // === 8. 음성 기록 (학생 연결 + 즉시 목록 + 삭제) ===
+  function makeVoiceSig(v) {
+    return `${v.targetName || ''}|${v.text || ''}|${v.driveUrl || ''}`;
+  }
+  function refreshVoiceStudentSelect() {
+    const sel = document.getElementById('voice-student-select');
+    if (!sel) return;
+    const prev = sel.value;
+    const list = getRosterList();
+    sel.innerHTML = `<option value="">👤 전체(${escHtml(state.selectedClass)}반)</option>` +
+      list.map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
+    if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+  }
   function renderVoiceNotes() {
+    refreshVoiceStudentSelect();
     const box = document.getElementById('voice-items-box');
+    if (!box) return;
     box.innerHTML = '';
-    (state.voiceNotes || []).slice(-15).reverse().forEach(v => {
+    const notes = state.voiceNotes || [];
+    if (!notes.length) {
+      box.innerHTML = '<div class="info-card" style="color:#64748b;">저장된 음성 기록이 없습니다. [● 녹음 시작]을 눌러 기록하거나 학생 음성이 자동으로 모입니다.</div>';
+      return;
+    }
+    const startIdx = Math.max(0, notes.length - 25);
+    for (let i = notes.length - 1; i >= startIdx; i--) {
+      const v = notes[i];
       const d = document.createElement('div');
-      d.className = 'info-card';
-      d.innerHTML = `<div>[${v.scope === 'private' ? '🔒비공개' : '📢공개'} · ${escHtml(v.ai || 'none')}] ${escHtml(v.text)}</div>` +
-        (v.driveUrl ? `<a href="${escHtml(v.driveUrl)}" target="_blank" style="font-size:11.5px;color:#2563eb;">드라이브 음성 열기</a>` : '');
+      d.className = 'info-card voice-item-row';
+      const targetTag = v.targetName ? ` · <b>${escHtml(v.targetName)}</b>` : '';
+      d.innerHTML =
+        `<div style="flex:1;">` +
+        `<div style="font-size:11px;color:#475569;margin-bottom:2px;">[${v.scope === 'private' ? '🔒비공개' : '📢공개'} · ${escHtml(v.ai || 'groq')}${targetTag}]</div>` +
+        `<div style="font-weight:700;word-break:break-word;">${escHtml(v.text || '(음성)')}</div>` +
+        (v.driveUrl ? `<a href="${escHtml(v.driveUrl)}" target="_blank" style="font-size:11.5px;color:#2563eb;">🔗 드라이브 음성 열기</a>` : '') +
+        `</div>` +
+        `<button class="voice-del-btn" title="음성 기록 삭제">×</button>`;
+      d.querySelector('.voice-del-btn').addEventListener('click', () => {
+        const removed = state.voiceNotes.splice(i, 1)[0];
+        if (removed) {
+          if (!Array.isArray(state.deletedVoiceKeys)) state.deletedVoiceKeys = [];
+          state.deletedVoiceKeys.push(makeVoiceSig(removed));
+        }
+        persistLocal();
+        renderVoiceNotes();
+        showToast('🗑️ 음성 기록 삭제됨');
+      });
       box.appendChild(d);
-    });
+    }
   }
   // === 13. 긍정 소통 (이름 호칭, 사랑해 프리셋, 적게 받은 학생 강조, 메시지 삭제, 프리셋 편집) ===
   const getShortName = (stu) => {
@@ -3011,27 +3405,47 @@
       else if (tries >= 25) { clearInterval(timer); img.alt = 'QR을 만들 수 없습니다 — 아래 주소를 사용하세요'; }
     }, 200);
   }
+  function refreshSavedQrSelect() {
+    const sel = document.getElementById('qr-saved-select');
+    if (!sel) return;
+    const prev = sel.value;
+    let opts = '<option value="">⭐ 자주 쓰는 주소...</option>';
+    (state.savedQrUrls || []).forEach(it => {
+      opts += `<option value="${escHtml(it.id)}">${escHtml(it.name || it.url)}</option>`;
+    });
+    sel.innerHTML = opts;
+    if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+  }
   function refreshQr() {
-    const base = getAppBaseUrl();
-    const sep = base.includes('?') ? '&' : '?';
-    let modeParam = '&mode=student';
+    refreshSavedQrSelect();
     let title = '📱 모바일 수업 접속 QR';
-    if (state.qrMode === 'voice') {
-      modeParam = '&mode=voice';
-      title = '🎙️ 모둠·학생 음성 제출 QR (?mode=voice)';
-    } else if (state.qrMode === 'poll') {
-      modeParam = '&mode=poll' + (state.remotePollId ? '&pollId=' + encodeURIComponent(state.remotePollId) : '');
-      title = '📊 실시간 원격 설문 QR (?mode=poll)';
-    } else if (state.qrMode === 'teacher') {
-      modeParam = '&mode=teacher';
-      title = '🧑‍🏫 교사 폰 원격 피드백 QR (?mode=teacher)';
+    let url = '';
+    if (state.qrMode === 'custom') {
+      const inp = document.getElementById('qr-custom-url-input');
+      const raw = (state.qrCustomUrl || (inp && inp.value) || '').trim();
+      title = '🌐 웹 주소 QR';
+      url = raw || 'https://';
+    } else {
+      const base = getAppBaseUrl();
+      const sep = base.includes('?') ? '&' : '?';
+      let modeParam = '&mode=student';
+      if (state.qrMode === 'voice') {
+        modeParam = '&mode=voice';
+        title = '🎙️ 모둠·학생 음성 제출 QR (?mode=voice)';
+      } else if (state.qrMode === 'poll') {
+        modeParam = '&mode=poll' + (state.remotePollId ? '&pollId=' + encodeURIComponent(state.remotePollId) : '');
+        title = '📊 실시간 원격 설문 QR (?mode=poll)';
+      } else if (state.qrMode === 'teacher') {
+        modeParam = '&mode=teacher';
+        title = '🧑‍🏫 교사 폰 원격 피드백 QR (?mode=teacher)';
+      }
+      const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
+      const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
+      url = `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}${modeParam}${gasParam}${tokenParam}`;
     }
-    const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
-    const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
-    const url = `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}${modeParam}${gasParam}${tokenParam}`;
     document.getElementById('qr-title-label').textContent = title;
     document.getElementById('qr-url-text').textContent = url;
-    renderQrLocal('qr-img', url, 160);
+    renderQrLocal('qr-img', url, 176);
   }
   // === 5. 타이머 (타이머/스톱워치 전환, 알림음, 임박 색 변화, 실행 중 시간 추가, 전체화면) ===
   let timerMode = 'timer', timerSec = 180, swSec = 0, timerRunning = false, timerInterval = null;
@@ -3351,6 +3765,8 @@
         bringToFront(id);
         if (id === 'w-qr') refreshQr();
         if (id === 'w-attendance') renderAttendance();
+        if (id === 'w-submit' && typeof loadSubmissions === 'function') loadSubmissions(true);
+        if (id === 'w-voice') { refreshVoiceStudentSelect(); if (typeof syncRemoteVoices === 'function') syncRemoteVoices(true); }
         persistLocal();
         applyWidgets();
         return;
@@ -4138,99 +4554,278 @@
     cvLive.addEventListener('pointerup', finishStroke);
     cvLive.addEventListener('pointercancel', finishStroke);
   }
-  // === 8. 음성 녹음 & 서버 수합 ===
+  // === 8. 음성 녹음 & 자동 Groq 전사 & 학생 음성 자동 수합 ===
   let mediaRec = null, recChunks = [];
-  let teacherRecB64 = '', teacherRecMime = 'audio/webm';
+  let voiceAutoSyncBusy = false;
+
+  function syncRemoteVoices(silent) {
+    if (voiceAutoSyncBusy) return;
+    if (document.getElementById('student-mode-root').classList.contains('open')) return;
+    if (!hasGasServer() && !state.gasUrl) return;
+    voiceAutoSyncBusy = true;
+    const reqClass = state.selectedClass;
+    apiGet('voice_list', { className: reqClass, date: new Date().toISOString().slice(0, 10) })
+      .then(r => {
+        const items = (r && r.items) || [];
+        const deleted = new Set(state.deletedVoiceKeys || []);
+        let added = 0;
+        items.forEach(it => {
+          const tName = `${it.studentNo || ''} ${it.studentName || ''}`.trim();
+          const txt = `${it.category ? '(' + it.category + ') ' : ''}${it.transcript || '(음성)'}`.trim();
+          const cand = { scope: 'public', ai: 'student', targetName: tName, text: txt, driveUrl: it.driveUrl || '' };
+          const sig = makeVoiceSig(cand);
+          if (deleted.has(sig)) return;
+          if (!state.voiceNotes.some(v => makeVoiceSig(v) === sig)) {
+            state.voiceNotes.push(cand);
+            added++;
+          }
+        });
+        const badge = document.getElementById('voice-autosync-badge');
+        if (badge) badge.textContent = `☁️ 자동수합 (${items.length}건)`;
+        if (added > 0 && state.selectedClass === reqClass) {
+          persistLocal();
+          renderVoiceNotes();
+          if (!silent) showToast(`🎙️ 학생 음성 ${added}건 자동 수합됨`);
+        }
+      })
+      .catch(() => {})
+      .finally(() => { voiceAutoSyncBusy = false; });
+  }
+
   function bindVoice() {
-    document.getElementById('btn-voice-rec').addEventListener('click', async () => {
+    const toggleBtn = document.getElementById('btn-voice-toggle');
+    const statusEl = document.getElementById('voice-status-text');
+
+    async function saveVoiceRecord(txt, audioB64, audioMime) {
+      const scope = (document.getElementById('voice-scope-select') && document.getElementById('voice-scope-select').value) || 'public';
+      const stuSel = document.getElementById('voice-student-select');
+      const stuVal = (stuSel && stuSel.value) || '';
+      const targetType = stuVal ? 'student' : 'class';
+      const targetName = stuVal || (state.selectedClass + '반');
+      const provider = (state.sttProvider === 'none') ? 'none' : 'groq';
+      statusEl.textContent = audioB64 ? '🤖 Groq 자동 전사 및 저장 중...' : '☁️ 메모 저장 중...';
+      try {
+        const r = await apiPost('teacher_feedback', {
+          className: state.selectedClass,
+          lessonId: state.lessonId,
+          targetType,
+          targetName,
+          type: 'voice_memo',
+          visibility: scope,
+          text: txt || '',
+          audioBase64: audioB64 || '',
+          audioMime: audioMime || 'audio/webm',
+          sttProvider: provider,
+          sttApiKey: state.sttApiKey || ''
+        });
+        const finalText = (r && r.text) || txt || '[음성 녹음됨]';
+        state.voiceNotes.push({ scope, ai: provider, targetName: stuVal, text: finalText, driveUrl: (r && r.audioUrl) || '' });
+        if (scope === 'private') {
+          state.feedbacks.push({ id: 'fb_v_' + Date.now(), className: state.selectedClass, targetType, targetName, visibility: 'private', text: finalText });
+        }
+        persistLocal();
+        renderVoiceNotes();
+        statusEl.textContent = '✅ 저장 완료! 목록 맨 위에 바로 표시되었습니다.';
+        showToast(scope === 'private' ? '🔒 비공개 음성 메모 저장 완료' : '🎙️ 음성 전사·저장 완료');
+      } catch (e) {
+        const fallbackText = txt || '[녹음 완료 · 서버 전사 실패: ' + e.message + ']';
+        state.voiceNotes.push({ scope, ai: provider, targetName: stuVal, text: fallbackText, driveUrl: '' });
+        persistLocal();
+        renderVoiceNotes();
+        statusEl.textContent = '⚠️ 로컬 목록에 저장됨 (' + e.message + ')';
+        showToast('로컬 목록에 저장됨');
+      }
+    }
+
+    toggleBtn.addEventListener('click', async () => {
+      if (mediaRec && mediaRec.state === 'recording') {
+        mediaRec.stop();
+        return;
+      }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         recChunks = [];
         mediaRec = new MediaRecorder(stream);
         mediaRec.ondataavailable = (ev) => { if (ev.data.size) recChunks.push(ev.data); };
         mediaRec.onstop = () => {
-          teacherRecMime = mediaRec.mimeType || 'audio/webm';
-          const blob = new Blob(recChunks, { type: teacherRecMime });
-          const fr = new FileReader();
-          fr.onloadend = () => { teacherRecB64 = String(fr.result || '').split(',')[1] || ''; };
-          fr.readAsDataURL(blob);
+          toggleBtn.classList.remove('recording');
+          toggleBtn.textContent = '● 녹음 시작';
+          const mime = mediaRec.mimeType || 'audio/webm';
+          const blob = new Blob(recChunks, { type: mime });
+          stream.getTracks().forEach(tr => tr.stop());
           const url = URL.createObjectURL(blob);
           const player = document.getElementById('voice-audio-player');
           player.src = url;
           player.style.display = 'block';
-          document.getElementById('voice-status-text').textContent = '녹음 완료! 재생하거나 텍스트 메모로 남길 수 있습니다.';
-          stream.getTracks().forEach(tr => tr.stop());
+          const fr = new FileReader();
+          fr.onloadend = () => {
+            const b64 = String(fr.result || '').split(',')[1] || '';
+            const memoTxt = (document.getElementById('voice-memo-input') && document.getElementById('voice-memo-input').value.trim()) || '';
+            if (document.getElementById('voice-memo-input')) document.getElementById('voice-memo-input').value = '';
+            saveVoiceRecord(memoTxt, b64, mime);
+          };
+          fr.readAsDataURL(blob);
         };
         mediaRec.start();
-        document.getElementById('voice-status-text').textContent = '🔴 녹음 중... 끝나면 [중지]를 누르세요.';
+        toggleBtn.classList.add('recording');
+        toggleBtn.textContent = '■ 녹음 중지';
+        statusEl.textContent = '🔴 녹음 중... 끝나면 다시 누르면 Groq로 자동 전사됩니다.';
       } catch (_) {
         showToast('마이크 권한을 허용해 주세요.');
       }
     });
-    document.getElementById('btn-voice-stop').addEventListener('click', () => {
-      if (mediaRec && mediaRec.state === 'recording') mediaRec.stop();
-    });
-    document.getElementById('btn-voice-save-memo').addEventListener('click', async () => {
+
+    document.getElementById('btn-voice-save-memo').addEventListener('click', () => {
       const inp = document.getElementById('voice-memo-input');
       const txt = inp.value.trim();
-      if (!txt && !teacherRecB64) { showToast('녹음하거나 메모를 입력하세요.'); return; }
-      const scope = document.getElementById('voice-scope-select').value;
-      const provider = document.getElementById('voice-ai-select').value || state.sttProvider || 'none';
-      showToast('☁️ 음성/메모 서버 저장 중...');
-      try {
-        const r = await apiPost('teacher_feedback', {
-          className: state.selectedClass,
-          lessonId: state.lessonId,
-          targetType: 'class',
-          targetName: state.selectedClass + '반',
-          type: 'voice_memo',
-          visibility: scope,
-          text: txt,
-          audioBase64: teacherRecB64,
-          audioMime: teacherRecMime,
-          sttProvider: provider,
-          sttApiKey: state.sttApiKey || ''
-        });
-        const finalText = (r && r.text) || txt || '[음성녹음됨 - 확인필요]';
-        state.voiceNotes.push({ scope, ai: provider, text: finalText, driveUrl: (r && r.audioUrl) || '' });
-        if (scope === 'private') {
-          state.feedbacks.push({ className: state.selectedClass, targetType: 'class', targetName: state.selectedClass + '반', visibility: 'private', text: finalText });
-        }
-        inp.value = ''; teacherRecB64 = '';
-        persistLocal(); renderVoiceNotes();
-        showToast(scope === 'private' ? '🔒 비공개 관찰 메모 시트 저장 완료 (칠판 비노출)' : '✅ 음성·메모 저장 완료');
-      } catch (e) {
-        showToast('저장 실패: ' + e.message);
-      }
+      if (!txt) { showToast('메모를 입력하거나 녹음 버튼을 눌러 주세요.'); return; }
+      inp.value = '';
+      saveVoiceRecord(txt, '', '');
     });
-    document.getElementById('btn-voice-server-load').addEventListener('click', () => {
-      apiGet('voice_list', { className: state.selectedClass, date: new Date().toISOString().slice(0, 10) })
-        .then(r => {
-          const items = (r && r.items) || [];
-          if (!items.length) { showToast('오늘 제출된 학생 음성이 없습니다.'); return; }
-          items.forEach(it => {
-            const txt = `${it.studentNo || ''} ${it.studentName || ''} (${it.category || '발표'}): ${it.transcript || '(음성)'}`.trim();
-            if (!state.voiceNotes.some(v => v.text === txt)) {
-              state.voiceNotes.push({ scope: 'public', ai: 'server', text: txt, driveUrl: it.driveUrl || '' });
-            }
-          });
-          renderVoiceNotes();
-          showToast(`🎙️ 학생 음성 ${items.length}건 불러옴`);
-        })
-        .catch(e => showToast('음성 조회 실패: ' + e.message));
-    });
+
+    // 학생 음성 자동 수합
+    setTimeout(() => syncRemoteVoices(true), 3500);
+    setInterval(() => {
+      if (document.visibilityState === 'visible') syncRemoteVoices(false);
+    }, 15000);
   }
-  // === 11. 실물화상기 + PeerJS 무선 스트리밍 ===
+  // === 11. 실물화상기 (실시간 크게 + 줌 + 방향 고정 + 글씨 진하게/회전/이름 가리기/2장 비교) ===
   let camStream = null, lastSnapDataUrl = '', peerHost = null;
+  let camZoom = 1, camOrientDeg = 0; // 기본 가로(0°) 고정
+  let snapBaseImg = null, snapSharp = false, snapRot = 0, snapMaskMode = false, snapMasks = [];
+  let compareSnaps = [];
+
+  function applyCamVideoTransform() {
+    const vid = document.getElementById('cam-video');
+    if (!vid) return;
+    vid.style.transform = `scale(${camZoom}) rotate(${camOrientDeg}deg)`;
+    const lbls = { 0: '🔄 가로 고정', 90: '🔄 세로(90°)', 180: '🔄 가로(180°)', 270: '🔄 세로(270°)' };
+    const ob = document.getElementById('btn-cam-orient');
+    if (ob) ob.textContent = lbls[camOrientDeg] || '🔄 가로 고정';
+    const zv = document.getElementById('cam-zoom-val');
+    if (zv) zv.textContent = camZoom.toFixed(1) + 'x';
+  }
+
+  function renderProcessedSnap() {
+    if (!snapBaseImg) return;
+    const rad = (snapRot % 360) * Math.PI / 180;
+    const swap = (snapRot % 180) !== 0;
+    const w = swap ? snapBaseImg.height : snapBaseImg.width;
+    const h = swap ? snapBaseImg.width : snapBaseImg.height;
+    const off = document.createElement('canvas');
+    off.width = w; off.height = h;
+    const ctx = off.getContext('2d');
+    ctx.save();
+    if (snapSharp) ctx.filter = 'contrast(1.75) brightness(1.06) grayscale(0.25)';
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate(rad);
+    ctx.drawImage(snapBaseImg, -snapBaseImg.width / 2, -snapBaseImg.height / 2);
+    ctx.restore();
+    // 이름 가리기 박스 합성
+    ctx.fillStyle = '#0f172a';
+    snapMasks.forEach(m => {
+      ctx.fillRect(m.x * w, m.y * h, m.w * w, m.h * h);
+    });
+    lastSnapDataUrl = off.toDataURL('image/jpeg', 0.88);
+
+    const preview = document.getElementById('cam-snap-preview');
+    preview.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'cam-snap-wrap';
+    const cv = document.createElement('canvas');
+    cv.className = 'cam-snap-canvas';
+    cv.width = w; cv.height = h;
+    cv.getContext('2d').drawImage(off, 0, 0);
+    wrap.appendChild(cv);
+    preview.appendChild(wrap);
+
+    // 이름 가리기 드래그
+    cv.addEventListener('pointerdown', (e) => {
+      if (!snapMaskMode) return;
+      e.preventDefault();
+      const r = cv.getBoundingClientRect();
+      const sx = (e.clientX - r.left) / r.width;
+      const sy = (e.clientY - r.top) / r.height;
+      let curMask = { x: sx, y: sy, w: 0, h: 0 };
+      cv.setPointerCapture(e.pointerId);
+      const onM = (ev) => {
+        const cx = (ev.clientX - r.left) / r.width;
+        const cy = (ev.clientY - r.top) / r.height;
+        curMask = {
+          x: Math.min(sx, cx), y: Math.min(sy, cy),
+          w: Math.abs(cx - sx), h: Math.abs(cy - sy)
+        };
+        const g = cv.getContext('2d');
+        g.drawImage(off, 0, 0);
+        g.fillStyle = 'rgba(15,23,42,0.85)';
+        g.fillRect(curMask.x * w, curMask.y * h, curMask.w * w, curMask.h * h);
+      };
+      const onU = () => {
+        cv.removeEventListener('pointermove', onM);
+        cv.removeEventListener('pointerup', onU);
+        if (curMask.w > 0.01 && curMask.h > 0.01) {
+          snapMasks.push(curMask);
+          renderProcessedSnap();
+        }
+      };
+      cv.addEventListener('pointermove', onM);
+      cv.addEventListener('pointerup', onU);
+    });
+
+    // 비교 슬롯 최신화
+    if (compareSnaps.length === 0) compareSnaps.push(lastSnapDataUrl);
+    else compareSnaps[compareSnaps.length - 1] = lastSnapDataUrl;
+    renderCompareBox();
+  }
+
+  function renderCompareBox() {
+    const box = document.getElementById('cam-compare-box');
+    if (!box || box.style.display === 'none') return;
+    if (compareSnaps.length < 2) {
+      box.innerHTML = '<div class="info-card">2장 비교를 위해 사진을 한 장 더 찍어 주세요. (현재 ' + compareSnaps.length + '/2장)</div>';
+      return;
+    }
+    const a = compareSnaps[compareSnaps.length - 2];
+    const b = compareSnaps[compareSnaps.length - 1];
+    box.innerHTML = `<div class="cam-compare-grid"><div><div style="font-size:11px;font-weight:800;margin-bottom:2px;">사진 A</div><img src="${a}" /></div><div><div style="font-size:11px;font-weight:800;margin-bottom:2px;">사진 B</div><img src="${b}" /></div></div>`;
+  }
+
+  function loadSnapIntoEditor(dataUrl) {
+    const im = new Image();
+    im.onload = () => {
+      snapBaseImg = im;
+      snapSharp = false;
+      snapRot = 0;
+      snapMasks = [];
+      snapMaskMode = false;
+      document.getElementById('btn-cam-sharp').classList.remove('active');
+      document.getElementById('btn-cam-mask-mode').classList.remove('active');
+      document.getElementById('cam-snap-tools').style.display = 'flex';
+      compareSnaps.push(dataUrl);
+      if (compareSnaps.length > 2) compareSnaps = compareSnaps.slice(-2);
+      renderProcessedSnap();
+    };
+    im.src = dataUrl;
+  }
+
   function bindCamera() {
     document.getElementById('btn-cam-start').addEventListener('click', async () => {
       try {
-        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
         document.getElementById('cam-video').srcObject = camStream;
-        showToast('📷 카메라 연결됨');
+        applyCamVideoTransform();
+        showToast('📷 카메라 연결됨 (가로 고정)');
       } catch (_) {
         showToast('카메라 권한을 확인해 주세요.');
       }
+    });
+    document.getElementById('btn-cam-orient').addEventListener('click', () => {
+      camOrientDeg = (camOrientDeg + 90) % 360;
+      applyCamVideoTransform();
+    });
+    document.getElementById('cam-zoom-range').addEventListener('input', (e) => {
+      camZoom = Number(e.target.value) / 100;
+      applyCamVideoTransform();
     });
     document.getElementById('btn-cam-peer').addEventListener('click', () => {
       const panel = document.getElementById('cam-peer-panel');
@@ -4258,6 +4853,7 @@
         call.answer();
         call.on('stream', (remoteStream) => {
           document.getElementById('cam-video').srcObject = remoteStream;
+          applyCamVideoTransform();
           statusEl.textContent = '✅ 휴대폰 무선 실물화상기 연결됨!';
           showToast('📡 무선 실물화상기 연결 완료');
         });
@@ -4270,18 +4866,47 @@
       const vid = document.getElementById('cam-video');
       if (!vid.videoWidth) { showToast('먼저 카메라 또는 무선 화상기를 켜 주세요.'); return; }
       const cv = document.createElement('canvas');
-      cv.width = vid.videoWidth; cv.height = vid.videoHeight;
-      cv.getContext('2d').drawImage(vid, 0, 0);
-      lastSnapDataUrl = cv.toDataURL('image/jpeg', 0.85);
-      document.getElementById('cam-snap-preview').innerHTML = `<img src="${lastSnapDataUrl}" style="width:100%;border-radius:8px;margin-top:6px;" />`;
-      showToast('📸 스냅샷 촬영 완료');
+      const swap = (camOrientDeg % 180) !== 0;
+      cv.width = swap ? vid.videoHeight : vid.videoWidth;
+      cv.height = swap ? vid.videoWidth : vid.videoHeight;
+      const g = cv.getContext('2d');
+      g.translate(cv.width / 2, cv.height / 2);
+      g.rotate((camOrientDeg % 360) * Math.PI / 180);
+      g.drawImage(vid, -vid.videoWidth / 2, -vid.videoHeight / 2);
+      loadSnapIntoEditor(cv.toDataURL('image/jpeg', 0.88));
+      showToast('📸 사진 촬영 완료 (글씨 진하게·회전·이름 가리기 가능)');
+    });
+    document.getElementById('btn-cam-sharp').addEventListener('click', (e) => {
+      snapSharp = !snapSharp;
+      e.currentTarget.classList.toggle('active', snapSharp);
+      renderProcessedSnap();
+    });
+    document.getElementById('btn-cam-rot').addEventListener('click', () => {
+      snapRot = (snapRot + 90) % 360;
+      renderProcessedSnap();
+    });
+    document.getElementById('btn-cam-mask-mode').addEventListener('click', (e) => {
+      snapMaskMode = !snapMaskMode;
+      e.currentTarget.classList.toggle('active', snapMaskMode);
+      showToast(snapMaskMode ? '⬛ 사진 위 이름 부분을 드래그해 가리세요' : '이름 가리기 모드 종료');
+    });
+    document.getElementById('btn-cam-mask-clear').addEventListener('click', () => {
+      snapMasks = [];
+      renderProcessedSnap();
+    });
+    document.getElementById('btn-cam-compare').addEventListener('click', (e) => {
+      const box = document.getElementById('cam-compare-box');
+      const next = box.style.display === 'none';
+      box.style.display = next ? 'block' : 'none';
+      e.currentTarget.classList.toggle('active', next);
+      renderCompareBox();
     });
     document.getElementById('btn-cam-to-board').addEventListener('click', () => {
-      if (!lastSnapDataUrl) { showToast('먼저 스냅샷을 찍어 주세요.'); return; }
+      if (!lastSnapDataUrl) { showToast('먼저 사진을 찍어 주세요.'); return; }
       window.__cbSetBoardImage(lastSnapDataUrl);
     });
     document.getElementById('btn-cam-snap-save').addEventListener('click', () => {
-      if (!lastSnapDataUrl) { showToast('먼저 스냅샷을 찍어 주세요.'); return; }
+      if (!lastSnapDataUrl) { showToast('먼저 사진을 찍어 주세요.'); return; }
       showToast('☁️ 스냅샷 서버 저장 중...');
       apiPost('snapshot', {
         label: `${state.selectedClass}_${state.selectedPeriod}`,
@@ -4313,8 +4938,7 @@
           if (!fid) return;
           apiGet('snapshot_img', { fileId: fid }).then(rr => {
             if (rr && rr.dataUrl) {
-              lastSnapDataUrl = rr.dataUrl;
-              document.getElementById('cam-snap-preview').innerHTML = `<img src="${rr.dataUrl}" style="width:100%;border-radius:8px;margin-top:6px;" />`;
+              loadSnapIntoEditor(rr.dataUrl);
               window.__cbSetBoardImage(rr.dataUrl);
             } else {
               showToast('스냅샷 이미지를 불러오지 못했습니다.');
@@ -4397,14 +5021,54 @@
     const cls = GAS_PARAMS.cls || state.selectedClass || '1-1';
     document.getElementById('stu-class-badge').textContent = cls + '반';
 
+    // 4. 학생용 화면에서는 교사피드백 탭을 숨김 (?mode=teacher로 접속한 경우에만 표시)
+    const isTeacherMode = mode === 'teacher';
+    const teacherTabBtn = document.querySelector('#stu-tabs button[data-smode="teacher"]');
+    if (teacherTabBtn) teacherTabBtn.style.display = isTeacherMode ? '' : 'none';
+
     function switchTab(m) {
-      ['student', 'poll', 'voice', 'cam', 'teacher'].forEach(k => {
-        document.getElementById('stu-pane-' + k).style.display = (k === m) ? 'flex' : 'none';
+      if (m === 'teacher' && !isTeacherMode) m = 'student';
+      ['student', 'poll', 'voice', 'cam', 'media', 'teacher'].forEach(k => {
+        const pane = document.getElementById('stu-pane-' + k);
+        if (pane) pane.style.display = (k === m) ? 'flex' : 'none';
       });
       document.querySelectorAll('#stu-tabs button').forEach(b => b.classList.toggle('active', b.dataset.smode === m));
     }
     document.querySelectorAll('#stu-tabs button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.smode)));
-    switchTab(['student', 'poll', 'voice', 'cam', 'teacher'].includes(mode) ? mode : 'student');
+    switchTab(['student', 'poll', 'voice', 'cam', 'media', 'teacher'].includes(mode) ? mode : 'student');
+
+    // 6. 폰 → 전자칠판 매체 파일 전송 (?mode=media&peer=...)
+    if (GAS_PARAMS.peer && document.getElementById('smedia-peer-id')) {
+      document.getElementById('smedia-peer-id').value = GAS_PARAMS.peer;
+    }
+    const btnSmediaSend = document.getElementById('btn-smedia-send');
+    if (btnSmediaSend) {
+      btnSmediaSend.addEventListener('click', () => {
+        const targetPeer = (document.getElementById('smedia-peer-id').value || '').trim();
+        const file = document.getElementById('smedia-file').files && document.getElementById('smedia-file').files[0];
+        const msgEl = document.getElementById('smedia-msg');
+        if (!targetPeer) { msgEl.textContent = '칠판 매체 ID가 필요합니다. 칠판의 [폰에서 파일 보내기] QR로 접속해 주세요.'; return; }
+        if (!file) { msgEl.textContent = '전송할 사진 또는 동영상을 선택해 주세요.'; return; }
+        if (typeof window.Peer !== 'function') { msgEl.textContent = '연결 라이브러리 로드 중입니다. 잠시 후 다시 눌러 주세요.'; return; }
+        msgEl.textContent = '📤 전자칠판에 연결 중...';
+        const p = new window.Peer();
+        p.on('open', () => {
+          const conn = p.connect(targetPeer, { reliable: true });
+          conn.on('open', () => {
+            msgEl.textContent = '📤 파일 전송 중...';
+            const fr = new FileReader();
+            fr.onload = () => {
+              conn.send({ kind: 'media_file', name: file.name, mime: file.type || 'application/octet-stream', buffer: fr.result });
+              msgEl.textContent = `✅ '${file.name}' 전자칠판 전송 완료!`;
+              setTimeout(() => { try { conn.close(); p.destroy(); } catch (_) {} }, 1500);
+            };
+            fr.readAsArrayBuffer(file);
+          });
+          conn.on('error', () => { msgEl.textContent = '전송 연결 실패. 칠판 화면이 열려 있는지 확인하세요.'; });
+        });
+        p.on('error', () => { msgEl.textContent = '무선 연결 오류가 발생했습니다.'; });
+      });
+    }
 
     function startBrowserSTT(onText) {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -4663,7 +5327,7 @@
   loadAppInfo();
   const checkModeAndStart = () => {
     const mode = String(GAS_PARAMS.mode || '').toLowerCase();
-    if (['student', 'poll', 'voice', 'cam', 'teacher'].includes(mode)) {
+    if (['student', 'poll', 'voice', 'cam', 'media', 'teacher'].includes(mode)) {
       initStudentMode(mode);
     }
   };
@@ -5512,22 +6176,57 @@
   document.getElementById('btn-poll-touch-undo').addEventListener('click', () => { state.pollVotes.pop(); persistLocal(); renderPoll(); });
   document.getElementById('btn-poll-reveal').addEventListener('click', () => { state.pollRevealed = !state.pollRevealed; persistLocal(); renderPoll(); });
   document.getElementById('btn-poll-reset').addEventListener('click', () => { state.pollVotes = []; state.pollRevealed = false; pollMultiSelected.clear(); persistLocal(); renderPoll(); showToast('설문 초기화'); });
-  // 학생 제출함 (Api.gs 연동 + 판서로 띄우기)
-  document.getElementById('btn-submit-refresh').addEventListener('click', () => {
+  // 학생 제출함 (미제출 표시 + 크게 보기 + 피드백 연결 + 자동 새로고침)
+  let submitBigDataUrl = '';
+  let submitFetchBusy = false;
+  function loadSubmissions(silent) {
+    if (submitFetchBusy) return;
+    if (!hasGasServer() && !state.gasUrl) return;
+    submitFetchBusy = true;
     const box = document.getElementById('submit-items-box');
-    box.innerHTML = '<div class="info-card">제출물을 불러오는 중...</div>';
+    const missBar = document.getElementById('submit-missing-bar');
+    const statPill = document.getElementById('submit-stat-pill');
+    if (!silent) box.innerHTML = '<div class="info-card">제출물을 불러오는 중...</div>';
     apiGet('submissions', { className: state.selectedClass, date: new Date().toISOString().slice(0, 10) }).then(r => {
       const items = (r && r.items) || [];
-      if (!items.length) { box.innerHTML = '<div class="info-card">오늘 제출된 학생 활동지가 없습니다.</div>'; return; }
-      box.innerHTML = items.map((it) => {
+      const activeList = getActiveRosterList();
+      const missing = activeList.filter(stu => {
+        const parts = stu.split(/\s+/);
+        const sNo = parts[0] || '';
+        const sName = parts.slice(1).join(' ') || stu;
+        return !items.some(it => (it.studentNo && String(it.studentNo).trim() === sNo) || (it.studentName && String(it.studentName).trim() === sName));
+      });
+      if (statPill) statPill.textContent = `${items.length}건 · 미제출 ${missing.length}`;
+      if (missBar) {
+        if (missing.length) {
+          missBar.style.display = 'flex';
+          missBar.innerHTML = `<span>⏳ 미제출(${missing.length}명):</span>` +
+            missing.map(s => `<span class="missing-stu-chip">${escHtml(s)}</span>`).join('');
+        } else {
+          missBar.style.display = 'flex';
+          missBar.innerHTML = '<span style="color:#166534;">✅ 활성 학생 전원 제출 완료!</span>';
+        }
+      }
+      if (!items.length) {
+        box.innerHTML = '<div class="info-card">오늘 제출된 학생 활동지가 없습니다.</div>';
+        return;
+      }
+      box.innerHTML = items.map((it, idx) => {
         const fid = it.firstFileId || (Array.isArray(it.fileIds) && it.fileIds[0]) || '';
+        const stuLabel = `${it.studentNo || ''} ${it.studentName || '무명'}`.trim();
         return `
         <div class="info-card" style="margin-bottom:6px;">
-          <div style="font-weight:800;">${escHtml(it.studentNo || '')} ${escHtml(it.studentName || '무명')} · ${escHtml(it.submittedAt || it.time || '')} (${it.pageCount || it.count || 1}장)</div>
+          <div style="font-weight:800;">${escHtml(stuLabel)} · ${escHtml(it.submittedAt || it.time || '')} (${it.pageCount || it.count || 1}장)</div>
           ${it.memo ? `<div style="font-size:12px;color:#475569;margin-top:2px;">${escHtml(it.memo)}</div>` : ''}
-          <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
-            ${fid ? `<button class="tool-btn active" data-sub-board="${escHtml(fid)}">🖼️ 판서로 띄우기</button>` : ''}
+          <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;">
+            ${fid ? `<button class="tool-btn active" data-sub-big="${escHtml(fid)}" data-sub-title="${escHtml(stuLabel)}">🔍 크게 보기</button>` : ''}
+            ${fid ? `<button class="tool-btn" data-sub-board="${escHtml(fid)}">🖼️ 판서</button>` : ''}
+            <button class="tool-btn success-tool" data-sub-fb-toggle="${idx}">💬 피드백</button>
             ${it.driveUrl ? `<a class="tool-btn" href="${escHtml(it.driveUrl)}" target="_blank" style="text-decoration:none;display:inline-flex;align-items:center;">🔗 드라이브</a>` : ''}
+          </div>
+          <div class="submit-fb-inline" id="sub-fb-row-${idx}">
+            <input class="tool-btn" id="sub-fb-inp-${idx}" style="flex:1;text-align:left;" placeholder="${escHtml(stuLabel)} 피드백 입력..." />
+            <button class="tool-btn active" data-sub-fb-send="${idx}" data-sub-stu="${escHtml(stuLabel)}">전송</button>
           </div>
         </div>`;
       }).join('');
@@ -5537,21 +6236,122 @@
           else showToast('이미지를 불러오지 못했습니다.');
         }).catch(e => showToast('이미지 불러오기 실패: ' + e.message));
       }));
-    }).catch(e => { box.innerHTML = `<div class="info-card">불러오기 실패: ${escHtml(e.message)}</div>`; });
+      box.querySelectorAll('[data-sub-big]').forEach(b => b.addEventListener('click', () => {
+        showToast('🔍 제출물 불러오는 중...');
+        apiGet('snapshot_img', { fileId: b.dataset.subBig }).then(rr => {
+          if (rr && rr.dataUrl) {
+            submitBigDataUrl = rr.dataUrl;
+            document.getElementById('submit-big-title').textContent = '📥 ' + (b.dataset.subTitle || '제출물');
+            document.getElementById('submit-big-img').src = rr.dataUrl;
+            document.getElementById('submit-big-modal').classList.add('open');
+          } else {
+            showToast('이미지를 불러오지 못했습니다.');
+          }
+        }).catch(e => showToast('이미지 불러오기 실패: ' + e.message));
+      }));
+      box.querySelectorAll('[data-sub-fb-toggle]').forEach(b => b.addEventListener('click', () => {
+        const row = document.getElementById('sub-fb-row-' + b.dataset.subFbToggle);
+        if (row) {
+          row.classList.toggle('open');
+          const inp = document.getElementById('sub-fb-inp-' + b.dataset.subFbToggle);
+          if (row.classList.contains('open') && inp) inp.focus();
+        }
+      }));
+      box.querySelectorAll('[data-sub-fb-send]').forEach(b => b.addEventListener('click', () => {
+        const idx = b.dataset.subFbSend;
+        const inp = document.getElementById('sub-fb-inp-' + idx);
+        const txt = inp && inp.value.trim();
+        if (!txt) return;
+        recordFeedbackItem('praise', txt, 'student:' + b.dataset.subStu, true);
+        inp.value = '';
+        const row = document.getElementById('sub-fb-row-' + idx);
+        if (row) row.classList.remove('open');
+      }));
+    }).catch(e => {
+      if (!silent) box.innerHTML = `<div class="info-card">불러오기 실패: ${escHtml(e.message)}</div>`;
+    }).finally(() => { submitFetchBusy = false; });
+  }
+  document.getElementById('btn-submit-refresh').addEventListener('click', () => loadSubmissions(false));
+  document.getElementById('btn-submit-big-board').addEventListener('click', () => {
+    if (submitBigDataUrl) {
+      window.__cbSetBoardImage(submitBigDataUrl);
+      document.getElementById('submit-big-modal').classList.remove('open');
+    }
   });
-  // QR 모드 전환 / 소통 / 매체
+  setInterval(() => {
+    const chk = document.getElementById('chk-submit-auto');
+    if (document.visibilityState === 'visible' && state.widgets['w-submit'] && state.widgets['w-submit'].visible && (!chk || chk.checked)) {
+      loadSubmissions(true);
+    }
+  }, 15000);
+  // QR 모드 전환 (수업/음성/설문/교사 + 임의 웹주소 + 자주 쓰는 주소 저장 + 크게 보기)
   const setQrMode = (m) => {
     state.qrMode = m;
     document.getElementById('btn-qr-mode-normal').classList.toggle('active', m === 'normal');
     document.getElementById('btn-qr-mode-voice').classList.toggle('active', m === 'voice');
     document.getElementById('btn-qr-mode-poll').classList.toggle('active', m === 'poll');
     document.getElementById('btn-qr-mode-teacher').classList.toggle('active', m === 'teacher');
+    document.getElementById('btn-qr-mode-custom').classList.toggle('active', m === 'custom');
     refreshQr();
   };
   document.getElementById('btn-qr-mode-normal').addEventListener('click', () => setQrMode('normal'));
   document.getElementById('btn-qr-mode-voice').addEventListener('click', () => setQrMode('voice'));
   document.getElementById('btn-qr-mode-poll').addEventListener('click', () => setQrMode('poll'));
   document.getElementById('btn-qr-mode-teacher').addEventListener('click', () => setQrMode('teacher'));
+  document.getElementById('btn-qr-mode-custom').addEventListener('click', () => setQrMode('custom'));
+  document.getElementById('btn-qr-custom-apply').addEventListener('click', () => {
+    let u = (document.getElementById('qr-custom-url-input').value || '').trim();
+    if (!u) { showToast('웹 주소를 입력해 주세요.'); return; }
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    state.qrCustomUrl = u;
+    document.getElementById('qr-custom-url-input').value = u;
+    persistLocal();
+    setQrMode('custom');
+  });
+  document.getElementById('btn-qr-save-url').addEventListener('click', () => {
+    let u = (document.getElementById('qr-custom-url-input').value || document.getElementById('qr-url-text').textContent || '').trim();
+    if (!u) { showToast('저장할 주소를 먼저 입력해 주세요.'); return; }
+    const name = prompt('자주 쓰는 주소 이름을 입력하세요 (예: 패들렛, 교과서 자료):', '');
+    if (!name || !name.trim()) return;
+    if (!Array.isArray(state.savedQrUrls)) state.savedQrUrls = [];
+    const id = 'qr_' + Date.now();
+    state.savedQrUrls.push({ id, name: name.trim(), url: u });
+    persistLocal();
+    refreshSavedQrSelect();
+    document.getElementById('qr-saved-select').value = id;
+    showToast('⭐ 자주 쓰는 QR 주소 저장됨');
+  });
+  document.getElementById('qr-saved-select').addEventListener('change', (e) => {
+    const id = e.target.value;
+    if (!id) return;
+    const found = (state.savedQrUrls || []).find(x => x.id === id);
+    if (!found) return;
+    state.qrCustomUrl = found.url;
+    document.getElementById('qr-custom-url-input').value = found.url;
+    setQrMode('custom');
+  });
+  document.getElementById('btn-qr-del-url').addEventListener('click', () => {
+    const sel = document.getElementById('qr-saved-select');
+    const id = sel && sel.value;
+    if (!id) { showToast('삭제할 저장 주소를 먼저 선택해 주세요.'); return; }
+    const idx = (state.savedQrUrls || []).findIndex(x => x.id === id);
+    if (idx > -1) {
+      state.savedQrUrls.splice(idx, 1);
+      persistLocal();
+      refreshSavedQrSelect();
+      showToast('🗑️ 저장된 QR 주소 삭제됨');
+    }
+  });
+  function openQrBigModal() {
+    const url = document.getElementById('qr-url-text').textContent || '';
+    const title = document.getElementById('qr-title-label').textContent || 'QR';
+    document.getElementById('qr-big-title').textContent = title;
+    document.getElementById('qr-big-url').textContent = url;
+    renderQrLocal('qr-big-img', url, 340);
+    document.getElementById('qr-big-modal').classList.add('open');
+  }
+  document.getElementById('btn-qr-big').addEventListener('click', openQrBigModal);
+  document.getElementById('qr-img').addEventListener('click', openQrBigModal);
   document.getElementById('btn-qr-copy').addEventListener('click', () => {
     const u = document.getElementById('qr-url-text').textContent;
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).catch(() => {});
@@ -5578,18 +6378,73 @@
     persistLocal(); renderCommPresetEditor();
     showToast('✨ 응원 프리셋 추가됨');
   });
+  function renderMediaBlob(blob, label) {
+    const box = document.getElementById('media-preview-box');
+    const url = URL.createObjectURL(blob);
+    const mime = blob.type || '';
+    if (mime.startsWith('video/')) {
+      box.innerHTML = `<div style="font-size:11px;font-weight:800;margin-bottom:4px;">🎬 ${escHtml(label || '동영상')}</div><video src="${url}" controls style="width:100%;max-height:260px;border-radius:8px;background:#000;"></video>`;
+    } else {
+      box.innerHTML = `<div style="font-size:11px;font-weight:800;margin-bottom:4px;">🖼️ ${escHtml(label || '이미지')}</div><img src="${url}" style="width:100%;border-radius:8px;" />`;
+    }
+  }
   document.getElementById('btn-media-load').addEventListener('click', () => {
     const u = document.getElementById('media-url-input').value.trim();
     if (!u) return;
     const box = document.getElementById('media-preview-box');
     const yt = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
     if (yt) {
-      box.innerHTML = `<iframe src="https://www.youtube.com/embed/${yt[1]}" style="width:100%;height:190px;border:0;border-radius:8px;" allowfullscreen></iframe>`;
+      box.innerHTML = `<iframe src="https://www.youtube.com/embed/${yt[1]}" style="width:100%;height:220px;border:0;border-radius:8px;" allowfullscreen></iframe>`;
     } else if (/\.(png|jpe?g|gif|webp)(\?|$)/i.test(u)) {
       box.innerHTML = `<img src="${escHtml(u)}" style="width:100%;border-radius:8px;" />`;
+    } else if (/\.(mp4|webm|ogg)(\?|$)/i.test(u)) {
+      box.innerHTML = `<video src="${escHtml(u)}" controls style="width:100%;max-height:240px;border-radius:8px;background:#000;"></video>`;
     } else {
       box.innerHTML = `<a href="${escHtml(u)}" target="_blank" rel="noopener noreferrer" style="color:#2563eb;font-weight:700;word-break:break-all;">🔗 ${escHtml(u)} 열기</a>`;
     }
+  });
+  document.getElementById('btn-media-local-file').addEventListener('click', () => {
+    document.getElementById('file-media-local').click();
+  });
+  document.getElementById('file-media-local').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    renderMediaBlob(file, file.name);
+    showToast(`💻 '${file.name}' 불러오기 완료`);
+  });
+  let mediaPeerHost = null;
+  document.getElementById('btn-media-phone-send').addEventListener('click', () => {
+    const panel = document.getElementById('media-phone-panel');
+    const stEl = document.getElementById('media-phone-status');
+    panel.style.display = 'block';
+    if (typeof window.Peer !== 'function') {
+      stEl.textContent = 'PeerJS 라이브러리가 아직 로드되지 않았습니다.';
+      return;
+    }
+    if (mediaPeerHost) { try { mediaPeerHost.destroy(); } catch (_) {} }
+    const roomId = 'cbmed_' + Math.random().toString(36).slice(2, 8);
+    stEl.textContent = '📱 폰 매체 수신 준비 중...';
+    mediaPeerHost = new window.Peer(roomId);
+    mediaPeerHost.on('open', (id) => {
+      const base = getAppBaseUrl();
+      const sep = base.includes('?') ? '&' : '?';
+      const url = `${base}${sep}mode=media&peer=${encodeURIComponent(id)}&cls=${encodeURIComponent(state.selectedClass)}`;
+      stEl.textContent = `📱 폰 파일 수신 대기 중 (ID: ${id})`;
+      document.getElementById('media-phone-url').textContent = url;
+      renderQrLocal('media-phone-qr', url, 120);
+    });
+    mediaPeerHost.on('connection', (conn) => {
+      conn.on('data', (data) => {
+        if (data && data.kind === 'media_file' && data.buffer) {
+          const blob = new Blob([data.buffer], { type: data.mime || 'image/jpeg' });
+          renderMediaBlob(blob, data.name || '폰 전송 파일');
+          stEl.textContent = `✅ '${data.name || '파일'}' 수신 완료!`;
+          showToast('📱 폰에서 보낸 매체가 화면에 떴습니다!');
+        }
+      });
+    });
+    mediaPeerHost.on('error', () => { stEl.textContent = '무선 수신 오류가 발생했습니다.'; });
   });
   // === 교사 PIN 잠금 ===
   const applyPinLock = () => {
@@ -5748,21 +6603,120 @@
     document.getElementById('past-edit-banner').classList.remove('open');
     persistLocal(); applyWidgets();
   });
-  document.getElementById('btn-reset-layout').addEventListener('click', () => {
+  // 7. 배치 메뉴 (수업 형태별 프리셋 + 현재 배치 저장 + 초기화)
+  function renderSavedLayoutsMenu() {
+    const box = document.getElementById('layout-saved-list');
+    if (!box) return;
+    box.innerHTML = '';
+    (state.savedLayouts || []).forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:2px;';
+      const btn = document.createElement('button');
+      btn.className = 'wctx-item';
+      btn.style.flex = '1';
+      btn.innerHTML = `<span>⭐ ${escHtml(item.name)}</span>`;
+      btn.addEventListener('click', () => {
+        state.widgets = Object.assign(defaultWidgets(), JSON.parse(JSON.stringify(item.widgets || {})));
+        persistLocal(); applyWidgets();
+        document.getElementById('layout-menu-popup').classList.remove('open');
+        showToast(`⊞ '${item.name}' 배치 적용됨`);
+      });
+      const del = document.createElement('button');
+      del.className = 'wctx-item danger';
+      del.style.width = 'auto';
+      del.style.padding = '5px 7px';
+      del.textContent = '×';
+      del.title = '저장 배치 삭제';
+      del.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        state.savedLayouts.splice(idx, 1);
+        persistLocal(); renderSavedLayoutsMenu();
+      });
+      row.appendChild(btn);
+      row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+  function applyPresetLayout(kind) {
+    const next = defaultWidgets();
+    Object.values(next).forEach(c => { c.visible = false; c.maximized = false; c.minimized = false; });
+    const ws = document.getElementById('workspace');
+    const W = Math.max(600, ws.clientWidth || window.innerWidth);
+    const H = Math.max(360, ws.clientHeight || (window.innerHeight - 100));
+    if (kind === 'lecture') {
+      next['w-board'] = Object.assign(next['w-board'], { visible: true, x: 10, y: 10, w: Math.round(W * 0.66), h: H - 20 });
+      next['w-notice'] = Object.assign(next['w-notice'], { visible: true, x: Math.round(W * 0.66) + 20, y: 10, w: Math.round(W * 0.34) - 30, h: Math.round(H * 0.5) });
+    } else if (kind === 'group') {
+      next['w-groups'] = Object.assign(next['w-groups'], { visible: true, x: 10, y: 10, w: Math.round(W * 0.6), h: H - 20 });
+      next['w-timer'] = Object.assign(next['w-timer'], { visible: true, x: Math.round(W * 0.6) + 20, y: 10, w: Math.round(W * 0.4) - 30, h: Math.round(H * 0.48) });
+      next['w-notice'] = Object.assign(next['w-notice'], { visible: true, x: Math.round(W * 0.6) + 20, y: Math.round(H * 0.48) + 20, w: Math.round(W * 0.4) - 30, h: Math.round(H * 0.52) - 30 });
+    } else if (kind === 'eval') {
+      next['w-board'] = Object.assign(next['w-board'], { visible: true, x: 10, y: 10, w: Math.round(W * 0.54), h: H - 20 });
+      next['w-picker'] = Object.assign(next['w-picker'], { visible: true, x: Math.round(W * 0.54) + 20, y: 10, w: Math.round(W * 0.46) - 30, h: Math.round(H * 0.46) });
+      next['w-poll'] = Object.assign(next['w-poll'], { visible: true, x: Math.round(W * 0.54) + 20, y: Math.round(H * 0.46) + 20, w: Math.round(W * 0.46) - 30, h: Math.round(H * 0.54) - 30 });
+    }
+    state.widgets = next;
+    persistLocal(); applyWidgets();
+  }
+  document.getElementById('btn-reset-layout').addEventListener('click', (e) => {
+    e.stopPropagation();
+    renderSavedLayoutsMenu();
+    document.getElementById('layout-menu-popup').classList.toggle('open');
+  });
+  document.querySelectorAll('[data-layout-preset]').forEach(btn => btn.addEventListener('click', () => {
+    applyPresetLayout(btn.dataset.layoutPreset);
+    document.getElementById('layout-menu-popup').classList.remove('open');
+    showToast('⊞ 수업 형태 배치 적용됨');
+  }));
+  document.getElementById('btn-layout-save-cur').addEventListener('click', () => {
+    const name = prompt('현재 위젯 배치 이름을 입력하세요 (예: 토론 수업, 국어 독서):', '');
+    if (!name || !name.trim()) return;
+    if (!Array.isArray(state.savedLayouts)) state.savedLayouts = [];
+    state.savedLayouts.push({ id: 'lay_' + Date.now(), name: name.trim(), widgets: JSON.parse(JSON.stringify(state.widgets)) });
+    persistLocal(); renderSavedLayoutsMenu();
+    showToast(`💾 '${name.trim()}' 배치 저장됨`);
+  });
+  document.getElementById('btn-layout-reset-do').addEventListener('click', () => {
     state.widgets = defaultWidgets();
     persistLocal(); applyWidgets();
-    showToast('⊞ 위젯 배치 초기화 완료');
+    document.getElementById('layout-menu-popup').classList.remove('open');
+    showToast('⊞ 기본 배치로 초기화됨');
+  });
+  document.addEventListener('pointerdown', (e) => {
+    const lm = document.getElementById('layout-menu-popup');
+    if (lm && lm.classList.contains('open') && !e.target.closest('#layout-menu-popup') && !e.target.closest('#btn-reset-layout')) {
+      lm.classList.remove('open');
+    }
   });
   // === 모달 & 설정 & 학반 복사 & 시트 명렬 양방향 연동 ===
   document.querySelectorAll('.close-modal').forEach(b => {
     b.addEventListener('click', () => b.closest('.modal-backdrop').classList.remove('open'));
   });
+  document.querySelectorAll('.settings-tab-btn').forEach(btn => btn.addEventListener('click', () => {
+    const tab = btn.dataset.stab;
+    document.querySelectorAll('.settings-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.settings-pane').forEach(p => p.classList.toggle('active', p.id === 'stab-' + tab));
+  }));
+  document.getElementById('btn-pin-clear').addEventListener('click', () => {
+    state.teacherPin = '';
+    document.getElementById('setting-pin-input').value = '';
+    persistLocal();
+    showToast('🔓 교사 PIN 해제됨');
+  });
   document.getElementById('btn-settings').addEventListener('click', () => {
+    if (state.teacherPin) {
+      const entered = prompt('🔒 설정에 들어가려면 교사 PIN을 입력하세요:', '');
+      if (entered === null) return;
+      if (entered.trim() !== state.teacherPin) {
+        showToast('PIN 번호가 일치하지 않습니다.');
+        return;
+      }
+    }
     document.getElementById('setting-gas-url').value = state.gasUrl || '';
     document.getElementById('setting-api-token').value = state.apiToken || '';
     document.getElementById('setting-rosters-text').value = Object.entries(state.rosters).map(([k, arr]) => `${k}: ${arr.join(', ')}`).join('\n');
     document.getElementById('setting-pin-input').value = state.teacherPin || '';
-    document.getElementById('setting-stt-provider').value = state.sttProvider || 'none';
+    document.getElementById('setting-stt-provider').value = (state.sttProvider === 'none') ? 'none' : 'groq';
     document.getElementById('setting-stt-key').value = state.sttApiKey || '';
     const copySrc = document.getElementById('copy-src-class');
     copySrc.innerHTML = Object.keys(state.rosters).map(k => `<option value="${escHtml(k)}">${escHtml(k)}반</option>`).join('');
@@ -5819,6 +6773,9 @@
     state.apiToken = document.getElementById('setting-api-token').value.trim();
     localStorage.setItem('cb_v4_api_token', state.apiToken);
     const pinVal = document.getElementById('setting-pin-input').value.trim();
+    if (pinVal && !state.teacherPin) {
+      alert('🔒 PIN 최초 설정 안내\n\nPIN은 이 기기의 브라우저에만 저장됩니다.\nPIN을 잊어버리면 브라우저의 사이트 저장 데이터를 지워야 잠금이 풀리며, 이때 기기에 저장된 설정도 함께 초기화됩니다.');
+    }
     if (pinVal) state.teacherPin = pinVal;
     state.sttProvider = document.getElementById('setting-stt-provider').value || 'none';
     state.sttApiKey = document.getElementById('setting-stt-key').value.trim();
