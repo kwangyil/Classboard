@@ -6877,7 +6877,7 @@
     const __btn = ev.currentTarget; const __orig = __btn.textContent;
     __btn.disabled = true; __btn.textContent = '⏳ 전송 중... (수십 초 걸릴 수 있어요)';
     showToast('☁️ 드라이브·시트로 전송 중...');
-    try { await __sendGasInner(); } finally { __btn.disabled = false; __btn.textContent = __orig; }
+    try { await __sendGasInner(); } catch (e) { showToast('전송 실패: ' + e.message); } finally { __btn.disabled = false; __btn.textContent = __orig; }
   });
   async function __sendGasInner() {
     const modeOpt = document.querySelector('input[name="saveModeOpt"]:checked');
@@ -6886,12 +6886,13 @@
     const list = getRosterList();
     const prog = document.getElementById('today-progress-input').value.trim();
     const dateStr = new Date().toISOString().slice(0, 10);
-    const boardPages = window.__cbExportAllScenes ? window.__cbExportAllScenes() : [];
+    let boardPages = []; try { boardPages = window.__cbExportAllScenes ? window.__cbExportAllScenes() : []; } catch (e) { boardPages = []; }
+    if (!Array.isArray(state.pastSessions)) state.pastSessions = [];
     const existingIdx = state.pastSessions.findIndex(p => p.lessonId === state.lessonId);
     const snap = {
       lessonId: state.lessonId, date: dateStr, className: state.selectedClass,
       period: state.selectedPeriod, progress: prog, noticeText: state.noticeText,
-      allScenesSnapshot: JSON.parse(JSON.stringify(state.scenes))
+      allScenesSnapshot: JSON.parse(JSON.stringify(state.scenes || []))
     };
     if (existingIdx > -1) state.pastSessions[existingIdx] = snap;
     else state.pastSessions.push(snap);
