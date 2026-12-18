@@ -629,7 +629,7 @@
 .info-card { font-size: calc(12.5px * var(--w-scale)); }
 /* === [2단계] 긍정 소통 카드 드래그 + 피드백 프리셋 + 설문 빠른양식 === */
 .comm-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
   gap: 5px; margin-bottom: 8px;
 }
 .comm-card {
@@ -637,7 +637,7 @@
   border: 1.5px solid #cbd5e1; background: #fff; text-align: center;
   font-size: 12px; font-weight: 800;
   cursor: grab; touch-action: none; transition: transform 0.12s, border-color 0.12s;
-  display: flex; align-items: center; justify-content: center; min-height: 34px;
+  display: flex; align-items: center; justify-content: center; min-height: 34px; white-space: nowrap; word-break: keep-all;
 }
 .comm-card.dragging { opacity: 0.45; transform: scale(0.95); }
 .comm-card.drop-hover { border-color: #ec4899; background: #fdf2f8; transform: scale(1.05); }
