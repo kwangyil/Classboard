@@ -4740,7 +4740,7 @@
           sttProvider: provider,
           sttApiKey: state.sttApiKey || ''
         });
-        const finalText = (r && r.text) || txt || '[음성 녹음됨]';
+        const finalText = txt || ((r && r.text && !r.text.includes('확인필요')) ? r.text : '') || '[음성녹음됨 - 전사 실패. 설정에서 Groq 키 확인]';
         state.voiceNotes.push({ scope, ai: provider, targetName: stuVal, text: finalText, driveUrl: (r && r.audioUrl) || '' });
         if (scope === 'private') {
           state.feedbacks.push({ id: 'fb_v_' + Date.now(), className: state.selectedClass, targetType, targetName, visibility: 'private', text: finalText });
