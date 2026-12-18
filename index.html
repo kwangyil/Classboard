@@ -4795,7 +4795,7 @@
         try {
           const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (SR) {
-            const rec = new SR(); rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = true;
+            const rec = new SR(); rec.lang = 'ko-KR'; rec.continuous = false; rec.interimResults = true;
             rec.onresult = (ev) => { for (let i = ev.resultIndex; i < ev.results.length; i++) window._cbRecogText = Array.from(ev.results).map(r => r[0].transcript).join(' '); };
             rec.onerror = (e) => { window._cbRecogErr = e.error || ''; };
             rec.start(); window._cbRecog = rec;
