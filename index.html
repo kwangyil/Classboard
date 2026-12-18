@@ -1345,7 +1345,10 @@
       </div>
     </div>
     <div class="w-drawer">
+      <button id="btn-board-page-prev" class="tool-btn" title="이전 판서 화면">‹</button>
       <button id="btn-board-scene-add" class="tool-btn" title="판서 화면 추가">➕ 판서화면</button>
+      <button id="btn-board-page-next" class="tool-btn" title="다음 판서 화면">›</button>
+      <button id="btn-board-page-del" class="tool-btn danger-tool" title="이 판서 화면 없애기">🗑️</button>
       <button id="btn-board-bg" class="tool-btn">🎨 배경</button>
       <button id="btn-board-sheet" class="tool-btn">📄 활동지</button>
       <button id="btn-board-clear" class="tool-btn">🗑️ 비우기</button>
@@ -3849,9 +3852,18 @@
     const activePointers = new Map();
     let pinchState = null;
 
+    function ensurePages(sc) {
+      if (!Array.isArray(sc.pages) || !sc.pages.length) {
+        sc.pages = [{ strokes: sc.strokes || [], textBoxes: sc.textBoxes || [], bg: sc.bg || 0, sheet: sc.sheet || null }];
+        sc.pageIdx = 0;
+      }
+      if (typeof sc.pageIdx !== 'number' || sc.pageIdx < 0 || sc.pageIdx >= sc.pages.length) sc.pageIdx = 0;
+      return sc.pages;
+    }
     function curScene() {
       if (!state.scenes[state.sceneIdx]) state.sceneIdx = 0;
-      return state.scenes[state.sceneIdx];
+      const sc = state.scenes[state.sceneIdx];
+      return ensurePages(sc)[sc.pageIdx];
     }
     function curStrokes() {
       const sc = curScene();
@@ -3860,10 +3872,10 @@
     }
     function updateSceneBadge() {
       const el = document.getElementById('board-scene-badge');
-      const sc = curScene();
-      if (el) el.textContent = `${state.sceneIdx + 1}/${state.scenes.length}`;
+      const sc = state.scenes[state.sceneIdx]; ensurePages(sc);
+      if (el) el.textContent = `${sc.pageIdx + 1}/${sc.pages.length}`;
       const nav = document.getElementById('scene-nav-label'); if (nav) nav.textContent = `${state.sceneIdx + 1}/${state.scenes.length}`;
-      if (sc && sc.name) el.title = sc.name;
+
     }
     function distToSegment(px, py, x1, y1, x2, y2) {
       const dx = x2 - x1, dy = y2 - y1;
@@ -4226,10 +4238,12 @@
       off.width = Math.max(640, cvBg.width || 640);
       off.height = Math.max(400, cvBg.height || 400);
       const octx = off.getContext('2d');
-      state.scenes.forEach((sc, idx) => {
+      state.scenes.forEach((sc0, idx) => {
+        ensurePages(sc0);
+        sc0.pages.forEach((sc, pIdx) => {
         const hasContent = (sc.strokes && sc.strokes.length) || (sc.textBoxes && sc.textBoxes.length) || sc.sheet;
         if (!hasContent) return;
-        state.sceneIdx = idx;
+        state.sceneIdx = idx; sc0.pageIdx = pIdx;
         drawBg(); redrawInk();
         octx.clearRect(0, 0, off.width, off.height);
         octx.drawImage(cvBg, 0, 0, off.width, off.height);
@@ -4244,7 +4258,8 @@
           octx.fillText(String(tb.text || '').slice(0, 40), (tb.x || 20) + 6, (tb.y || 20) + fs + 4);
           octx.restore();
         });
-        out.push({ title: sc.name || ('화면' + (idx + 1)), imageDataUrl: off.toDataURL('image/png') });
+        out.push({ title: '수업화면' + (idx + 1) + '-판서' + (pIdx + 1), imageDataUrl: off.toDataURL('image/png') });
+        });
       });
       state.sceneIdx = origIdx;
       drawBg(); redrawInk(); renderBoardTextBoxes();
@@ -4334,7 +4349,34 @@
       selectedTbId = null;
       updateSceneBadge(); drawBg(); redrawInk(); renderBoardTextBoxes(); persistLocal();
     }
-    document.getElementById('btn-board-scene-add').addEventListener('click', () => document.getElementById('btn-scene-next').click());
+    document.getElementById('btn-board-scene-add').addEventListener('click', () => {
+      const sc = state.scenes[state.sceneIdx]; ensurePages(sc);
+      sc.pages.push({ strokes: [], textBoxes: [], bg: curScene().bg || 0, sheet: null });
+      sc.pageIdx = sc.pages.length - 1; selectedTbId = null;
+      updateSceneBadge(); drawBg(); redrawInk(); renderBoardTextBoxes(); persistLocal();
+      showToast('판서 화면 추가');
+    });
+    document.getElementById('btn-board-page-prev').addEventListener('click', () => {
+      const sc = state.scenes[state.sceneIdx]; ensurePages(sc);
+      if (sc.pageIdx <= 0) { showToast('첫 판서 화면입니다.'); return; }
+      sc.pageIdx--; selectedTbId = null;
+      updateSceneBadge(); drawBg(); redrawInk(); renderBoardTextBoxes(); persistLocal();
+    });
+    document.getElementById('btn-board-page-next').addEventListener('click', () => {
+      const sc = state.scenes[state.sceneIdx]; ensurePages(sc);
+      if (sc.pageIdx >= sc.pages.length - 1) { showToast('마지막 판서 화면입니다. +로 추가하세요.'); return; }
+      sc.pageIdx++; selectedTbId = null;
+      updateSceneBadge(); drawBg(); redrawInk(); renderBoardTextBoxes(); persistLocal();
+    });
+    document.getElementById('btn-board-page-del').addEventListener('click', () => {
+      const sc = state.scenes[state.sceneIdx]; ensurePages(sc);
+      if (sc.pages.length <= 1) { showToast('판서 화면이 하나뿐이라 없앨 수 없습니다.'); return; }
+      sc.pages.splice(sc.pageIdx, 1);
+      if (sc.pageIdx >= sc.pages.length) sc.pageIdx = sc.pages.length - 1;
+      selectedTbId = null;
+      updateSceneBadge(); drawBg(); redrawInk(); renderBoardTextBoxes(); persistLocal();
+      showToast('판서 화면 삭제됨');
+    });
     document.getElementById('btn-scene-prev').addEventListener('click', () => {
       if (state.sceneIdx <= 0) { showToast('첫 수업 화면입니다.'); return; }
       saveSceneLayout(); state.sceneIdx--; loadSceneLayout();
@@ -6883,8 +6925,11 @@
     const prog = document.getElementById('today-progress-input').value.trim() || '(미입력)';
     const dateStr = new Date().toISOString().slice(0, 10);
     const sceneNotes = (state.scenes || []).map((sc, i) => {
-      const tbs = (sc.textBoxes || []).map(t => t.text).filter(Boolean).join(' / ');
-      return `  - [${i + 1}. ${sc.name || ('화면' + (i + 1))}] 획 ${(sc.strokes || []).length}개${tbs ? ' · 글상자: ' + tbs : ''}`;
+      const pages = (Array.isArray(sc.pages) && sc.pages.length) ? sc.pages : [sc];
+      return pages.map((pg, j) => {
+        const tbs = (pg.textBoxes || []).map(t => t.text).filter(Boolean).join(' / ');
+        return `  - [수업화면 ${i + 1} · 판서 ${j + 1}] 획 ${(pg.strokes || []).length}개${tbs ? ' · 글상자: ' + tbs : ''}`;
+      }).join('\n');
     }).join('\n');
     const md = [
       `# ${state.selectedClass}반 수업 기록 (${dateStr} · ${state.selectedPeriod})`,
