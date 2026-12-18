@@ -6,6 +6,7 @@
 <title>ClassBoard v4.1 (원본 v4 기능 전면 복원 + 성능 최적화)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <style>
   :root {
     --bg-desktop: #0b1120;
@@ -1205,6 +1206,10 @@
         <input id="setting-gas-url" class="code-preview" style="min-height:36px;" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
       <div>
+        <label style="font-weight:800;font-size:13px;">🔑 백엔드 API 토큰 (스크립트 속성 CLASSBOARD_API_TOKEN과 동일하게 입력)</label>
+        <input id="setting-api-token" type="password" autocomplete="off" class="code-preview" style="min-height:36px;" placeholder="Apps Script 스크립트 속성에 설정한 비밀 토큰" />
+      </div>
+      <div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
           <label style="font-weight:800;font-size:13px;">반별 학생 명렬 (예: 1-1: 1101 홍길동, 1102 김철수)</label>
           <div style="display:flex;gap:4px;">
@@ -1225,7 +1230,7 @@
       </div>
       <div class="info-card" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <label style="font-weight:800;font-size:13px;">🔒 교사 잠금 PIN (4자리)</label>
-        <input id="setting-pin-input" type="password" maxlength="8" class="tool-btn" style="width:100px;" placeholder="PIN 설정" />
+        <input id="setting-pin-input" type="password" maxlength="8" class="tool-btn" style="width:100px;" placeholder="미설정" />
       </div>
       <div class="info-card" style="display:flex;flex-direction:column;gap:5px;">
         <div style="font-weight:800;font-size:13px;">🎙️ 무료 AI 음성 전사 API 키 (선택 · 0원 원칙)</div>
@@ -1424,39 +1429,103 @@
   function hasGasServer() {
     return !!(window.google && google.script && google.script.run);
   }
+  function jsonpGet(url) {
+    return new Promise((resolve, reject) => {
+      const cbName = '__cbJsonp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      const sep = url.includes('?') ? '&' : '?';
+      const sc = document.createElement('script');
+      const timer = setTimeout(() => { cleanup(); reject(new Error('JSONP 시간 초과')); }, 15000);
+      function cleanup() {
+        clearTimeout(timer);
+        delete window[cbName];
+        if (sc.parentNode) sc.parentNode.removeChild(sc);
+      }
+      window[cbName] = (data) => { cleanup(); resolve(data); };
+      sc.onerror = () => { cleanup(); reject(new Error('네트워크 또는 인증 오류(웹앱 접근 권한을 모든 사용자로 설정했는지 확인하세요)')); };
+      sc.src = url + sep + 'callback=' + encodeURIComponent(cbName);
+      document.head.appendChild(sc);
+    });
+  }
+  function parseGasJsonText(txt, status) {
+    let data = null;
+    try { data = JSON.parse(txt); } catch (_) {
+      if (String(txt || '').includes('accounts.google.com') || String(txt || '').includes('<html')) {
+        throw new Error('구글 로그인 화면이 반환되었습니다. 웹앱 배포 접근 권한을 "모든 사용자"로 변경하세요.');
+      }
+      throw new Error('서버 응답이 올바른 JSON이 아닙니다 (HTTP ' + status + ')');
+    }
+    if (data && data.ok === false) throw new Error(data.error || '서버 요청 실패');
+    return data || { ok: true };
+  }
   function apiGet(action, extra) {
     return new Promise((resolve, reject) => {
+      const token = (state.apiToken || GAS_PARAMS.token || '').trim();
+      const params = Object.assign({ action }, extra || {});
+      if (token) params.token = token;
       if (hasGasServer()) {
-        const p = Object.assign({ action }, extra || {});
-        Object.keys(p).forEach(k => { if (p[k] != null) p[k] = String(p[k]); });
+        Object.keys(params).forEach(k => { if (params[k] != null) params[k] = String(params[k]); });
         google.script.run
-          .withSuccessHandler(d => resolve(d || { ok: false, error: '빈 응답' }))
+          .withSuccessHandler(d => {
+            if (d && d.ok === false) reject(new Error(d.error || '서버 오류'));
+            else resolve(d || { ok: false, error: '빈 응답' });
+          })
           .withFailureHandler(e => reject(new Error((e && e.message) || '서버 오류')))
-          .apiBridgeGet(p);
+          .apiBridgeGet(params);
         return;
       }
       if (!state.gasUrl) return reject(new Error('Apps Script URL이 설정되지 않았습니다.'));
-      const qs = new URLSearchParams(Object.assign({ action }, extra || {})).toString();
+      const qs = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') qs.set(k, String(v)); });
       const sep = state.gasUrl.includes('?') ? '&' : '?';
-      fetch(state.gasUrl + sep + qs).then(r => r.json()).then(resolve).catch(reject);
+      const fullUrl = state.gasUrl + sep + qs.toString();
+      fetch(fullUrl, { method: 'GET', redirect: 'follow' })
+        .then(async r => {
+          const txt = await r.text();
+          if (!r.ok) throw new Error('HTTP ' + r.status + ' 오류');
+          return parseGasJsonText(txt, r.status);
+        })
+        .then(resolve)
+        .catch(() => {
+          // CORS 차단 시 JSONP 자동 폴백
+          jsonpGet(fullUrl)
+            .then(d => {
+              if (d && d.ok === false) reject(new Error(d.error || '서버 오류'));
+              else resolve(d);
+            })
+            .catch(reject);
+        });
     });
   }
   function apiPost(action, payload) {
     return new Promise((resolve, reject) => {
+      const token = (state.apiToken || GAS_PARAMS.token || '').trim();
       const body = Object.assign({ action }, payload || {});
+      if (token) body.token = token;
       if (hasGasServer()) {
         google.script.run
-          .withSuccessHandler(d => resolve(d || { ok: true }))
+          .withSuccessHandler(d => {
+            if (d && d.ok === false) reject(new Error(d.error || '서버 오류'));
+            else resolve(d || { ok: true });
+          })
           .withFailureHandler(e => reject(new Error((e && e.message) || '서버 오류')))
           .apiBridgePost(body);
         return;
       }
       if (!state.gasUrl) return reject(new Error('Apps Script URL이 설정되지 않았습니다.'));
+      // text/plain 단순 요청으로 프리플라이트(OPTIONS) 없이 실제 JSON 응답 수신
       fetch(state.gasUrl, {
-        method: 'POST', mode: 'no-cors',
+        method: 'POST',
+        redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(body)
-      }).then(() => resolve({ ok: true })).catch(reject);
+      })
+        .then(async r => {
+          const txt = await r.text();
+          if (!r.ok) throw new Error('전송 거부됨 (HTTP ' + r.status + ') — 웹앱 접근 권한 또는 토큰을 확인하세요.');
+          return parseGasJsonText(txt, r.status);
+        })
+        .then(resolve)
+        .catch(err => reject(new Error((err && err.message) || 'POST 전송 실패 (네트워크/CORS 오류)')));
     });
   }
   function loadAppInfo() {
@@ -1534,6 +1603,7 @@
     pollRequireName: false,
     pastSessions: [],
     gasUrl: GAS_PARAMS.gas || localStorage.getItem('cb_v4_gas_url') || DEFAULT_GAS_URL,
+    apiToken: GAS_PARAMS.token || localStorage.getItem('cb_v4_api_token') || '',
     sttProvider: localStorage.getItem('cb_v4_stt_provider') || 'none',
     sttApiKey: localStorage.getItem('cb_v4_stt_key') || '',
     rosters: JSON.parse(JSON.stringify(DEFAULT_ROSTERS)),
@@ -1566,6 +1636,7 @@
         snapshotCurrentClass();
         const toSave = Object.assign({}, state);
         delete toSave.sttApiKey;
+        delete toSave.apiToken;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
         const b = document.getElementById('autosave-badge');
         if (b) b.textContent = '임시저장됨';
@@ -1578,11 +1649,13 @@
       if (!raw) return;
       const saved = JSON.parse(raw);
       if (saved && 'sttApiKey' in saved) delete saved.sttApiKey;
+      if (saved && 'apiToken' in saved) delete saved.apiToken;
       Object.assign(state, saved, {
         widgets: Object.assign(defaultWidgets(), (saved && saved.widgets) || {}),
         rosters: Object.assign({}, DEFAULT_ROSTERS, (saved && saved.rosters) || {})
       });
       if (GAS_PARAMS.gas) state.gasUrl = GAS_PARAMS.gas;
+      if (GAS_PARAMS.token) state.apiToken = GAS_PARAMS.token;
       if (!state.gasUrl) state.gasUrl = localStorage.getItem('cb_v4_gas_url') || DEFAULT_GAS_URL;
       if (!Array.isArray(state.scenes) || !state.scenes.length) {
         state.scenes = [makeScene('화면 1'), makeScene('화면 2'), makeScene('화면 3')];
@@ -1999,6 +2072,52 @@
     if (state.gasUrl && state.gasUrl.startsWith('http')) return state.gasUrl;
     return loc;
   }
+  // QR은 토큰이 실린 주소가 외부로 나가지 않도록 브라우저 안에서 직접 생성한다.
+  const __qrPending = {};
+  function renderQrLocal(imgId, url, size) {
+    const img = document.getElementById(imgId);
+    if (!img) return;
+    const draw = () => {
+      if (typeof window.qrcode !== 'function') return false;
+      try {
+        let qr = null;
+        for (let t = 4; t <= 24; t++) {
+          try { qr = window.qrcode(t, 'M'); qr.addData(url); qr.make(); break; }
+          catch (_) { qr = null; }
+        }
+        if (!qr) return false;
+        const count = qr.getModuleCount();
+        const scale = Math.max(2, Math.ceil(size / count));
+        const quiet = 4 * scale;
+        const cv = document.createElement('canvas');
+        cv.width = count * scale + quiet * 2;
+        cv.height = count * scale + quiet * 2;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.fillStyle = '#000000';
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) ctx.fillRect(quiet + c * scale, quiet + r * scale, scale, scale);
+          }
+        }
+        img.src = cv.toDataURL('image/png');
+        return true;
+      } catch (_) { return false; }
+    };
+    if (draw()) { delete __qrPending[imgId]; return; }
+    // defer 라이브러리가 아직 안 왔으면 잠시 기다렸다 다시 그린다. 주소 텍스트는 이미 표시돼 있다.
+    __qrPending[imgId] = url;
+    img.removeAttribute('src');
+    img.alt = 'QR 생성 중 — 아래 주소를 사용하세요';
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries++;
+      if (__qrPending[imgId] !== url) { clearInterval(timer); return; }
+      if (draw()) { delete __qrPending[imgId]; clearInterval(timer); }
+      else if (tries >= 25) { clearInterval(timer); img.alt = 'QR을 만들 수 없습니다 — 아래 주소를 사용하세요'; }
+    }, 200);
+  }
   function refreshQr() {
     const base = getAppBaseUrl();
     const sep = base.includes('?') ? '&' : '?';
@@ -2015,10 +2134,11 @@
       title = '🧑‍🏫 교사 폰 원격 피드백 QR (?mode=teacher)';
     }
     const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
-    const url = `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}${modeParam}${gasParam}`;
+    const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
+    const url = `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}${modeParam}${gasParam}${tokenParam}`;
     document.getElementById('qr-title-label').textContent = title;
     document.getElementById('qr-url-text').textContent = url;
-    document.getElementById('qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(url)}`;
+    renderQrLocal('qr-img', url, 160);
   }
   // === 5. 타이머 ===
   let timerSec = 180, timerRunning = false, timerInterval = null;
@@ -2051,7 +2171,11 @@
           bringToFront(id);
           const sx = e.clientX, sy = e.clientY, ox = cfg.x, oy = cfg.y;
           dragEl.setPointerCapture(e.pointerId);
-          const onM = (ev) => { cfg.x = ox + (ev.clientX - sx); cfg.y = oy + (ev.clientY - sy); queueGeom(id); };
+          const onM = (ev) => {
+            const cur = state.widgets[id];
+            if (!cur) return;
+            cur.x = ox + (ev.clientX - sx); cur.y = oy + (ev.clientY - sy); queueGeom(id);
+          };
           const onU = () => {
             dragEl.removeEventListener('pointermove', onM);
             dragEl.removeEventListener('pointerup', onU);
@@ -2071,7 +2195,11 @@
           bringToFront(id);
           const sx = e.clientX, sy = e.clientY, ow = cfg.w, oh = cfg.h;
           rz.setPointerCapture(e.pointerId);
-          const onM = (ev) => { cfg.w = Math.max(220, ow + (ev.clientX - sx)); cfg.h = Math.max(150, oh + (ev.clientY - sy)); queueGeom(id); };
+          const onM = (ev) => {
+            const cur = state.widgets[id];
+            if (!cur) return;
+            cur.w = Math.max(220, ow + (ev.clientX - sx)); cur.h = Math.max(150, oh + (ev.clientY - sy)); queueGeom(id);
+          };
           const onU = () => {
             rz.removeEventListener('pointermove', onM);
             rz.removeEventListener('pointerup', onU);
@@ -2734,10 +2862,11 @@
         const base = getAppBaseUrl();
         const sep = base.includes('?') ? '&' : '?';
         const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
-        const url = `${base}${sep}mode=cam&peer=${encodeURIComponent(id)}&cls=${encodeURIComponent(state.selectedClass)}${gasParam}`;
+        const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
+        const url = `${base}${sep}mode=cam&peer=${encodeURIComponent(id)}&cls=${encodeURIComponent(state.selectedClass)}${gasParam}${tokenParam}`;
         statusEl.textContent = `📡 무선 대기 중 (ID: ${id})`;
         document.getElementById('cam-peer-url').textContent = url;
-        document.getElementById('cam-peer-qr').src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(url)}`;
+        renderQrLocal('cam-peer-qr', url, 120);
       });
       peerHost.on('call', (call) => {
         call.answer();
@@ -3495,7 +3624,7 @@
     document.getElementById('pin-lock-overlay').classList.toggle('open', !!state.isLocked && !!state.teacherPin);
   };
   document.getElementById('btn-pin-lock').addEventListener('click', () => {
-    if (!state.teacherPin) { showToast('설정에서 교사 PIN을 먼저 설정하세요.'); return; }
+    if (!state.teacherPin) { showToast('⚙️ 설정에서 교사 PIN을 먼저 등록해 주세요.'); return; }
     state.isLocked = true;
     document.getElementById('pin-unlock-input').value = '';
     persistLocal(); applyPinLock();
@@ -3661,6 +3790,7 @@
   });
   document.getElementById('btn-settings').addEventListener('click', () => {
     document.getElementById('setting-gas-url').value = state.gasUrl || '';
+    document.getElementById('setting-api-token').value = state.apiToken || '';
     document.getElementById('setting-rosters-text').value = Object.entries(state.rosters).map(([k, arr]) => `${k}: ${arr.join(', ')}`).join('\n');
     document.getElementById('setting-pin-input').value = state.teacherPin || '';
     document.getElementById('setting-stt-provider').value = state.sttProvider || 'none';
@@ -3717,6 +3847,8 @@
   document.getElementById('btn-save-settings').addEventListener('click', () => {
     state.gasUrl = document.getElementById('setting-gas-url').value.trim();
     localStorage.setItem('cb_v4_gas_url', state.gasUrl);
+    state.apiToken = document.getElementById('setting-api-token').value.trim();
+    localStorage.setItem('cb_v4_api_token', state.apiToken);
     const pinVal = document.getElementById('setting-pin-input').value.trim();
     if (pinVal) state.teacherPin = pinVal;
     state.sttProvider = document.getElementById('setting-stt-provider').value || 'none';
