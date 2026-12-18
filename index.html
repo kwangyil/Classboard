@@ -433,13 +433,14 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
     padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px)) 8px;
     gap: 4px;
     border-top: 1px solid #334155;
     z-index: 9000;
   }
-  .dock-group { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+  .dock-group { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; flex: 0 0 auto; }
   .icon-btn {
     min-width: 38px;
     height: 38px;
@@ -1111,8 +1112,9 @@
 .tool-btn.warn-tool { background: var(--cb-warn); color: #fff; border-color: #b45309; }
 .tool-btn.danger-tool { background: var(--cb-danger); color: #fff; border-color: #b91c1c; }
 .icon-btn {
-  min-width: 42px;
+  min-width: 36px;
   height: 42px;
+  flex: 0 0 auto;
   border-radius: 10px;
   font-size: 15px;
 }
