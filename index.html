@@ -1678,7 +1678,7 @@
         <option value="public">📢 공개 기록</option>
         <option value="private">🔒 비공개 관찰 메모</option>
       </select>
-      <span class="tool-btn" style="cursor:default;background:#f1f5f9;">🤖 전사: Groq 자동</span>
+      <span class="tool-btn" style="cursor:default;background:#f1f5f9;">🤖 전사: 브라우저 자동</span>
       <span id="voice-autosync-badge" style="font-size:11px;font-weight:700;color:#0369a1;">☁️ 학생음성 자동수합</span>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
     </div>
@@ -4782,16 +4782,27 @@
           const fr = new FileReader();
           fr.onloadend = () => {
             const b64 = String(fr.result || '').split(',')[1] || '';
-            const memoTxt = (document.getElementById('voice-memo-input') && document.getElementById('voice-memo-input').value.trim()) || '';
+            try { if (window._cbRecog) window._cbRecog.stop(); } catch (_) {}
+            const memoTxt = (document.getElementById('voice-memo-input') && document.getElementById('voice-memo-input').value.trim()) || (window._cbRecogText || '').trim();
             if (document.getElementById('voice-memo-input')) document.getElementById('voice-memo-input').value = '';
             saveVoiceRecord(memoTxt, b64, mime);
           };
           fr.readAsDataURL(blob);
         };
         mediaRec.start();
+        window._cbRecogText = '';
+        try {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (SR) {
+            const rec = new SR(); rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = false;
+            rec.onresult = (ev) => { for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) window._cbRecogText += ev.results[i][0].transcript + ' '; };
+            rec.onerror = () => {};
+            rec.start(); window._cbRecog = rec;
+          }
+        } catch (_) {}
         toggleBtn.classList.add('recording');
         toggleBtn.textContent = '■ 녹음 중지';
-        statusEl.textContent = '🔴 녹음 중... 끝나면 다시 누르면 Groq로 자동 전사됩니다.';
+        statusEl.textContent = '🔴 녹음 중... 끝나면 다시 누르면 자동 전사됩니다.';
       } catch (_) {
         showToast('마이크 권한을 허용해 주세요.');
       }
