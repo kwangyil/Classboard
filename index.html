@@ -7091,5 +7091,36 @@
   applyPinLock();
 })();
 </script>
+
+<script>
+(function(){
+  var body=document.querySelector('#w-poll .widget-body');
+  var drawer=document.querySelector('#w-poll .w-drawer');
+  if(!body||!drawer) return;
+  function el(id){return document.getElementById(id);}
+  var top=document.createElement('div');
+  top.style.cssText='display:flex;flex-direction:column;gap:5px;padding:7px 10px 2px;';
+  var qrow=document.createElement('div'); qrow.style.cssText='display:flex;gap:5px;';
+  var q=el('poll-q-input'); q.style.flex='1'; q.style.width='auto';
+  qrow.appendChild(q);
+  var gear=document.createElement('button'); gear.className='tool-btn'; gear.textContent='⚙️ 설정';
+  qrow.appendChild(gear); top.appendChild(qrow);
+  var tpl=document.createElement('div'); tpl.style.cssText='display:flex;gap:5px;flex-wrap:wrap;';
+  drawer.querySelectorAll('[data-poll-tpl]').forEach(function(b){tpl.appendChild(b);});
+  var opts=el('poll-opts-input'); opts.style.flex='1'; opts.style.minWidth='130px'; tpl.appendChild(opts);
+  top.appendChild(tpl);
+  var set=document.createElement('div');
+  set.style.cssText='display:none;flex-wrap:wrap;gap:5px;align-items:center;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:9px;padding:6px;';
+  ['btn-poll-save-q','poll-saved-q-select','btn-poll-del-q'].forEach(function(id){set.appendChild(el(id));});
+  drawer.querySelectorAll('.poll-opt-group').forEach(function(g){set.appendChild(g);});
+  top.appendChild(set);
+  gear.addEventListener('click',function(){set.style.display=set.style.display==='none'?'flex':'none';});
+  body.insertBefore(top, body.firstChild);
+  var bottom=document.createElement('div');
+  bottom.style.cssText='display:flex;gap:5px;flex-wrap:wrap;padding:6px 10px;';
+  ['btn-poll-remote-create','btn-poll-remote-fetch','btn-poll-touch-undo','btn-poll-reveal','btn-poll-reset'].forEach(function(id){var e=el(id); if(e) bottom.appendChild(e);});
+  body.appendChild(bottom);
+})();
+</script>
 </body>
 </html>
