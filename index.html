@@ -4313,26 +4313,42 @@
     document.getElementById('sheetPgPrev').addEventListener('click', () => { const sh = curScene().sheet; if (sh && sh.page > 1) { sh.page--; drawBg(); } });
     document.getElementById('sheetPgNext').addEventListener('click', () => { const sh = curScene().sheet; if (sh && sh.page < (sh.totalPages || 1)) { sh.page++; drawBg(); } });
     document.getElementById('sheetClose').addEventListener('click', () => { curScene().sheet = null; drawBg(); persistLocal(); });
-    document.getElementById('btn-scene-prev').addEventListener('click', () => {
-      if (state.sceneIdx <= 0) { showToast('첫 화면입니다.'); return; }
-      state.sceneIdx--; selectedTbId = null;
-      updateSceneBadge(); drawBg(); redrawInk(); renderBoardTextBoxes(); persistLocal();
-    });
-    document.getElementById('btn-scene-next').addEventListener('click', () => {
-      if (state.sceneIdx >= state.scenes.length - 1) {
-        state.scenes.push(makeScene('화면 ' + (state.scenes.length + 1)));
-        showToast('새 화면 생성');
-      }
-      state.sceneIdx++; selectedTbId = null;
-      updateSceneBadge(); drawBg(); redrawInk(); renderBoardTextBoxes(); persistLocal();
-    });
-    document.getElementById('btn-scene-del').addEventListener('click', () => {
-      if (state.scenes.length <= 1) { showToast('화면이 하나뿐이라 없앨 수 없습니다.'); return; }
-      state.scenes.splice(state.sceneIdx, 1);
-      if (state.sceneIdx >= state.scenes.length) state.sceneIdx = state.scenes.length - 1;
+    function saveSceneLayout() {
+      const sc = curScene(); if (!sc) return;
+      sc.widgets = JSON.parse(JSON.stringify(state.widgets));
+      sc.noticeItems = JSON.parse(JSON.stringify(state.noticeItems || []));
+      sc.noticeText = state.noticeText || '';
+    }
+    function loadSceneLayout() {
+      const sc = curScene(); if (!sc) return;
+      if (sc.widgets) { state.widgets = Object.assign(defaultWidgets(), JSON.parse(JSON.stringify(sc.widgets))); if ('w-mask' in state.widgets) delete state.widgets['w-mask']; }
+      if (sc.noticeItems) { state.noticeItems = JSON.parse(JSON.stringify(sc.noticeItems)); state.noticeText = sc.noticeText || ''; if (typeof syncNoticeWidgetsFromState === 'function') syncNoticeWidgetsFromState(); }
+      applyWidgets();
       selectedTbId = null;
       updateSceneBadge(); drawBg(); redrawInk(); renderBoardTextBoxes(); persistLocal();
-      showToast('화면 삭제됨');
+    }
+    document.getElementById('btn-scene-prev').addEventListener('click', () => {
+      if (state.sceneIdx <= 0) { showToast('첫 수업 화면입니다.'); return; }
+      saveSceneLayout(); state.sceneIdx--; loadSceneLayout();
+    });
+    document.getElementById('btn-scene-next').addEventListener('click', () => {
+      saveSceneLayout();
+      if (state.sceneIdx >= state.scenes.length - 1) {
+        const ns = makeScene('화면 ' + (state.scenes.length + 1));
+        ns.widgets = JSON.parse(JSON.stringify(state.widgets));
+        ns.noticeItems = JSON.parse(JSON.stringify(state.noticeItems || []));
+        ns.noticeText = state.noticeText || '';
+        state.scenes.push(ns);
+        showToast('새 수업 화면 생성');
+      }
+      state.sceneIdx++; loadSceneLayout();
+    });
+    document.getElementById('btn-scene-del').addEventListener('click', () => {
+      if (state.scenes.length <= 1) { showToast('수업 화면이 하나뿐이라 없앨 수 없습니다.'); return; }
+      state.scenes.splice(state.sceneIdx, 1);
+      if (state.sceneIdx >= state.scenes.length) state.sceneIdx = state.scenes.length - 1;
+      loadSceneLayout();
+      showToast('수업 화면 삭제됨');
     });
     document.getElementById('btn-board-clear').addEventListener('click', () => {
       const sIdx = state.sceneIdx;
