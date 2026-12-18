@@ -6592,21 +6592,39 @@
     }
   });
   // === 새 수업 / 클라우드 동기화 / 지난 차시 / 배치 ===
-  document.getElementById('btn-new-lesson').addEventListener('click', () => {
+  function resetForNewLesson() {
     state.lessonId = 'LSN_' + Date.now();
     state.editingPast = null;
-    state.studentStage = {};
-    state.groupAssignments = {};
-    state.groupStage = {};
-    state.pickedList = [];
-    state.pollVotes = [];
-    state.pollRevealed = false;
+    state.studentStage = {}; state.groupAssignments = {}; state.groupStage = {};
+    state.pickedList = []; state.pollVotes = []; state.pollRevealed = false;
+    state.scenes = [makeScene('화면 1')]; state.sceneIdx = 0;
+    state.noticeText = ''; state.noticeItems = [{ id: 'w-notice', title: '안내 1', html: '', fontSize: 16 }];
+    state.feedbacks = (state.feedbacks || []).filter(f => f.className !== state.selectedClass);
+    state.commMessages = []; state.commStats = {};
+    state.voiceNotes = []; state.todayProgress = '';
+    const progInp = document.getElementById('today-progress-input'); if (progInp) progInp.value = '';
     state.selectedPeriod = detectPeriod();
     document.getElementById('period-select').value = state.selectedPeriod;
     document.getElementById('past-edit-banner').classList.remove('open');
+    if (typeof syncNoticeWidgetsFromState === 'function') syncNoticeWidgetsFromState();
     persistLocal();
-    renderRoster(); renderAttendance(); renderPoll(); applyWidgets();
+    renderRoster(); renderAttendance(); renderPoll(); renderComm(); applyWidgets();
+    if (window.__cbRefreshBoard) window.__cbRefreshBoard();
     showToast('🆕 새 수업 시작 (' + state.selectedPeriod + ')');
+  }
+  window.__resetForNewLesson = resetForNewLesson;
+  document.getElementById('btn-new-lesson').addEventListener('click', () => {
+    let m = document.getElementById('modal-new-lesson');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'modal-new-lesson'; m.className = 'modal-backdrop';
+      m.innerHTML = '<div class="modal-card" style="max-width:420px;"><h3 style="margin:0 0 8px;">새 수업 시작</h3><p style="font-size:13px;color:#475569;">판서·안내·피드백·소통·활동·설문 기록이 비워집니다.</p><div style="display:flex;flex-direction:column;gap:7px;margin-top:12px;"><button id="btn-nl-save" class="tool-btn success-tool" style="height:38px;">저장하고 새 수업</button><button id="btn-nl-plain" class="tool-btn" style="height:38px;">그냥 새 수업 (저장 안 함)</button><button id="btn-nl-cancel" class="tool-btn" style="height:38px;">취소</button></div></div>';
+      document.body.appendChild(m);
+      m.querySelector('#btn-nl-cancel').addEventListener('click', () => m.classList.remove('open'));
+      m.querySelector('#btn-nl-plain').addEventListener('click', () => { m.classList.remove('open'); resetForNewLesson(); });
+      m.querySelector('#btn-nl-save').addEventListener('click', () => { m.classList.remove('open'); window.__newLessonAfterSave = true; document.getElementById('btn-save-lesson').click(); });
+    }
+    m.classList.add('open');
   });
   document.getElementById('btn-cloud-sync').addEventListener('click', () => {
     apiPost('sync_class_state', {
@@ -6973,7 +6991,7 @@
     const __btn = ev.currentTarget; const __orig = __btn.textContent;
     __btn.disabled = true; __btn.textContent = '⏳ 전송 중... (수십 초 걸릴 수 있어요)';
     showToast('☁️ 드라이브·시트로 전송 중...');
-    try { await __sendGasInner(); } catch (e) { showToast('전송 실패: ' + e.message); } finally { __btn.disabled = false; __btn.textContent = __orig; }
+    let __ok = false; try { await __sendGasInner(); __ok = true; } catch (e) { showToast('전송 실패: ' + e.message); } finally { __btn.disabled = false; __btn.textContent = __orig; if (__ok && window.__newLessonAfterSave) { window.__newLessonAfterSave = false; document.getElementById('modal-save').classList.remove('open'); if (window.__resetForNewLesson) window.__resetForNewLesson(); } }
   });
   async function __sendGasInner() {
     const modeOpt = document.querySelector('input[name="saveModeOpt"]:checked');
