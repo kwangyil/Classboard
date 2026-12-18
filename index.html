@@ -793,6 +793,267 @@
   color: #e2e8f0;
 }
 .wctx-opacity-row input[type="range"] { flex: 1; accent-color: #60a5fa; cursor: pointer; }
+
+/* === 2차 고도화 스타일 (활동·모둠, 피드백, 타이머, 뽑기, 설문, 소통) === */
+/* 1~3. 모둠별 묶음 + 드래그 이동 + 진행률 */
+.group-board {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+  align-content: start;
+}
+.group-box {
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.group-box.drop-over { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 2px rgba(37,99,235,0.22); }
+.group-box.all-done { border-color: #16a34a; background: #f0fdf4; }
+.group-box.unassigned-box { border-style: dashed; border-color: #94a3b8; background: #f1f5f9; grid-column: 1 / -1; }
+.group-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #1e293b;
+}
+.grp-prog-wrap {
+  width: 100%;
+  height: 5px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.grp-prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #16a34a);
+  transition: width 0.2s;
+}
+.group-members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 28px;
+}
+.stu-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  touch-action: none;
+}
+.stu-chip.dragging-stu { opacity: 0.45; transform: scale(0.95); }
+.stu-unassign-btn {
+  border: none;
+  background: rgba(15,23,42,0.12);
+  color: inherit;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 900;
+  width: 16px;
+  height: 16px;
+  line-height: 16px;
+  padding: 0;
+  cursor: pointer;
+}
+.stu-unassign-btn:hover { background: #ef4444; color: #fff; }
+.stu-drag-ghost {
+  position: fixed;
+  z-index: 25000;
+  pointer-events: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(15,23,42,0.35);
+  transform: translate(-50%, -50%);
+}
+/* 4~5. 피드백 로그 삭제 + 대상 강조 */
+.fb-log-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 4px;
+  border-radius: 5px;
+}
+.fb-log-item:hover { background: #e2e8f0; }
+.fb-del-btn {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-weight: 900;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0 4px;
+}
+.fb-del-btn:hover { color: #dc2626; }
+.fb-target-highlight {
+  border-color: #2563eb !important;
+  background: #eff6ff !important;
+  color: #1e40af !important;
+}
+/* 6. 타이머 고도화 */
+.timer-mode-tabs { display: flex; gap: 4px; }
+.timer-digits.warn-30 { color: #d97706 !important; border-color: #f59e0b !important; background: #fffbeb !important; }
+.timer-digits.warn-10 { color: #dc2626 !important; border-color: #ef4444 !important; background: #fef2f2 !important; animation: cbPulse 0.9s infinite; }
+@keyframes cbPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+#w-timer.maximized .timer-digits { font-size: clamp(68px, 16vw, 176px) !important; padding: 20px 38px; border-radius: 22px; }
+#w-timer.maximized .timer-box { gap: 18px; }
+.timer-preset-row { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+/* 7. 뽑기 고도화 */
+.picker-result-chips { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+.picker-res-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #dbeafe;
+  border: 1.5px solid #3b82f6;
+  color: #1e3a8a;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.picker-res-chip.active-fb-target { background: #2563eb; color: #fff; }
+.picker-fb-bar {
+  width: 100%;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 6px 8px;
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+}
+.picker-fb-bar.open { display: flex; }
+.picker-ex-panel {
+  display: none;
+  width: 100%;
+  max-height: 110px;
+  overflow-y: auto;
+  padding: 6px 8px;
+  background: #f8fafc;
+  border-bottom: 1px solid #cbd5e1;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.picker-ex-panel.open { display: flex; }
+.picker-ex-chip {
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.picker-ex-chip.excluded { background: #fee2e2; border-color: #ef4444; color: #991b1b; text-decoration: line-through; }
+/* 8. 설문 고도화 (방식별 옵션, 큰 결과 그래프, 정답 강조) */
+.poll-opt-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 2px 6px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+}
+.poll-opt-group.remote-grp { border-color: #38bdf8; background: #f0f9ff; }
+.poll-opt-group.local-grp { border-color: #a78bfa; background: #f5f3ff; }
+.poll-grp-lbl { font-size: 10px; font-weight: 900; color: #475569; margin-right: 2px; }
+.poll-bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px;
+  flex: 1;
+  overflow-y: auto;
+}
+.poll-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+}
+.poll-bar-row.is-correct {
+  background: #dcfce7;
+  border-color: #16a34a;
+  box-shadow: 0 0 0 2px rgba(22,163,74,0.2);
+}
+.poll-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: calc(14px * var(--w-scale, 1));
+  font-weight: 900;
+  color: #0f172a;
+}
+.poll-bar-track {
+  width: 100%;
+  height: 22px;
+  background: #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.poll-bar-fill {
+  height: 100%;
+  border-radius: 8px;
+  transition: width 0.35s ease;
+}
+.poll-ans-badge {
+  background: #16a34a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-left: 6px;
+}
+/* 9. 소통 고도화 (적게 받은 학생 강조, 메시지 삭제, 프리셋 편집) */
+.comm-card.low-recv {
+  border-color: #f59e0b;
+  border-style: dashed;
+  background: #fffbeb;
+}
+.comm-low-badge {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #b45309;
+  margin-top: 2px;
+}
+.comm-msg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.comm-msg-del {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-weight: 900;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.comm-msg-del:hover { color: #dc2626; }
+.comm-preset-edit-list { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
 </style>
 </head>
 <body>
@@ -910,7 +1171,7 @@
     </div>
     <div class="resize-handle"></div>
   </section>
-  <!-- 3. 활동·조 편성 (개별 단계 + 모둠 단계 + 개별/모둠 피드백) -->
+  <!-- 3. 활동·조 편성 (모둠별 드래그 배치 + 진행률 + 피드백 삭제/자동프리셋/자동동기화) -->
   <section id="w-groups" class="widget" data-wname="활동·조 편성">
     <div class="w-float-bar">
       <div class="w-pill w-pill-drag"><span>⋮⋮</span><span>👥 활동</span><span id="groups-mini-stat">0/0</span></div>
@@ -927,26 +1188,24 @@
         <option value="2">2단계</option><option value="3" selected>3단계</option>
         <option value="4">4단계</option><option value="5">5단계</option><option value="6">6단계</option>
       </select>
-      <select id="group-size-select" class="tool-btn">
-        <option value="2">2인 1조</option><option value="4" selected>4인 1조</option><option value="6">6인 1조</option>
-      </select>
+      <label class="tool-btn" title="모둠당 인원수 직접 입력">모둠인원<input id="group-size-input" type="number" min="1" max="20" value="4" style="width:42px;border:none;outline:none;font-weight:800;text-align:center;background:transparent;" />명</label>
       <button id="btn-auto-groups" class="tool-btn active">🔀 모둠 편성</button>
+      <button id="btn-add-group" class="tool-btn" title="빈 모둠 추가">＋모둠</button>
       <button id="btn-reset-progress" class="tool-btn">🔄 초기화</button>
-      <button id="btn-fb-load" class="tool-btn">☁️ 피드백 조회</button>
+      <span id="fb-sync-badge" style="font-size:10.5px;font-weight:700;color:#0369a1;">☁️ 자동동기화</span>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
     </div>
     <div class="widget-body" style="display:flex;flex-direction:column;padding:0;overflow:hidden;">
       <div id="group-stage-bar" class="group-stage-bar" style="display:none;"></div>
-      <div id="roster-grid" class="roster-grid" style="flex:1;overflow-y:auto;"></div>
+      <div id="roster-grid" class="group-board"></div>
       <div id="fb-preset-bar" class="fb-preset-bar"></div>
       <div class="fb-row">
-        <select id="fb-target-select" class="tool-btn" style="max-width:105px;"></select>
+        <select id="fb-target-select" class="tool-btn fb-target-highlight" style="max-width:130px;" title="피드백 대상 (모둠·학생)"></select>
         <select id="fb-type-select" class="tool-btn" style="width:62px;">
           <option value="praise">👍칭찬</option>
           <option value="warn">⚠️주의</option>
         </select>
-        <input id="fb-text-input" class="tool-btn" style="flex:1;text-align:left;" placeholder="피드백 입력..." />
-        <button id="btn-fb-add-preset" class="tool-btn" title="현재 내용을 프리셋으로 저장">＋프리셋</button>
+        <input id="fb-text-input" class="tool-btn" style="flex:1;text-align:left;" placeholder="피드백 입력 (등록 시 자주하는 피드백 자동 저장)..." />
         <button id="btn-fb-send" class="tool-btn active">기록</button>
       </div>
       <div id="fb-log-box" class="fb-log"></div>
@@ -975,37 +1234,57 @@
     </div>
     <div class="resize-handle"></div>
   </section>
-  <!-- 5. 활동 타이머 -->
+  <!-- 5. 활동 타이머 (타이머/스톱워치, 자주쓰는 시간/직접입력, 실행중 추가, 알림음, 색변화, 전체화면) -->
   <section id="w-timer" class="widget hidden" data-wname="활동 타이머">
     <div class="w-float-bar">
-      <div class="w-pill w-pill-drag"><span>⋮⋮</span><span>⏱️ 타이머</span></div>
+      <div class="w-pill w-pill-drag"><span>⋮⋮</span><span id="timer-title-lbl">⏱️ 타이머</span></div>
       <div class="w-pill-group">
         <button class="w-pill w-pill-tools">🎛️</button>
         <button class="w-act-pill w-pin-btn" title="위치 고정">📌</button>
         <button class="w-act-pill w-min-btn" title="접기">–</button>
-        <button class="w-act-pill w-max-btn">⛶</button>
+        <button class="w-act-pill w-max-btn" title="전체화면">⛶</button>
         <button class="w-act-pill w-close-btn">×</button>
       </div>
     </div>
     <div class="w-drawer">
-      <button class="tool-btn" data-add-sec="60">+1분</button>
-      <button class="tool-btn" data-add-sec="180">+3분</button>
-      <button class="tool-btn" data-add-sec="300">+5분</button>
-      <button id="btn-timer-reset" class="tool-btn">↺ 초기화</button>
+      <div class="timer-mode-tabs">
+        <button id="btn-tmode-timer" class="tool-btn active">⏱️ 타이머</button>
+        <button id="btn-tmode-sw" class="tool-btn">⏱️ 스톱워치</button>
+      </div>
+      <span id="timer-direct-wrap" style="display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;">
+        <input id="timer-in-min" type="number" min="0" max="180" value="3" class="tool-btn" style="width:46px;text-align:center;" />분
+        <input id="timer-in-sec" type="number" min="0" max="59" value="0" class="tool-btn" style="width:46px;text-align:center;" />초
+        <button id="btn-timer-apply" class="tool-btn active">설정</button>
+      </span>
+      <label class="tool-btn" title="종료 알림음"><input id="chk-timer-sound" type="checkbox" checked />🔔알림음</label>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
     </div>
     <div class="widget-body">
       <div class="timer-box">
         <div id="timer-digits" class="timer-digits">03:00</div>
-        <div style="display:flex;gap:8px;">
+        <div id="timer-preset-row" class="timer-preset-row">
+          <button class="tool-btn" data-set-sec="60">1분</button>
+          <button class="tool-btn" data-set-sec="180">3분</button>
+          <button class="tool-btn" data-set-sec="300">5분</button>
+          <button class="tool-btn" data-set-sec="600">10분</button>
+          <button class="tool-btn" data-set-sec="900">15분</button>
+        </div>
+        <div id="timer-add-row" class="timer-preset-row">
+          <button class="tool-btn" data-add-sec="30">+30초</button>
+          <button class="tool-btn" data-add-sec="60">+1분</button>
+          <button class="tool-btn" data-add-sec="180">+3분</button>
+          <button class="tool-btn" data-add-sec="300">+5분</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
           <button id="btn-timer-toggle" class="tool-btn active" style="height:36px;padding:0 16px;font-size:14px;">▶ 시작</button>
-          <button id="btn-timer-5m" class="tool-btn" style="height:36px;padding:0 12px;">5분 설정</button>
+          <button id="btn-timer-reset" class="tool-btn" style="height:36px;padding:0 12px;">↺ 초기화</button>
+          <button id="btn-timer-full" class="tool-btn" style="height:36px;padding:0 12px;">⛶ 전체화면</button>
         </div>
       </div>
     </div>
     <div class="resize-handle"></div>
   </section>
-  <!-- 6. 랜덤 뽑기 (이력 + 결석 제외 + 중복 제외) -->
+  <!-- 6. 랜덤 뽑기 (학생/모둠 뽑기, 여러명, 특정 제외, 바로 피드백 연동) -->
   <section id="w-picker" class="widget hidden" data-wname="랜덤 뽑기">
     <div class="w-float-bar">
       <div class="w-pill w-pill-drag"><span>⋮⋮</span><span>🎯 뽑기</span></div>
@@ -1018,26 +1297,49 @@
       </div>
     </div>
     <div class="w-drawer">
+      <button id="btn-pmode-student" class="tool-btn active">👤 학생</button>
+      <button id="btn-pmode-group" class="tool-btn">👥 모둠</button>
+      <label class="tool-btn" title="한 번에 뽑을 수">뽑기수<input id="picker-count-input" type="number" min="1" max="10" value="1" style="width:38px;border:none;outline:none;font-weight:800;text-align:center;background:transparent;" /></label>
       <label class="tool-btn" style="display:inline-flex;align-items:center;gap:4px;"><input id="chk-picker-ex-absent" type="checkbox" checked />결석·조퇴 제외</label>
       <label class="tool-btn" style="display:inline-flex;align-items:center;gap:4px;"><input id="chk-picker-no-dup" type="checkbox" checked />중복 제외</label>
+      <button id="btn-picker-ex-toggle" class="tool-btn">🚫 제외 지정</button>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
     </div>
-    <div class="widget-body">
-      <div class="picker-box">
+    <div class="widget-body" style="display:flex;flex-direction:column;overflow:hidden;">
+      <div id="picker-ex-panel" class="picker-ex-panel"></div>
+      <div class="picker-box" style="overflow-y:auto;">
         <div id="picker-name" class="picker-name">?</div>
-        <div style="display:flex;gap:6px;">
-          <button id="btn-picker-roll" class="tool-btn active" style="height:36px;padding:0 14px;font-size:13.5px;">🎲 한 명 뽑기</button>
+        <div id="picker-result-chips" class="picker-result-chips"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+          <button id="btn-picker-roll" class="tool-btn active" style="height:36px;padding:0 14px;font-size:13.5px;">🎲 뽑기</button>
           <button id="btn-picker-clear" class="tool-btn" style="height:36px;">초기화</button>
+        </div>
+        <div id="picker-fb-bar" class="picker-fb-bar">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:800;color:#1e40af;">
+            <span id="picker-fb-target-lbl">대상: -</span>
+            <div style="display:flex;gap:4px;">
+              <button class="tool-btn success-tool" data-pfb-quick="praise:발표 우수" style="height:24px;font-size:10.5px;">👍발표우수</button>
+              <button class="tool-btn success-tool" data-pfb-quick="praise:참여 적극적" style="height:24px;font-size:10.5px;">👏참여적극</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <select id="picker-fb-type" class="tool-btn" style="width:62px;">
+              <option value="praise">👍칭찬</option>
+              <option value="warn">⚠️주의</option>
+            </select>
+            <input id="picker-fb-input" class="tool-btn" style="flex:1;text-align:left;" placeholder="바로 피드백 입력..." />
+            <button id="btn-picker-fb-send" class="tool-btn active">전송</button>
+          </div>
         </div>
         <div id="picker-history" style="font-size:12px;color:#475569;text-align:center;"></div>
       </div>
     </div>
     <div class="resize-handle"></div>
   </section>
-  <!-- 7. 실시간 설문 (칠판 직접 투표 + 연타방지 + 일괄공개 + 원격 생성/집계) -->
+  <!-- 7. 실시간 설문 (방식별 옵션, 5지선다/빈선택지, 큰 결과 그래프, 정답 강조, 설문 타이머, 질문 저장) -->
   <section id="w-poll" class="widget hidden" data-wname="실시간 설문">
     <div class="w-float-bar">
-      <div class="w-pill w-pill-drag"><span>⋮⋮</span><span>📊 설문</span><span id="poll-count-pill">현재 0명 참여</span></div>
+      <div class="w-pill w-pill-drag"><span>⋮⋮</span><span>📊 설문</span><span id="poll-count-pill">현재 0명 참여</span><span id="poll-timer-badge" style="color:#fde047;display:none;"></span></div>
       <div class="w-pill-group">
         <button class="w-pill w-pill-tools">🎛️</button>
         <button class="w-act-pill w-pin-btn" title="위치 고정">📌</button>
@@ -1048,28 +1350,52 @@
     </div>
     <div class="w-drawer">
       <input id="poll-q-input" class="tool-btn" style="width:155px;text-align:left;" placeholder="설문 질문 입력..." />
+      <button id="btn-poll-save-q" class="tool-btn" title="현재 질문·선택지를 자주 쓰는 질문으로 저장">⭐저장</button>
+      <select id="poll-saved-q-select" class="tool-btn" style="max-width:130px;" title="자주 쓰는 질문 불러오기"></select>
+      <button id="btn-poll-del-q" class="tool-btn" title="선택한 저장 질문 삭제">🗑️질문삭제</button>
       <input id="poll-opts-input" class="tool-btn" style="width:155px;text-align:left;" placeholder="선택지(쉼표 구분)..." />
       <button class="tool-btn" data-poll-tpl="ox">O/X</button>
       <button class="tool-btn" data-poll-tpl="yn">찬성/반대</button>
-      <button class="tool-btn" data-poll-tpl="14">①~④</button>
+      <button class="tool-btn" data-poll-tpl="15">5지선다</button>
       <button class="tool-btn" data-poll-tpl="5p">5점척도</button>
-      <label class="tool-btn"><input id="chk-poll-multi" type="checkbox" />복수선택</label>
-      <label class="tool-btn"><input id="chk-poll-req-name" type="checkbox" />학번·이름</label>
-      <button id="btn-poll-remote-create" class="tool-btn success-tool">📡 원격 설문 열기</button>
-      <button id="btn-poll-remote-fetch" class="tool-btn">🔄 원격 집계</button>
-      <button id="btn-poll-touch-undo" class="tool-btn">↩️ 직전 취소</button>
-      <button id="btn-poll-reveal" class="tool-btn active">👀 결과 일괄 공개</button>
-      <button id="btn-poll-reset" class="tool-btn">🗑️ 설문 초기화</button>
+      <span class="poll-opt-group" title="빈 답으로 들어가는 선택지 개수 설정">
+        <span class="poll-grp-lbl">빈 선택지</span>
+        <input id="poll-blank-count" type="number" min="2" max="10" value="4" style="width:36px;border:none;outline:none;font-weight:800;text-align:center;" />
+        <button id="btn-poll-blank-apply" class="tool-btn" style="height:22px;">생성</button>
+      </span>
+      <span class="poll-opt-group">
+        <span class="poll-grp-lbl">공통</span>
+        <label class="tool-btn" style="height:22px;"><input id="chk-poll-multi" type="checkbox" />복수선택</label>
+        <select id="poll-answer-select" class="tool-btn" style="height:22px;" title="결과 공개 시 정답 강조"></select>
+      </span>
+      <span class="poll-opt-group local-grp">
+        <span class="poll-grp-lbl">🖥️ 칠판직접</span>
+        <button id="btn-poll-touch-undo" class="tool-btn" style="height:22px;">↩️ 직전취소</button>
+      </span>
+      <span class="poll-opt-group remote-grp">
+        <span class="poll-grp-lbl">📡 원격전용</span>
+        <label class="tool-btn" style="height:22px;"><input id="chk-poll-req-name" type="checkbox" />학번·이름</label>
+        <button id="btn-poll-remote-create" class="tool-btn success-tool" style="height:22px;">원격 열기</button>
+        <button id="btn-poll-remote-fetch" class="tool-btn" style="height:22px;">🔄 집계</button>
+      </span>
+      <span class="poll-opt-group">
+        <span class="poll-grp-lbl">⏱️</span>
+        <input id="poll-timer-sec" type="number" min="10" max="600" value="60" style="width:44px;border:none;outline:none;font-weight:800;text-align:center;" />초
+        <button id="btn-poll-timer-toggle" class="tool-btn" style="height:22px;">▶</button>
+      </span>
+      <button id="btn-poll-reveal" class="tool-btn active">👀 결과 공개</button>
+      <button id="btn-poll-reset" class="tool-btn">🗑️ 초기화</button>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
     </div>
-    <div class="widget-body">
-      <div id="poll-q-display" style="padding:6px 10px;font-weight:800;font-size:14px;">오늘 수업 활동은 어땠나요?</div>
+    <div class="widget-body" style="display:flex;flex-direction:column;overflow:hidden;">
+      <div id="poll-q-display" style="padding:6px 10px;font-weight:800;font-size:15px;">오늘 수업 활동은 어땠나요?</div>
       <div id="poll-remote-badge" style="padding:0 10px 4px;font-size:11.5px;color:#0369a1;display:none;"></div>
       <div id="poll-touch-grid" class="poll-touch-grid"></div>
       <div id="poll-multi-bar" style="display:none;padding:0 10px 6px;text-align:right;">
         <button id="btn-poll-multi-submit" class="tool-btn success-tool">✅ 선택 항목 투표 완료</button>
       </div>
-      <div id="poll-result-box" style="padding:6px 12px;font-size:13px;font-weight:700;"></div>
+      <div id="poll-result-box" class="poll-bar-chart" style="display:none;"></div>
+      <div id="poll-blind-status" style="padding:6px 12px;font-size:13px;font-weight:700;color:#475569;"></div>
       <div id="poll-voted-overlay" class="poll-voted-overlay">✅ 익명 투표 완료! (연타 방지)</div>
     </div>
     <div class="resize-handle"></div>
@@ -1236,7 +1562,7 @@
     </div>
     <div class="resize-handle"></div>
   </section>
-  <!-- 13. 긍정 소통 -->
+  <!-- 13. 긍정 소통 (이름 호칭, 사랑해 프리셋, 적게 받은 학생 강조, 메시지 삭제, 프리셋 편집) -->
   <section id="w-comm" class="widget hidden" data-wname="긍정 소통">
     <div class="w-float-bar">
       <div class="w-pill w-pill-drag"><span>⋮⋮</span><span>💬 소통</span></div>
@@ -1249,7 +1575,12 @@
       </div>
     </div>
     <div class="w-drawer">
-      <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
+      <div style="display:flex;gap:4px;align-items:center;width:100%;">
+        <input id="comm-preset-add-input" class="tool-btn" style="flex:1;text-align:left;" placeholder="새 응원 프리셋 추가..." />
+        <button id="btn-comm-preset-add" class="tool-btn active">＋추가</button>
+        <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
+      </div>
+      <div id="comm-preset-edit-list" class="comm-preset-edit-list"></div>
     </div>
     <div class="widget-body" style="position:relative;">
       <div class="pane-scroll">
@@ -1720,15 +2051,30 @@
     voiceNotes: [],
     commMessages: [],
     commStats: {},
+    commPresets: ['고마워! 💖', '잘했어! 👏', '응원해! 💪', '최고야! ⭐', '사랑해! ❤️', '같이 해서 좋았어 😊'],
+    commPresetsUpgradedV2: true,
     feedbackPresets: [
       { type: 'praise', text: '발표 적극적' },
       { type: 'praise', text: '모둠 협동 우수' },
       { type: 'praise', text: '과제 성실' },
       { type: 'warn', text: '집중 필요' },
-      { type: 'warn', text: '활동 참여 독려' }
+      { type: 'warn', text: '활동 참여 독려' },
+      { type: 'praise', text: '질문 좋음' },
+      { type: 'praise', text: '설명 명확' },
+      { type: 'praise', text: '시간 준수' },
+      { type: 'praise', text: '준비물 챙김' },
+      { type: 'praise', text: '경청 태도' }
     ],
+    feedbackPresetsUpgradedV2: true,
+    deletedFeedbackKeys: [],
+    extraGroups: {},
+    pickerMode: 'student',
+    pickerCount: 1,
+    pickerExcluded: {},
     pollMulti: false,
     pollRequireName: false,
+    pollCorrectIdx: -1,
+    savedPollQuestions: [],
     pastSessions: [],
     gasUrl: GAS_PARAMS.gas || localStorage.getItem('cb_v4_gas_url') || DEFAULT_GAS_URL,
     apiToken: GAS_PARAMS.token || localStorage.getItem('cb_v4_api_token') || '',
@@ -1788,6 +2134,41 @@
       if (!Array.isArray(state.noticeItems) || !state.noticeItems.length) {
         state.noticeItems = [{ id: 'w-notice', title: '안내 1', html: escHtml(state.noticeText || '').replace(/\n/g, '<br>'), fontSize: 16 }];
       }
+      // 2차 신규 필드 옛 저장본 방어
+      if (!Array.isArray(state.feedbackPresets)) state.feedbackPresets = [];
+      if (!saved.feedbackPresetsUpgradedV2) {
+        const extraDefaults = [
+          { type: 'praise', text: '질문 좋음' },
+          { type: 'praise', text: '설명 명확' },
+          { type: 'praise', text: '시간 준수' },
+          { type: 'praise', text: '준비물 챙김' },
+          { type: 'praise', text: '경청 태도' }
+        ];
+        extraDefaults.forEach(p => {
+          if (!state.feedbackPresets.some(x => x.type === p.type && x.text === p.text)) {
+            state.feedbackPresets.push(p);
+          }
+        });
+        state.feedbackPresetsUpgradedV2 = true;
+      }
+      if (!Array.isArray(state.deletedFeedbackKeys)) state.deletedFeedbackKeys = [];
+      if (!state.extraGroups || typeof state.extraGroups !== 'object') state.extraGroups = {};
+      if (!state.pickerMode) state.pickerMode = 'student';
+      if (!Number(state.pickerCount) || Number(state.pickerCount) < 1) state.pickerCount = 1;
+      if (!state.pickerExcluded || typeof state.pickerExcluded !== 'object') state.pickerExcluded = {};
+      if (typeof state.pollCorrectIdx !== 'number') state.pollCorrectIdx = -1;
+      if (!Array.isArray(state.savedPollQuestions)) state.savedPollQuestions = [];
+      if (!Array.isArray(state.commPresets) || !state.commPresets.length) {
+        state.commPresets = ['고마워! 💖', '잘했어! 👏', '응원해! 💪', '최고야! ⭐', '사랑해! ❤️', '같이 해서 좋았어 😊'];
+      } else if (!saved.commPresetsUpgradedV2) {
+        if (!state.commPresets.some(t => String(t).includes('사랑해'))) {
+          state.commPresets.push('사랑해! ❤️');
+        }
+        state.commPresetsUpgradedV2 = true;
+      }
+      if (Array.isArray(state.feedbacks)) {
+        state.feedbacks.forEach((f, idx) => { if (f && !f.id) f.id = 'fb_old_' + idx; });
+      }
       if (GAS_PARAMS.gas) state.gasUrl = GAS_PARAMS.gas;
       if (GAS_PARAMS.token) state.apiToken = GAS_PARAMS.token;
       if (!state.gasUrl) state.gasUrl = localStorage.getItem('cb_v4_gas_url') || DEFAULT_GAS_URL;
@@ -1814,6 +2195,7 @@
       pollOptions: (state.pollOptions || []).slice(),
       pollVotes: (state.pollVotes || []).slice(),
       pollRevealed: !!state.pollRevealed,
+      pollCorrectIdx: typeof state.pollCorrectIdx === 'number' ? state.pollCorrectIdx : -1,
       remotePollId: state.remotePollId || '',
       commMessages: (state.commMessages || []).slice(),
       voiceNotes: JSON.parse(JSON.stringify(state.voiceNotes || []))
@@ -1838,6 +2220,7 @@
       state.pollOptions = saved.pollOptions || ['아주 좋음', '보통', '어려웠음'];
       state.pollVotes = saved.pollVotes || [];
       state.pollRevealed = !!saved.pollRevealed;
+      state.pollCorrectIdx = typeof saved.pollCorrectIdx === 'number' ? saved.pollCorrectIdx : -1;
       state.remotePollId = saved.remotePollId || '';
       state.commMessages = saved.commMessages || [];
       state.voiceNotes = Array.isArray(saved.voiceNotes) ? JSON.parse(JSON.stringify(saved.voiceNotes)) : [];
@@ -1855,6 +2238,7 @@
       state.pollOptions = ['아주 좋음', '보통', '어려웠음'];
       state.pollVotes = [];
       state.pollRevealed = false;
+      state.pollCorrectIdx = -1;
       state.remotePollId = '';
       state.commMessages = [];
       state.voiceNotes = [];
@@ -1950,7 +2334,22 @@
     if (lid) lid.textContent = state.lessonId.slice(-6);
     if (window.__cbResizeBoard) window.__cbResizeBoard();
   }
-  // === 3. 활동·조 편성 (개별 단계 + 모둠 단계 + 개별/모둠 피드백) ===
+  // === 3. 활동·조 편성 (모둠별 묶음 + 드래그 이동 + 미배정 + 진행률/전원완료 알림 + 피드백 삭제/대상 항상표시) ===
+  function getClassGroupNumbers(list) {
+    const grpSet = new Set();
+    (list || []).forEach(stu => {
+      const g = state.groupAssignments[state.selectedClass + '_' + stu];
+      if (g) grpSet.add(Number(g));
+    });
+    const extras = (state.extraGroups && state.extraGroups[state.selectedClass]) || [];
+    extras.forEach(g => { if (Number(g) > 0) grpSet.add(Number(g)); });
+    return Array.from(grpSet).sort((a, b) => a - b);
+  }
+
+  function makeFeedbackSig(f) {
+    return `${f.className || ''}|${f.targetType || ''}|${f.targetName || ''}|${f.text || ''}`;
+  }
+
   function renderRoster() {
     const grid = document.getElementById('roster-grid');
     const gbar = document.getElementById('group-stage-bar');
@@ -1958,61 +2357,241 @@
     const list = getActiveRosterList();
     const maxStage = Math.max(1, Number(state.stageCount) || 3);
     grid.innerHTML = '';
+
     let doneCnt = 0;
-    const grpSet = new Set();
+    const grps = getClassGroupNumbers(list);
+    const byGroup = {};
+    grps.forEach(g => { byGroup[g] = []; });
+    const unassigned = [];
+
     list.forEach(stu => {
       const key = state.selectedClass + '_' + stu;
       const st = state.studentStage[key] || 0;
-      const grp = state.groupAssignments[key];
-      if (grp) grpSet.add(grp);
       if (st >= maxStage) doneCnt++;
+      const g = Number(state.groupAssignments[key] || 0);
+      if (g && byGroup[g]) byGroup[g].push(stu);
+      else unassigned.push(stu);
+    });
+
+    function buildStudentChip(stu, inGroup) {
+      const key = state.selectedClass + '_' + stu;
+      const st = state.studentStage[key] || 0;
       const chip = document.createElement('div');
       chip.className = 'stu-chip' + (st >= maxStage ? ' done' : st > 0 ? ' mid' : '');
-      const grpTag = grp ? `[${grp}조] ` : '';
-      chip.textContent = `${grpTag}${stu} (${st === 0 ? '준비' : st >= maxStage ? '완료' : st + '단계'})`;
-      chip.addEventListener('click', () => {
-        state.studentStage[key] = (st + 1) % (maxStage + 1);
-        persistLocal();
-        renderRoster();
+      chip.dataset.stu = stu;
+      const lbl = document.createElement('span');
+      lbl.textContent = `${stu} (${st === 0 ? '준비' : st >= maxStage ? '완료' : st + '단계'})`;
+      chip.appendChild(lbl);
+      if (inGroup) {
+        const rmBtn = document.createElement('button');
+        rmBtn.className = 'stu-unassign-btn';
+        rmBtn.textContent = '×';
+        rmBtn.title = '미배정으로 빼기';
+        rmBtn.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+        rmBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          delete state.groupAssignments[key];
+          persistLocal();
+          renderRoster();
+        });
+        chip.appendChild(rmBtn);
+      }
+
+      // 클릭(단계 전환) vs 드래그(모둠 이동 / 미배정) 구분
+      chip.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.stu-unassign-btn')) return;
+        const sx = e.clientX, sy = e.clientY;
+        let dragging = false, ghost = null;
+        const onMove = (ev) => {
+          if (!dragging && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) {
+            dragging = true;
+            chip.classList.add('dragging-stu');
+            ghost = document.createElement('div');
+            ghost.className = 'stu-drag-ghost';
+            ghost.textContent = stu;
+            document.body.appendChild(ghost);
+          }
+          if (dragging && ghost) {
+            ghost.style.left = ev.clientX + 'px';
+            ghost.style.top = ev.clientY + 'px';
+            grid.querySelectorAll('.group-box').forEach(b => b.classList.remove('drop-over'));
+            const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+            const targetBox = hit && hit.closest('.group-box');
+            if (targetBox) targetBox.classList.add('drop-over');
+          }
+        };
+        const onUp = (ev) => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          chip.classList.remove('dragging-stu');
+          if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+          grid.querySelectorAll('.group-box').forEach(b => b.classList.remove('drop-over'));
+          if (dragging) {
+            const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+            const targetBox = hit && hit.closest('.group-box');
+            if (targetBox) {
+              const targetGrp = Number(targetBox.dataset.dropGroup || 0);
+              if (targetGrp > 0) {
+                state.groupAssignments[key] = targetGrp;
+                showToast(`👥 ${stu} → ${targetGrp}조 이동`);
+              } else {
+                delete state.groupAssignments[key];
+                showToast(`👥 ${stu} → 미배정으로 이동`);
+              }
+              persistLocal();
+              renderRoster();
+            }
+          } else {
+            // 일반 클릭: 활동 단계 순환 + 전원 완료 알림 체크
+            const prevGrpDone = inGroup && byGroup[inGroup] && byGroup[inGroup].length > 0 &&
+              byGroup[inGroup].every(m => (state.studentStage[state.selectedClass + '_' + m] || 0) >= maxStage);
+            const prevAllDone = list.length > 0 && doneCnt === list.length;
+            const nextSt = (st + 1) % (maxStage + 1);
+            state.studentStage[key] = nextSt;
+            persistLocal();
+            renderRoster();
+            if (nextSt >= maxStage) {
+              if (inGroup && !prevGrpDone && byGroup[inGroup].every(m => (state.studentStage[state.selectedClass + '_' + m] || 0) >= maxStage)) {
+                showToast(`🎉 ${inGroup}조 전원 활동 완료!`);
+              }
+              if (!prevAllDone && list.length > 0 && list.every(m => (state.studentStage[state.selectedClass + '_' + m] || 0) >= maxStage)) {
+                showToast('🏆 전체 학생 활동 완료!');
+              }
+            }
+          }
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
       });
-      grid.appendChild(chip);
-    });
-    // 모둠 진행단계 바
-    const grps = Array.from(grpSet).sort((a, b) => a - b);
+      return chip;
+    }
+
+    if (grps.length) {
+      grps.forEach(g => {
+        const members = byGroup[g] || [];
+        const gDone = members.filter(m => (state.studentStage[state.selectedClass + '_' + m] || 0) >= maxStage).length;
+        const pct = members.length ? Math.round((gDone / members.length) * 100) : 0;
+        const isAllDone = members.length > 0 && gDone === members.length;
+        const gKey = state.selectedClass + '_G' + g;
+        const gst = state.groupStage[gKey] || 0;
+
+        const box = document.createElement('div');
+        box.className = 'group-box' + (isAllDone ? ' all-done' : '');
+        box.dataset.dropGroup = String(g);
+        box.innerHTML = `
+          <div class="group-box-head">
+            <span>👥 ${g}조 (${gDone}/${members.length} · ${pct}%)${isAllDone ? ' 🎉' : ''}</span>
+            <button class="grp-pill${gst >= maxStage ? ' done' : ''}" data-gstage="${g}" style="padding:1px 6px;font-size:10.5px;">${gst === 0 ? '준비' : gst >= maxStage ? '완료' : gst + '단계'}</button>
+          </div>
+          <div class="grp-prog-wrap"><div class="grp-prog-fill" style="width:${pct}%;"></div></div>
+          <div class="group-members"></div>`;
+        box.querySelector('[data-gstage]').addEventListener('click', () => {
+          state.groupStage[gKey] = (gst + 1) % (maxStage + 1);
+          persistLocal();
+          renderRoster();
+        });
+        const memWrap = box.querySelector('.group-members');
+        if (!members.length) {
+          memWrap.innerHTML = '<span style="font-size:10.5px;color:#94a3b8;">학생을 여기로 끌어다 놓으세요</span>';
+        } else {
+          members.forEach(stu => memWrap.appendChild(buildStudentChip(stu, g)));
+        }
+        grid.appendChild(box);
+      });
+
+      // 미배정 영역 (항상 표시해 빼기/다시 넣기 가능)
+      const uBox = document.createElement('div');
+      uBox.className = 'group-box unassigned-box';
+      uBox.dataset.dropGroup = '0';
+      uBox.innerHTML = `
+        <div class="group-box-head">
+          <span>📥 미배정 (${unassigned.length}명)</span>
+          <span style="font-size:10px;color:#64748b;">끌어서 모둠에 넣거나 빼기</span>
+        </div>
+        <div class="group-members"></div>`;
+      const uWrap = uBox.querySelector('.group-members');
+      if (!unassigned.length) {
+        uWrap.innerHTML = '<span style="font-size:10.5px;color:#94a3b8;">여기로 학생을 끌어서 놓으면 모둠에서 빠집니다.</span>';
+      } else {
+        unassigned.forEach(stu => uWrap.appendChild(buildStudentChip(stu, 0)));
+      }
+      grid.appendChild(uBox);
+    } else {
+      // 모둠 편성 전: 미배정 영역에 전원 표시
+      const uBox = document.createElement('div');
+      uBox.className = 'group-box unassigned-box';
+      uBox.dataset.dropGroup = '0';
+      uBox.innerHTML = `<div class="group-box-head"><span>📋 전체 활동 명단 (${list.length}명 · 모둠 편성 전)</span></div><div class="group-members"></div>`;
+      const uWrap = uBox.querySelector('.group-members');
+      list.forEach(stu => uWrap.appendChild(buildStudentChip(stu, 0)));
+      grid.appendChild(uBox);
+    }
+
+    // 상단 모둠 요약 바 (모둠별 진행률 한눈에 보기)
     if (grps.length) {
       gbar.style.display = 'flex';
       gbar.innerHTML = '';
       grps.forEach(g => {
-        const gKey = state.selectedClass + '_G' + g;
-        const gst = state.groupStage[gKey] || 0;
+        const members = byGroup[g] || [];
+        const gDone = members.filter(m => (state.studentStage[state.selectedClass + '_' + m] || 0) >= maxStage).length;
+        const pct = members.length ? Math.round((gDone / members.length) * 100) : 0;
         const b = document.createElement('button');
-        b.className = 'grp-pill' + (gst >= maxStage ? ' done' : '');
-        b.textContent = `${g}조: ${gst === 0 ? '준비' : gst >= maxStage ? '완료' : gst + '단계'}`;
+        b.className = 'grp-pill' + (members.length && gDone === members.length ? ' done' : '');
+        b.textContent = `${g}조 ${pct}%`;
+        b.title = `${g}조를 피드백 대상으로 바로 선택`;
         b.addEventListener('click', () => {
-          state.groupStage[gKey] = (gst + 1) % (maxStage + 1);
-          persistLocal();
-          renderRoster();
+          if (fbSel) fbSel.value = `group:${g}조`;
+          showToast(`🎯 피드백 대상: ${g}조 선택됨`);
         });
         gbar.appendChild(b);
       });
     } else {
       gbar.style.display = 'none';
     }
-    // 피드백 대상 셀렉트 갱신
+
+    // 피드백 대상 셀렉트: 모둠 대상은 편성 전에도 항상 최상단에 눈에 띄게 표시
     if (fbSel) {
       const prev = fbSel.value;
-      fbSel.innerHTML = grps.map(g => `<option value="group:${g}조">${g}조(모둠)</option>`).join('') +
-        list.map(s => `<option value="student:${escHtml(s)}">${escHtml(s)}</option>`).join('');
-      if (prev) fbSel.value = prev;
+      const grpOpts = grps.length ? grps : [1, 2, 3, 4, 5, 6];
+      fbSel.innerHTML =
+        `<optgroup label="👥 모둠 대상">` +
+        grpOpts.map(g => `<option value="group:${g}조">👥 ${g}조 (모둠)</option>`).join('') +
+        `</optgroup>` +
+        `<optgroup label="👤 학생 대상">` +
+        list.map(s => `<option value="student:${escHtml(s)}">${escHtml(s)}</option>`).join('') +
+        `</optgroup>`;
+      if (prev && Array.from(fbSel.options).some(o => o.value === prev)) fbSel.value = prev;
     }
+
+    // 피드백 로그 (항목별 삭제 버튼 포함)
     const fbLog = document.getElementById('fb-log-box');
     if (fbLog) {
       const recent = (state.feedbacks || [])
         .filter(f => f.className === state.selectedClass && f.visibility !== 'private')
-        .slice(-4).reverse();
-      fbLog.innerHTML = recent.map(f => `<div>• <b>${escHtml(f.targetName)}</b>: ${escHtml(f.text)}</div>`).join('');
+        .slice(-10).reverse();
+      fbLog.innerHTML = '';
+      recent.forEach(f => {
+        const row = document.createElement('div');
+        row.className = 'fb-log-item';
+        row.innerHTML = `<span>• <b>${escHtml(f.targetName)}</b>: ${escHtml(f.text)}</span><button class="fb-del-btn" title="피드백 삭제">×</button>`;
+        row.querySelector('.fb-del-btn').addEventListener('click', () => {
+          const idx = state.feedbacks.indexOf(f);
+          if (idx > -1) {
+            state.feedbacks.splice(idx, 1);
+            if (!Array.isArray(state.deletedFeedbackKeys)) state.deletedFeedbackKeys = [];
+            state.deletedFeedbackKeys.push(makeFeedbackSig(f));
+            persistLocal();
+            renderRoster();
+            showToast('🗑️ 피드백 삭제됨');
+          }
+        });
+        fbLog.appendChild(row);
+      });
     }
-    document.getElementById('groups-mini-stat').textContent = `${doneCnt}/${list.length}`;
+    const allDoneFlag = list.length > 0 && doneCnt === list.length;
+    document.getElementById('groups-mini-stat').textContent = `${doneCnt}/${list.length}` + (allDoneFlag ? ' 🎉' : '');
     renderFeedbackPresets();
   }
   // === 4. 출결 현황 (사유 메모 + 현황 요약 + 결석·조퇴 연동) ===
@@ -2070,11 +2649,37 @@
         `<span class="att-sum-chip c-결석">결석 ${counts['결석']}</span>`;
     }
   }
-  // === 7. 실시간 설문 ===
+  // === 7. 실시간 설문 (방식별 옵션, 큰 결과 그래프, 정답 강조, 설문 타이머, 질문 저장) ===
   let pollLock = false;
+  function refreshPollAnswerSelect() {
+    const sel = document.getElementById('poll-answer-select');
+    if (!sel) return;
+    let opts = '<option value="-1">정답 없음</option>';
+    (state.pollOptions || []).forEach((o, i) => {
+      const label = o ? `${i + 1}. ${o}` : `${i + 1}번`;
+      opts += `<option value="${i}">정답: ${escHtml(label)}</option>`;
+    });
+    sel.innerHTML = opts;
+    if (state.pollCorrectIdx >= (state.pollOptions || []).length) state.pollCorrectIdx = -1;
+    sel.value = String(typeof state.pollCorrectIdx === 'number' ? state.pollCorrectIdx : -1);
+  }
+  function refreshSavedPollSelect() {
+    const sel = document.getElementById('poll-saved-q-select');
+    if (!sel) return;
+    const prev = sel.value;
+    let opts = '<option value="">⭐ 저장 질문...</option>';
+    (state.savedPollQuestions || []).forEach(q => {
+      opts += `<option value="${escHtml(q.id)}">${escHtml(String(q.question || '').slice(0, 22))}</option>`;
+    });
+    sel.innerHTML = opts;
+    if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+  }
   function renderPoll() {
     document.getElementById('poll-q-display').textContent = state.pollQuestion;
-    document.getElementById('poll-count-pill').textContent = `현재 ${state.pollVotes.length}명 참여`;
+    document.getElementById('poll-count-pill').textContent = `현재 ${state.pollVotes.length}표`;
+    refreshPollAnswerSelect();
+    refreshSavedPollSelect();
+
     const rBadge = document.getElementById('poll-remote-badge');
     if (rBadge) {
       if (state.remotePollId) {
@@ -2085,22 +2690,64 @@
       }
     }
     const grid = document.getElementById('poll-touch-grid');
-    const colors = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2'];
+    const multiBar = document.getElementById('poll-multi-bar');
+    const resBox = document.getElementById('poll-result-box');
+    const blindBox = document.getElementById('poll-blind-status');
+    const revealBtn = document.getElementById('btn-poll-reveal');
+    if (revealBtn) revealBtn.textContent = state.pollRevealed ? '📝 투표 화면으로' : '👀 결과 공개';
+
+    const colors = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#4f46e5', '#0d9488', '#ea580c'];
+
+    if (state.pollRevealed) {
+      // 결과 공개 시 답지 선택란 숨기고 큰 그래프만 표시
+      grid.style.display = 'none';
+      if (multiBar) multiBar.style.display = 'none';
+      if (blindBox) blindBox.style.display = 'none';
+      resBox.style.display = 'flex';
+      const total = state.pollVotes.length;
+      const cnts = state.pollOptions.map((_, i) => state.pollVotes.filter(v => v === i).length);
+      const maxCnt = Math.max(1, ...cnts);
+      resBox.innerHTML = state.pollOptions.map((o, i) => {
+        const c = cnts[i];
+        const pct = total ? Math.round((c / total) * 100) : 0;
+        const barW = total ? Math.max(4, Math.round((c / maxCnt) * 100)) : 0;
+        const isCorrect = state.pollCorrectIdx === i;
+        const label = o ? `${i + 1}. ${escHtml(o)}` : `${i + 1}번`;
+        return `
+          <div class="poll-bar-row${isCorrect ? ' is-correct' : ''}">
+            <div class="poll-bar-head">
+              <span>${label}${isCorrect ? '<span class="poll-ans-badge">✅ 정답</span>' : ''}</span>
+              <span>${c}표 (${pct}%)</span>
+            </div>
+            <div class="poll-bar-track">
+              <div class="poll-bar-fill" style="width:${barW}%;background:${isCorrect ? '#16a34a' : colors[i % colors.length]};"></div>
+            </div>
+          </div>`;
+      }).join('');
+      return;
+    }
+
+    // 투표 진행 화면
+    grid.style.display = 'grid';
+    resBox.style.display = 'none';
+    if (blindBox) {
+      blindBox.style.display = 'block';
+      blindBox.textContent = `현재 ${state.pollVotes.length}표 참여 · 블라인드 중간 집계 (결과 공개 대기)`;
+    }
     grid.innerHTML = '';
     state.pollOptions.forEach((opt, i) => {
       const b = document.createElement('button');
       b.className = 'poll-touch-btn' + (state.pollMulti && pollMultiSelected.has(i) ? ' selected' : '');
       b.style.background = colors[i % colors.length];
       b.disabled = pollLock;
-      b.textContent = `${i + 1}. ${opt}`;
+      b.textContent = opt ? `${i + 1}. ${opt}` : `${i + 1}번`;
       b.addEventListener('click', () => {
         if (pollLock) return;
         if (state.pollMulti) {
           if (pollMultiSelected.has(i)) pollMultiSelected.delete(i);
           else pollMultiSelected.add(i);
           b.classList.toggle('selected', pollMultiSelected.has(i));
-          const mbar = document.getElementById('poll-multi-bar');
-          if (mbar) mbar.style.display = pollMultiSelected.size ? 'block' : 'none';
+          if (multiBar) multiBar.style.display = pollMultiSelected.size ? 'block' : 'none';
           return;
         }
         pollLock = true;
@@ -2113,15 +2760,7 @@
       });
       grid.appendChild(b);
     });
-    const multiBar = document.getElementById('poll-multi-bar');
     if (multiBar) multiBar.style.display = (state.pollMulti && pollMultiSelected.size) ? 'block' : 'none';
-    const resBox = document.getElementById('poll-result-box');
-    if (!state.pollRevealed) {
-      resBox.textContent = `현재 ${state.pollVotes.length}명 참여 · 블라인드 중간 집계 (결과 일괄 공개 대기)`;
-    } else {
-      const cnts = state.pollOptions.map((_, i) => state.pollVotes.filter(v => v === i).length);
-      resBox.textContent = '일괄 공개 결과: ' + state.pollOptions.map((o, i) => `${o} ${cnts[i]}명`).join(' / ');
-    }
   }
   // === 8. 음성 기록 ===
   function renderVoiceNotes() {
@@ -2135,12 +2774,36 @@
       box.appendChild(d);
     });
   }
-  // === 13. 긍정 소통 ===
-  const COMM_PRESETS = ['고마워! 💖', '잘했어! 👏', '응원해! 💪', '최고야! ⭐', '같이 해서 좋았어 😊'];
+  // === 13. 긍정 소통 (이름 호칭, 사랑해 프리셋, 적게 받은 학생 강조, 메시지 삭제, 프리셋 편집) ===
   const getShortName = (stu) => {
     const parts = String(stu || '').trim().split(/\s+/);
     return parts.length >= 2 ? parts.slice(1).join(' ') : String(stu || '');
   };
+  const COMPOUND_SURNAMES = ['남궁', '선우', '제갈', '황보', '사공', '독고', '서문', '동방'];
+  function getGivenName(stu) {
+    const full = getShortName(stu).trim();
+    if (!full) return '';
+    if (full.length >= 4 && COMPOUND_SURNAMES.some(s => full.startsWith(s))) return full.slice(2);
+    if (full.length >= 2 && /^[가-힣]+$/.test(full)) return full.slice(1);
+    return full;
+  }
+  function getVocativeName(stu) {
+    const given = getGivenName(stu);
+    if (!given) return '';
+    const lastCode = given.charCodeAt(given.length - 1);
+    if (lastCode >= 0xAC00 && lastCode <= 0xD7A3) {
+      const hasJong = (lastCode - 0xAC00) % 28 !== 0;
+      return given + (hasJong ? '아' : '야');
+    }
+    return given;
+  }
+  function getCommPresets() {
+    if (!Array.isArray(state.commPresets) || !state.commPresets.length) {
+      state.commPresets = ['고마워! 💖', '잘했어! 👏', '응원해! 💪', '최고야! ⭐', '사랑해! ❤️', '같이 해서 좋았어 😊'];
+    }
+    return state.commPresets;
+  }
+
   let commDragFrom = null, commPendingPair = null;
 
   function sendCommBetween(fromStu, toStu, msg) {
@@ -2152,25 +2815,32 @@
     if (!state.commStats[toKey]) state.commStats[toKey] = { sent: 0, recv: 0 };
     state.commStats[fromKey].sent++;
     state.commStats[toKey].recv++;
-    const toName = getShortName(toStu);
+    const toVoc = getVocativeName(toStu);
     const fromName = getShortName(fromStu);
-    state.commMessages.push(`💖 ${fromName} → ${toName}: "${toName}, ${msg}"`);
+    const toName = getShortName(toStu);
+    state.commMessages.push({
+      id: 'cm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      text: `💖 ${fromName} → ${toName}: "${toVoc}, ${msg}"`,
+      fromKey,
+      toKey
+    });
     persistLocal();
     renderComm();
-    showToast(`💖 ${toName}에게 따뜻한 마음이 전달됐어요!`);
+    showToast(`💖 ${toVoc}, 따뜻한 마음이 전달됐어요!`);
   }
 
   function openCommPopup(fromStu, toStu) {
     commPendingPair = { fromStu, toStu };
-    const toName = getShortName(toStu);
+    const toVoc = getVocativeName(toStu);
     const fromName = getShortName(fromStu);
+    const toName = getShortName(toStu);
     document.getElementById('comm-popup-title').textContent = `${fromName} → ${toName}에게 전할 말`;
     const chips = document.getElementById('comm-popup-chips');
     chips.innerHTML = '';
-    COMM_PRESETS.forEach(txt => {
+    getCommPresets().forEach(txt => {
       const b = document.createElement('button');
       b.className = 'comm-msg-chip';
-      b.textContent = `${toName}, ${txt}`;
+      b.textContent = `${toVoc}, ${txt}`;
       b.addEventListener('click', () => {
         sendCommBetween(fromStu, toStu, txt);
         document.getElementById('comm-send-popup').classList.remove('open');
@@ -2190,18 +2860,48 @@
     document.getElementById('comm-send-popup').classList.remove('open');
   });
 
+  function renderCommPresetEditor() {
+    const box = document.getElementById('comm-preset-edit-list');
+    if (!box) return;
+    box.innerHTML = '';
+    getCommPresets().forEach((txt, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'fb-preset-chip praise';
+      chip.innerHTML = `<span>${escHtml(txt)}</span><button class="fb-preset-del" title="프리셋 삭제">×</button>`;
+      chip.querySelector('.fb-preset-del').addEventListener('click', () => {
+        state.commPresets.splice(idx, 1);
+        persistLocal();
+        renderCommPresetEditor();
+        showToast('응원 프리셋 삭제됨');
+      });
+      box.appendChild(chip);
+    });
+  }
+
   function renderComm() {
+    renderCommPresetEditor();
     const grid = document.getElementById('comm-card-grid');
     if (grid) {
       grid.innerHTML = '';
       const list = getActiveRosterList();
-      list.forEach(stu => {
+      const recvList = list.map(stu => {
         const key = state.selectedClass + '_' + stu;
-        const recv = (state.commStats && state.commStats[key] && state.commStats[key].recv) || 0;
+        return (state.commStats && state.commStats[key] && state.commStats[key].recv) || 0;
+      });
+      const maxRecv = recvList.length ? Math.max(...recvList) : 0;
+      const minRecv = recvList.length ? Math.min(...recvList) : 0;
+      const avgRecv = recvList.length ? (recvList.reduce((a, b) => a + b, 0) / recvList.length) : 0;
+
+      list.forEach((stu, idx) => {
+        const recv = recvList[idx];
+        const isLow = maxRecv > 0 && (recv === minRecv || recv < avgRecv * 0.5);
         const card = document.createElement('div');
-        card.className = 'comm-card';
+        card.className = 'comm-card' + (isLow ? ' low-recv' : '');
         card.dataset.stu = stu;
-        card.innerHTML = `<span>${escHtml(stu)}</span>` + (recv > 0 ? `<span class="comm-heart-badge">♥ ${recv}</span>` : '');
+        card.innerHTML =
+          `<span>${escHtml(stu)}</span>` +
+          (recv > 0 ? `<span class="comm-heart-badge">♥ ${recv}</span>` : '') +
+          (isLow ? `<span class="comm-low-badge">💌 응원 필요</span>` : '');
         card.addEventListener('pointerdown', (e) => {
           e.preventDefault();
           commDragFrom = stu;
@@ -2232,12 +2932,30 @@
     }
     const box = document.getElementById('comm-list-box');
     box.innerHTML = '';
-    state.commMessages.slice(-20).reverse().forEach(m => {
+    const msgs = state.commMessages || [];
+    const startIdx = Math.max(0, msgs.length - 20);
+    for (let i = msgs.length - 1; i >= startIdx; i--) {
+      const m = msgs[i];
+      const text = typeof m === 'string' ? m : (m && m.text) || '';
       const d = document.createElement('div');
-      d.className = 'info-card';
-      d.textContent = m;
+      d.className = 'info-card comm-msg-row';
+      d.innerHTML = `<span>${escHtml(text)}</span><button class="comm-msg-del" title="메시지 삭제">×</button>`;
+      d.querySelector('.comm-msg-del').addEventListener('click', () => {
+        const removed = state.commMessages.splice(i, 1)[0];
+        if (removed && typeof removed === 'object' && state.commStats) {
+          if (removed.fromKey && state.commStats[removed.fromKey]) {
+            state.commStats[removed.fromKey].sent = Math.max(0, (state.commStats[removed.fromKey].sent || 0) - 1);
+          }
+          if (removed.toKey && state.commStats[removed.toKey]) {
+            state.commStats[removed.toKey].recv = Math.max(0, (state.commStats[removed.toKey].recv || 0) - 1);
+          }
+        }
+        persistLocal();
+        renderComm();
+        showToast('🗑️ 소통 메시지 삭제됨');
+      });
       box.appendChild(d);
-    });
+    }
   }
   // === 10. QR 연결 ===
   function getAppBaseUrl() {
@@ -2315,14 +3033,54 @@
     document.getElementById('qr-url-text').textContent = url;
     renderQrLocal('qr-img', url, 160);
   }
-  // === 5. 타이머 ===
-  let timerSec = 180, timerRunning = false, timerInterval = null;
+  // === 5. 타이머 (타이머/스톱워치 전환, 알림음, 임박 색 변화, 실행 중 시간 추가, 전체화면) ===
+  let timerMode = 'timer', timerSec = 180, swSec = 0, timerRunning = false, timerInterval = null;
+  function playTimerBeep() {
+    const chk = document.getElementById('chk-timer-sound');
+    if (chk && !chk.checked) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      [0, 0.22, 0.44].forEach((delay, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = idx === 2 ? 1046 : 880;
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + 0.22);
+      });
+      setTimeout(() => { try { ctx.close(); } catch (_) {} }, 1000);
+    } catch (_) {}
+  }
   function renderTimer() {
-    const m = String(Math.floor(Math.max(0, timerSec) / 60)).padStart(2, '0');
-    const s = String(Math.max(0, timerSec) % 60).padStart(2, '0');
+    const val = timerMode === 'stopwatch' ? swSec : timerSec;
+    const m = String(Math.floor(Math.max(0, val) / 60)).padStart(2, '0');
+    const s = String(Math.max(0, val) % 60).padStart(2, '0');
     const dig = document.getElementById('timer-digits');
     dig.textContent = `${m}:${s}`;
-    dig.style.color = (timerSec > 0 && timerSec <= 10) ? '#dc2626' : '';
+    dig.classList.remove('warn-30', 'warn-10');
+    if (timerMode === 'timer') {
+      if (timerSec <= 10) dig.classList.add('warn-10');
+      else if (timerSec <= 30) dig.classList.add('warn-30');
+    }
+    const titleLbl = document.getElementById('timer-title-lbl');
+    if (titleLbl) titleLbl.textContent = timerMode === 'stopwatch' ? '⏱️ 스톱워치' : '⏱️ 타이머';
+    const bT = document.getElementById('btn-tmode-timer');
+    const bS = document.getElementById('btn-tmode-sw');
+    if (bT) bT.classList.toggle('active', timerMode === 'timer');
+    if (bS) bS.classList.toggle('active', timerMode === 'stopwatch');
+    const pRow = document.getElementById('timer-preset-row');
+    const aRow = document.getElementById('timer-add-row');
+    const dWrap = document.getElementById('timer-direct-wrap');
+    if (pRow) pRow.style.display = timerMode === 'timer' ? 'flex' : 'none';
+    if (aRow) aRow.style.display = timerMode === 'timer' ? 'flex' : 'none';
+    if (dWrap) dWrap.style.display = timerMode === 'timer' ? 'inline-flex' : 'none';
     document.getElementById('btn-timer-toggle').textContent = timerRunning ? '⏸ 일시정지' : '▶ 시작';
   }
   // === 위젯 상호작용 (단일 위젯 rAF 드래그/리사이즈 + 제어 메뉴 + 전역 Undo 연동) ===
@@ -3953,8 +4711,7 @@
       const tmp = document.createElement('div');
       tmp.innerHTML = it.html || '';
       const t = (tmp.innerText || tmp.textContent || '').trim();
-      return t ? `[${it.title || ('안내 ' + (idx + 1))}]
-${t}` : '';
+      return t ? `[${it.title || ('안내 ' + (idx + 1))}]\n${t}` : '';
     }).filter(Boolean).join('\n\n');
   }
   function setPrimaryNoticePlainText(text) {
@@ -4207,7 +4964,7 @@ ${t}` : '';
   document.getElementById('btn-dock-add-notice').addEventListener('click', addNewNoticeWidget);
   syncNoticeWidgetsFromState();
   document.getElementById('stage-count-select').value = String(state.stageCount || 3);
-  document.getElementById('group-size-select').value = String(state.groupSize || 4);
+  document.getElementById('group-size-input').value = String(state.groupSize || 4);
   document.getElementById('chk-picker-ex-absent').checked = state.pickerExAbsent !== false;
   document.getElementById('chk-picker-no-dup').checked = state.pickerNoDup !== false;
   clsSel.addEventListener('change', (e) => {
@@ -4217,7 +4974,7 @@ ${t}` : '';
     applyClassState(state.selectedClass);
     if (window.__cbRefreshBoard) window.__cbRefreshBoard();
     persistLocal();
-    renderRoster(); renderAttendance(); renderPoll(); renderVoiceNotes(); renderComm(); refreshQr(); applyWidgets();
+    renderRoster(); renderAttendance(); renderPoll(); renderVoiceNotes(); renderComm(); renderPickerExcludePanel(); refreshQr(); applyWidgets(); syncRemoteFeedbacks(true);
     // 클라우드에 해당 반 최신 화면이 있으면 안내 (자동 덮어쓰기 방지)
     apiGet('load_class_state', { className: state.selectedClass }).then(r => {
       if (r && r.found && r.workspace && r.workspace.scenes && !hadLocal) {
@@ -4238,12 +4995,14 @@ ${t}` : '';
     state.todayProgress = e.target.value; persistLocal();
   });
   // (안내 위젯 이벤트는 bindNoticeWidgetControls에서 개별 관리)
-  // 활동·조 편성 & 피드백
+  // 활동·조 편성 & 피드백 (자동 프리셋 추가, 항목별 삭제, 폰 교사 피드백 자동 동기화)
   document.getElementById('stage-count-select').addEventListener('change', (e) => {
     state.stageCount = Number(e.target.value); persistLocal(); renderRoster();
   });
-  document.getElementById('group-size-select').addEventListener('change', (e) => {
-    state.groupSize = Number(e.target.value); persistLocal();
+  document.getElementById('group-size-input').addEventListener('input', (e) => {
+    const v = Math.max(1, Math.min(20, Number(e.target.value) || 4));
+    state.groupSize = v;
+    persistLocal();
   });
   document.getElementById('btn-auto-groups').addEventListener('click', () => {
     const list = getActiveRosterList().slice();
@@ -4251,22 +5010,39 @@ ${t}` : '';
       const j = Math.floor(Math.random() * (i + 1));
       [list[i], list[j]] = [list[j], list[i]];
     }
-    const sz = Math.max(2, Number(state.groupSize) || 4);
+    const sz = Math.max(1, Math.min(20, Number(document.getElementById('group-size-input').value) || Number(state.groupSize) || 4));
+    state.groupSize = sz;
+    if (!state.extraGroups) state.extraGroups = {};
+    state.extraGroups[state.selectedClass] = [];
+    // 현재 반 기존 배정 초기화 후 재배정
+    getRosterList().forEach(stu => { delete state.groupAssignments[state.selectedClass + '_' + stu]; });
     list.forEach((stu, idx) => { state.groupAssignments[state.selectedClass + '_' + stu] = Math.floor(idx / sz) + 1; });
     persistLocal(); renderRoster();
     showToast(`🔀 ${sz}인 1조 자동 편성 완료 (결석·조퇴 제외)`);
   });
+  document.getElementById('btn-add-group').addEventListener('click', () => {
+    const cur = getClassGroupNumbers(getActiveRosterList());
+    const nextNo = cur.length ? (Math.max(...cur) + 1) : 1;
+    if (!state.extraGroups) state.extraGroups = {};
+    if (!Array.isArray(state.extraGroups[state.selectedClass])) state.extraGroups[state.selectedClass] = [];
+    if (!state.extraGroups[state.selectedClass].includes(nextNo)) state.extraGroups[state.selectedClass].push(nextNo);
+    persistLocal(); renderRoster();
+    showToast(`👥 ${nextNo}조 추가됨 (학생을 끌어다 놓으세요)`);
+  });
   document.getElementById('btn-reset-progress').addEventListener('click', () => {
     state.studentStage = {}; state.groupAssignments = {}; state.groupStage = {};
+    if (state.extraGroups) state.extraGroups[state.selectedClass] = [];
     persistLocal(); renderRoster(); showToast('활동 단계 및 모둠 초기화');
   });
-  function recordFeedbackItem(type, txt) {
-    const sel = document.getElementById('fb-target-select').value || '';
+
+  function recordFeedbackItem(type, txt, explicitTarget, autoAddPreset) {
+    const sel = explicitTarget || (document.getElementById('fb-target-select') && document.getElementById('fb-target-select').value) || '';
     if (!txt) return;
     const [targetType, ...rest] = sel.split(':');
     const targetName = rest.join(':') || '전체';
     const prefix = type === 'warn' ? '[주의] ' : '[칭찬] ';
     const item = {
+      id: 'fb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
       className: state.selectedClass,
       targetType: targetType || 'student',
       targetName,
@@ -4276,6 +5052,12 @@ ${t}` : '';
       time: new Date().toISOString()
     };
     state.feedbacks.push(item);
+    if (autoAddPreset) {
+      if (!Array.isArray(state.feedbackPresets)) state.feedbackPresets = [];
+      if (!state.feedbackPresets.some(p => p.type === (type || 'praise') && p.text === txt)) {
+        state.feedbackPresets.push({ type: type || 'praise', text: txt });
+      }
+    }
     persistLocal(); renderRoster();
     apiPost('teacher_feedback', {
       className: state.selectedClass, lessonId: state.lessonId,
@@ -4292,7 +5074,7 @@ ${t}` : '';
     state.feedbackPresets.forEach((p, idx) => {
       const chip = document.createElement('span');
       chip.className = 'fb-preset-chip ' + (p.type === 'warn' ? 'warn' : 'praise');
-      chip.innerHTML = `<span>${p.type === 'warn' ? '⚠️' : '👍'} ${escHtml(p.text)}</span><button class="fb-preset-del" title="프리셋 삭제">×</button>`;
+      chip.innerHTML = `<span>${p.type === 'warn' ? '⚠️' : '👍'} ${escHtml(p.text)}</span><button class="fb-preset-del" title="자주하는 피드백에서 삭제">×</button>`;
       chip.addEventListener('click', (e) => {
         if (e.target.classList.contains('fb-preset-del')) {
           e.stopPropagation();
@@ -4301,83 +5083,283 @@ ${t}` : '';
           showToast('프리셋 삭제됨');
           return;
         }
-        recordFeedbackItem(p.type, p.text);
+        recordFeedbackItem(p.type, p.text, null, false);
       });
       bar.appendChild(chip);
     });
   }
 
-  document.getElementById('btn-fb-add-preset').addEventListener('click', () => {
+  function submitDirectFeedback() {
     const inp = document.getElementById('fb-text-input');
     const txt = inp.value.trim();
-    const type = document.getElementById('fb-type-select').value || 'praise';
-    if (!txt) { showToast('프리셋으로 추가할 내용을 입력하세요.'); return; }
-    if (!Array.isArray(state.feedbackPresets)) state.feedbackPresets = [];
-    state.feedbackPresets.push({ type, text: txt });
-    inp.value = '';
-    persistLocal(); renderFeedbackPresets();
-    showToast('✨ 피드백 프리셋 추가됨');
-  });
-  document.getElementById('btn-fb-send').addEventListener('click', () => {
-    const txt = document.getElementById('fb-text-input').value.trim();
     if (!txt) return;
-    recordFeedbackItem(document.getElementById('fb-type-select').value, txt);
-    document.getElementById('fb-text-input').value = '';
+    recordFeedbackItem(document.getElementById('fb-type-select').value, txt, null, true);
+    inp.value = '';
+  }
+  document.getElementById('btn-fb-send').addEventListener('click', submitDirectFeedback);
+  document.getElementById('fb-text-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); submitDirectFeedback(); }
   });
-  document.getElementById('btn-fb-load').addEventListener('click', () => {
-    apiGet('teacher_feedbacks', { className: state.selectedClass }).then(r => {
+
+  // 폰으로 남긴 교사 피드백 자동 동기화 (조회 버튼 불필요)
+  let fbSyncBusy = false;
+  function syncRemoteFeedbacks(silent) {
+    if (fbSyncBusy) return;
+    if (document.getElementById('student-mode-root').classList.contains('open')) return;
+    if (!hasGasServer() && !state.gasUrl) return;
+    fbSyncBusy = true;
+    const reqClass = state.selectedClass;
+    apiGet('teacher_feedbacks', { className: reqClass }).then(r => {
       const items = (r && r.items) || [];
+      const deleted = new Set(state.deletedFeedbackKeys || []);
+      let added = 0;
       items.forEach(it => {
-        if (!state.feedbacks.some(f => f.text === it.text && f.targetName === it.targetName)) {
-          state.feedbacks.push({ className: state.selectedClass, targetType: it.targetType || 'student', targetName: it.targetName || '', text: it.text || '' });
+        const cand = {
+          id: 'fb_srv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          className: reqClass,
+          targetType: it.targetType || 'student',
+          targetName: it.targetName || '',
+          visibility: it.visibility || 'public',
+          text: it.text || ''
+        };
+        const sig = makeFeedbackSig(cand);
+        if (deleted.has(sig)) return;
+        if (!state.feedbacks.some(f => makeFeedbackSig(f) === sig)) {
+          state.feedbacks.push(cand);
+          added++;
         }
       });
-      renderRoster(); showToast(`☁️ 피드백 ${items.length}건 동기화`);
-    }).catch(e => showToast('피드백 조회 실패: ' + e.message));
-  });
+      const badge = document.getElementById('fb-sync-badge');
+      if (badge) badge.textContent = '☁️ 자동동기화됨';
+      if (added > 0 && state.selectedClass === reqClass) {
+        persistLocal();
+        renderRoster();
+        if (!silent) showToast(`📱 교사 폰 피드백 ${added}건 자동 반영됨`);
+      }
+    }).catch(() => {}).finally(() => { fbSyncBusy = false; });
+  }
+  setTimeout(() => syncRemoteFeedbacks(true), 2500);
+  setInterval(() => {
+    if (document.visibilityState === 'visible') syncRemoteFeedbacks(false);
+  }, 12000);
   // 출결
   document.getElementById('btn-att-all-present').addEventListener('click', () => {
     getRosterList().forEach(stu => { state.attendanceMap[state.selectedClass + '_' + stu] = '출석'; });
     persistLocal(); renderAttendance(); renderRoster(); renderComm(); showToast('전원 출석 처리됨');
   });
-  // 타이머
-  document.querySelectorAll('[data-add-sec]').forEach(b => b.addEventListener('click', () => {
-    timerSec += Number(b.dataset.addSec || 0); renderTimer();
+  // 타이머 (자주 쓰는 시간, 직접 입력, 스톱워치 전환, 실행 중 시간 추가, 알림음, 전체화면)
+  document.getElementById('btn-tmode-timer').addEventListener('click', () => {
+    timerMode = 'timer'; timerRunning = false; clearInterval(timerInterval); renderTimer();
+  });
+  document.getElementById('btn-tmode-sw').addEventListener('click', () => {
+    timerMode = 'stopwatch'; timerRunning = false; clearInterval(timerInterval); renderTimer();
+  });
+  document.querySelectorAll('[data-set-sec]').forEach(b => b.addEventListener('click', () => {
+    const sec = Number(b.dataset.setSec || 180);
+    timerMode = 'timer';
+    timerRunning = false; clearInterval(timerInterval);
+    timerSec = sec;
+    document.getElementById('timer-in-min').value = String(Math.floor(sec / 60));
+    document.getElementById('timer-in-sec').value = String(sec % 60);
+    renderTimer();
   }));
-  document.getElementById('btn-timer-5m').addEventListener('click', () => { timerSec = 300; renderTimer(); });
+  document.getElementById('btn-timer-apply').addEventListener('click', () => {
+    const m = Math.max(0, Math.min(180, Number(document.getElementById('timer-in-min').value) || 0));
+    const s = Math.max(0, Math.min(59, Number(document.getElementById('timer-in-sec').value) || 0));
+    timerMode = 'timer';
+    timerRunning = false; clearInterval(timerInterval);
+    timerSec = Math.max(1, m * 60 + s);
+    renderTimer();
+    showToast(`⏱️ 타이머 ${m}분 ${s}초 설정`);
+  });
+  document.querySelectorAll('[data-add-sec]').forEach(b => b.addEventListener('click', () => {
+    const add = Number(b.dataset.addSec || 0);
+    timerSec = Math.max(0, timerSec + add);
+    renderTimer();
+  }));
   document.getElementById('btn-timer-reset').addEventListener('click', () => {
-    timerRunning = false; clearInterval(timerInterval); timerSec = 180; renderTimer();
+    timerRunning = false; clearInterval(timerInterval);
+    if (timerMode === 'stopwatch') {
+      swSec = 0;
+    } else {
+      const m = Math.max(0, Number(document.getElementById('timer-in-min').value) || 0);
+      const s = Math.max(0, Number(document.getElementById('timer-in-sec').value) || 0);
+      timerSec = (m * 60 + s) || 180;
+    }
+    renderTimer();
+  });
+  document.getElementById('btn-timer-full').addEventListener('click', () => {
+    const cfg = state.widgets['w-timer'];
+    if (!cfg) return;
+    cfg.maximized = !cfg.maximized;
+    cfg.minimized = false;
+    bringToFront('w-timer');
+    persistLocal();
+    applyWidgets();
   });
   document.getElementById('btn-timer-toggle').addEventListener('click', () => {
     timerRunning = !timerRunning; clearInterval(timerInterval);
     if (timerRunning) {
       timerInterval = setInterval(() => {
-        if (timerSec > 0) { timerSec--; renderTimer(); }
-        else { timerRunning = false; clearInterval(timerInterval); renderTimer(); showToast('⏰ 타이머 종료!'); }
+        if (timerMode === 'stopwatch') {
+          swSec++;
+          renderTimer();
+        } else {
+          if (timerSec > 0) {
+            timerSec--;
+            renderTimer();
+            if (timerSec === 0) {
+              timerRunning = false; clearInterval(timerInterval);
+              renderTimer();
+              playTimerBeep();
+              showToast('⏰ 타이머 종료!');
+            }
+          } else {
+            timerRunning = false; clearInterval(timerInterval); renderTimer();
+          }
+        }
       }, 1000);
     }
     renderTimer();
   });
-  // 랜덤 뽑기 (결석 제외 + 중복 제외)
+  // 랜덤 뽑기 (학생/모둠 뽑기, 여러 명, 특정 제외, 바로 피드백 연동)
+  let pickerActiveFbTarget = '';
+  let pickedGroupHistory = [];
+  function syncPickerModeUI() {
+    const isGrp = state.pickerMode === 'group';
+    document.getElementById('btn-pmode-student').classList.toggle('active', !isGrp);
+    document.getElementById('btn-pmode-group').classList.toggle('active', isGrp);
+    document.getElementById('picker-count-input').value = String(state.pickerCount || 1);
+    document.getElementById('btn-picker-roll').textContent = isGrp ? '🎲 모둠 뽑기' : ((state.pickerCount || 1) > 1 ? `🎲 ${state.pickerCount}명 뽑기` : '🎲 한 명 뽑기');
+  }
+  function renderPickerExcludePanel() {
+    const panel = document.getElementById('picker-ex-panel');
+    if (!panel) return;
+    if (!state.pickerExcluded) state.pickerExcluded = {};
+    panel.innerHTML = '';
+    getRosterList().forEach(stu => {
+      const key = state.selectedClass + '_' + stu;
+      const isEx = !!state.pickerExcluded[key];
+      const chip = document.createElement('button');
+      chip.className = 'picker-ex-chip' + (isEx ? ' excluded' : '');
+      chip.textContent = stu;
+      chip.addEventListener('click', () => {
+        if (state.pickerExcluded[key]) delete state.pickerExcluded[key];
+        else state.pickerExcluded[key] = true;
+        persistLocal();
+        renderPickerExcludePanel();
+      });
+      panel.appendChild(chip);
+    });
+  }
+  function setPickerFbTarget(targetVal, label) {
+    pickerActiveFbTarget = targetVal;
+    const bar = document.getElementById('picker-fb-bar');
+    const lbl = document.getElementById('picker-fb-target-lbl');
+    if (bar) bar.classList.toggle('open', !!targetVal);
+    if (lbl) lbl.textContent = '대상: ' + (label || '-');
+    document.querySelectorAll('#picker-result-chips .picker-res-chip').forEach(c => {
+      c.classList.toggle('active-fb-target', c.dataset.fbtarget === targetVal);
+    });
+  }
+  document.getElementById('btn-pmode-student').addEventListener('click', () => {
+    state.pickerMode = 'student'; persistLocal(); syncPickerModeUI();
+  });
+  document.getElementById('btn-pmode-group').addEventListener('click', () => {
+    state.pickerMode = 'group'; persistLocal(); syncPickerModeUI();
+  });
+  document.getElementById('picker-count-input').addEventListener('input', (e) => {
+    state.pickerCount = Math.max(1, Math.min(10, Number(e.target.value) || 1));
+    persistLocal(); syncPickerModeUI();
+  });
+  document.getElementById('btn-picker-ex-toggle').addEventListener('click', () => {
+    const p = document.getElementById('picker-ex-panel');
+    renderPickerExcludePanel();
+    p.classList.toggle('open');
+  });
   document.getElementById('chk-picker-ex-absent').addEventListener('change', e => { state.pickerExAbsent = e.target.checked; persistLocal(); });
   document.getElementById('chk-picker-no-dup').addEventListener('change', e => { state.pickerNoDup = e.target.checked; persistLocal(); });
   document.getElementById('btn-picker-roll').addEventListener('click', () => {
+    const cnt = Math.max(1, Math.min(10, Number(state.pickerCount) || 1));
+    const chipsBox = document.getElementById('picker-result-chips');
+    chipsBox.innerHTML = '';
+
+    if (state.pickerMode === 'group') {
+      const activeList = state.pickerExAbsent ? getActiveRosterList() : getRosterList();
+      const grpNums = Array.from(new Set(activeList.map(stu => Number(state.groupAssignments[state.selectedClass + '_' + stu] || 0)).filter(g => g > 0))).sort((a, b) => a - b);
+      if (!grpNums.length) { showToast('먼저 [활동] 위젯에서 모둠을 편성해 주세요.'); return; }
+      let pool = grpNums.map(g => g + '조');
+      if (state.pickerNoDup) pool = pool.filter(gn => !pickedGroupHistory.includes(gn));
+      if (!pool.length) { showToast('뽑을 모둠이 남아 있지 않습니다. [초기화]를 눌러 주세요.'); return; }
+      const picks = [];
+      const take = Math.min(cnt, pool.length);
+      for (let i = 0; i < take; i++) {
+        const idx = Math.floor(Math.random() * pool.length);
+        picks.push(pool.splice(idx, 1)[0]);
+      }
+      pickedGroupHistory.push(...picks);
+      document.getElementById('picker-name').textContent = picks.length === 1 ? ('👥 ' + picks[0]) : `👥 ${picks.length}개 모둠`;
+      picks.forEach(gn => {
+        const c = document.createElement('button');
+        c.className = 'picker-res-chip';
+        c.dataset.fbtarget = 'group:' + gn;
+        c.textContent = '👥 ' + gn;
+        c.addEventListener('click', () => setPickerFbTarget('group:' + gn, gn + ' (모둠)'));
+        chipsBox.appendChild(c);
+      });
+      setPickerFbTarget('group:' + picks[0], picks[0] + ' (모둠)');
+      document.getElementById('picker-history').textContent = '뽑힌 모둠: ' + pickedGroupHistory.join(', ');
+      return;
+    }
+
     let pool = getRosterList().slice();
     if (state.pickerExAbsent) pool = pool.filter(stu => !isStudentExcluded(stu));
+    if (state.pickerExcluded) pool = pool.filter(stu => !state.pickerExcluded[state.selectedClass + '_' + stu]);
     if (state.pickerNoDup) pool = pool.filter(stu => !state.pickedList.includes(stu));
     if (!pool.length) { showToast('뽑을 대상이 남아 있지 않습니다. [초기화]를 눌러 주세요.'); return; }
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    document.getElementById('picker-name').textContent = pick;
-    state.pickedList.push(pick);
+    const picks = [];
+    const take = Math.min(cnt, pool.length);
+    for (let i = 0; i < take; i++) {
+      const idx = Math.floor(Math.random() * pool.length);
+      picks.push(pool.splice(idx, 1)[0]);
+    }
+    state.pickedList.push(...picks);
+    document.getElementById('picker-name').textContent = picks.length === 1 ? picks[0] : `${picks.length}명 당첨!`;
+    picks.forEach(stu => {
+      const c = document.createElement('button');
+      c.className = 'picker-res-chip';
+      c.dataset.fbtarget = 'student:' + stu;
+      c.textContent = stu;
+      c.addEventListener('click', () => setPickerFbTarget('student:' + stu, stu));
+      chipsBox.appendChild(c);
+    });
+    setPickerFbTarget('student:' + picks[0], picks[0]);
     document.getElementById('picker-history').textContent = '뽑힘: ' + state.pickedList.join(', ');
     persistLocal();
   });
   document.getElementById('btn-picker-clear').addEventListener('click', () => {
     state.pickedList = [];
+    pickedGroupHistory = [];
     document.getElementById('picker-name').textContent = '?';
+    document.getElementById('picker-result-chips').innerHTML = '';
     document.getElementById('picker-history').textContent = '';
+    setPickerFbTarget('', '');
     persistLocal();
   });
+  document.querySelectorAll('[data-pfb-quick]').forEach(btn => btn.addEventListener('click', () => {
+    if (!pickerActiveFbTarget) return;
+    const [type, txt] = btn.dataset.pfbQuick.split(':');
+    recordFeedbackItem(type, txt, pickerActiveFbTarget, false);
+  }));
+  document.getElementById('btn-picker-fb-send').addEventListener('click', () => {
+    const inp = document.getElementById('picker-fb-input');
+    const txt = inp.value.trim();
+    if (!txt || !pickerActiveFbTarget) return;
+    recordFeedbackItem(document.getElementById('picker-fb-type').value, txt, pickerActiveFbTarget, true);
+    inp.value = '';
+  });
+  syncPickerModeUI();
+  renderPickerExcludePanel();
   // 설문 (로컬 터치 + 원격 생성/집계)
   document.getElementById('poll-q-input').value = state.pollQuestion;
   document.getElementById('poll-opts-input').value = state.pollOptions.join(', ');
@@ -4391,20 +5373,106 @@ ${t}` : '';
   const POLL_TEMPLATES = {
     ox: ['O (그렇다)', 'X (아니다)'],
     yn: ['찬성', '반대', '보류'],
-    '14': ['①번', '②번', '③번', '④번'],
+    '15': ['①번', '②번', '③번', '④번', '⑤번'],
     '5p': ['5점(매우 그렇다)', '4점', '3점(보통)', '2점', '1점(전혀 아니다)']
   };
   let pollMultiSelected = new Set();
+  let pollTimerRemain = 0, pollTimerInt = null;
 
   document.querySelectorAll('[data-poll-tpl]').forEach(btn => btn.addEventListener('click', () => {
     const arr = POLL_TEMPLATES[btn.dataset.pollTpl];
     if (!arr) return;
     state.pollOptions = arr.slice();
+    state.pollCorrectIdx = -1;
     document.getElementById('poll-opts-input').value = arr.join(', ');
     pollMultiSelected.clear();
     persistLocal(); renderPoll();
     showToast('📊 설문 빠른 양식 적용됨');
   }));
+
+  document.getElementById('btn-poll-blank-apply').addEventListener('click', () => {
+    const n = Math.max(2, Math.min(10, Number(document.getElementById('poll-blank-count').value) || 4));
+    state.pollOptions = Array.from({ length: n }, () => '');
+    state.pollCorrectIdx = -1;
+    document.getElementById('poll-opts-input').value = '';
+    pollMultiSelected.clear();
+    persistLocal(); renderPoll();
+    showToast(`📊 빈 선택지 ${n}개 생성됨`);
+  });
+
+  document.getElementById('poll-answer-select').addEventListener('change', (e) => {
+    state.pollCorrectIdx = Number(e.target.value);
+    persistLocal(); renderPoll();
+  });
+
+  document.getElementById('btn-poll-save-q').addEventListener('click', () => {
+    const q = (state.pollQuestion || '').trim();
+    if (!q) { showToast('저장할 설문 질문을 입력해 주세요.'); return; }
+    if (!Array.isArray(state.savedPollQuestions)) state.savedPollQuestions = [];
+    const id = 'pq_' + Date.now();
+    state.savedPollQuestions.push({ id, question: q, options: (state.pollOptions || []).slice() });
+    persistLocal(); refreshSavedPollSelect();
+    document.getElementById('poll-saved-q-select').value = id;
+    showToast('⭐ 자주 쓰는 설문 질문 저장됨');
+  });
+  document.getElementById('poll-saved-q-select').addEventListener('change', (e) => {
+    const id = e.target.value;
+    if (!id) return;
+    const found = (state.savedPollQuestions || []).find(x => x.id === id);
+    if (!found) return;
+    state.pollQuestion = found.question;
+    state.pollOptions = (found.options || []).slice();
+    state.pollCorrectIdx = -1;
+    document.getElementById('poll-q-input').value = state.pollQuestion;
+    document.getElementById('poll-opts-input').value = state.pollOptions.filter(Boolean).join(', ');
+    pollMultiSelected.clear();
+    persistLocal(); renderPoll();
+    showToast('⭐ 저장된 질문 불러옴');
+  });
+  document.getElementById('btn-poll-del-q').addEventListener('click', () => {
+    const sel = document.getElementById('poll-saved-q-select');
+    const id = sel && sel.value;
+    if (!id) { showToast('삭제할 저장 질문을 먼저 선택해 주세요.'); return; }
+    const idx = (state.savedPollQuestions || []).findIndex(x => x.id === id);
+    if (idx > -1) {
+      state.savedPollQuestions.splice(idx, 1);
+      persistLocal(); refreshSavedPollSelect();
+      showToast('🗑️ 저장된 질문 삭제됨');
+    }
+  });
+
+  document.getElementById('btn-poll-timer-toggle').addEventListener('click', () => {
+    const btn = document.getElementById('btn-poll-timer-toggle');
+    const badge = document.getElementById('poll-timer-badge');
+    if (pollTimerInt) {
+      clearInterval(pollTimerInt); pollTimerInt = null;
+      btn.textContent = '▶';
+      badge.style.display = 'none';
+      return;
+    }
+    pollTimerRemain = Math.max(10, Math.min(600, Number(document.getElementById('poll-timer-sec').value) || 60));
+    btn.textContent = '■';
+    badge.style.display = 'inline';
+    const paint = () => {
+      const mm = String(Math.floor(pollTimerRemain / 60)).padStart(2, '0');
+      const ss = String(pollTimerRemain % 60).padStart(2, '0');
+      badge.textContent = `⏱️${mm}:${ss}`;
+    };
+    paint();
+    pollTimerInt = setInterval(() => {
+      pollTimerRemain--;
+      paint();
+      if (pollTimerRemain <= 0) {
+        clearInterval(pollTimerInt); pollTimerInt = null;
+        btn.textContent = '▶';
+        badge.textContent = '⏱️마감';
+        playTimerBeep();
+        state.pollRevealed = true;
+        persistLocal(); renderPoll();
+        showToast('⏰ 설문 시간 종료! 결과를 공개합니다.');
+      }
+    }, 1000);
+  });
 
   const chkPollMulti = document.getElementById('chk-poll-multi');
   const chkPollReqName = document.getElementById('chk-poll-req-name');
@@ -4493,9 +5561,22 @@ ${t}` : '';
     const inp = document.getElementById('comm-msg-input');
     const txt = inp.value.trim();
     if (!txt) return;
-    state.commMessages.push(`[${state.selectedPeriod}] ${txt}`);
+    state.commMessages.push({
+      id: 'cm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      text: `[${state.selectedPeriod}] ${txt}`
+    });
     inp.value = '';
     persistLocal(); renderComm();
+  });
+  document.getElementById('btn-comm-preset-add').addEventListener('click', () => {
+    const inp = document.getElementById('comm-preset-add-input');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    const list = getCommPresets();
+    if (!list.includes(txt)) list.push(txt);
+    inp.value = '';
+    persistLocal(); renderCommPresetEditor();
+    showToast('✨ 응원 프리셋 추가됨');
   });
   document.getElementById('btn-media-load').addEventListener('click', () => {
     const u = document.getElementById('media-url-input').value.trim();
