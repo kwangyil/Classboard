@@ -6926,7 +6926,7 @@
       if (!Object.keys(next).length) { showToast('시트에 저장된 명렬이 없습니다.'); return; }
       state.rosters = next;
       document.getElementById('setting-rosters-text').value = Object.entries(state.rosters).map(([k, arr]) => `${k}: ${arr.join(', ')}`).join('\n');
-      rebuildClassSelect(); persistLocal(); renderRoster(); renderAttendance();
+      rebuildClassSelect(); persistLocal(); renderRoster(); renderAttendance(); renderComm();
       showToast('☁️ 시트 명렬 불러오기 완료');
     }).catch(e => showToast('명렬 불러오기 실패: ' + e.message));
   });
@@ -6975,7 +6975,7 @@
       if (e) r.end = e.value.trim();
     });
     persistLocal();
-    renderRoster(); renderAttendance(); refreshQr();
+    renderRoster(); renderAttendance(); renderComm(); refreshQr();
     document.getElementById('modal-settings').classList.remove('open');
     showToast('⚙️ 설정 저장 완료');
   });
