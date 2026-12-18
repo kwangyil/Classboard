@@ -853,6 +853,8 @@
   touch-action: none;
 }
 .stu-chip.dragging-stu { opacity: 0.45; transform: scale(0.95); }
+#w-groups .stu-chip { font-size: 11.5px; padding: 4px 6px; border-radius: 6px; }
+.group-board { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 .stu-unassign-btn {
   border: none;
   background: rgba(15,23,42,0.12);
@@ -1436,6 +1438,7 @@
       <label class="tool-btn" title="모둠당 인원수 직접 입력">모둠인원<input id="group-size-input" type="number" min="1" max="20" value="4" style="width:42px;border:none;outline:none;font-weight:800;text-align:center;background:transparent;" />명</label>
       <button id="btn-auto-groups" class="tool-btn active">🔀 모둠 편성</button>
       <button id="btn-add-group" class="tool-btn" title="빈 모둠 추가">＋모둠</button>
+      <button id="btn-remove-group" class="tool-btn" title="마지막 모둠 삭제">－모둠</button>
       <button id="btn-reset-progress" class="tool-btn">🔄 초기화</button>
       <span id="fb-sync-badge" style="font-size:10.5px;font-weight:700;color:#0369a1;">☁️ 자동동기화</span>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
@@ -5693,6 +5696,15 @@
     if (!state.extraGroups[state.selectedClass].includes(nextNo)) state.extraGroups[state.selectedClass].push(nextNo);
     persistLocal(); renderRoster();
     showToast(`👥 ${nextNo}조 추가됨 (학생을 끌어다 놓으세요)`);
+  });
+  document.getElementById('btn-remove-group').addEventListener('click', () => {
+    const cur = getClassGroupNumbers(getActiveRosterList());
+    if (!cur.length) { showToast('삭제할 모둠이 없습니다.'); return; }
+    const last = Math.max(...cur);
+    getRosterList().forEach(stu => { if (state.groupAssignments[state.selectedClass + '_' + stu] === last) delete state.groupAssignments[state.selectedClass + '_' + stu]; });
+    if (state.extraGroups && Array.isArray(state.extraGroups[state.selectedClass])) state.extraGroups[state.selectedClass] = state.extraGroups[state.selectedClass].filter(n => n !== last);
+    persistLocal(); renderRoster();
+    showToast(`👥 ${last}조 삭제됨 (학생은 미배정으로 이동)`);
   });
   document.getElementById('btn-reset-progress').addEventListener('click', () => {
     state.studentStage = {}; state.groupAssignments = {}; state.groupStage = {};
