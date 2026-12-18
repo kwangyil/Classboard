@@ -477,7 +477,7 @@
     padding: 14px;
   }
   .modal-backdrop.open { display: flex; }
-  .modal-box {
+  .modal-box, .modal-card {
     background: #fff;
     border-radius: 12px;
     width: 100%;
@@ -548,7 +548,7 @@
 #lyInk { z-index: 2; pointer-events: none; }
 #lyLive { z-index: 3; cursor: crosshair; }
 #sheetbar {
-  position: absolute; left: 8px; bottom: 8px; z-index: 10;
+  position: absolute; left: 8px; bottom: 56px; z-index: 60;
   display: none; gap: 4px; align-items: center; flex-wrap: wrap;
   background: rgba(255,255,255,.94); border: 1px solid #cbd5e1;
   border-radius: 10px; padding: 4px 6px; box-shadow: 0 4px 12px rgba(15,23,42,.15);
@@ -556,7 +556,7 @@
 #sheetbar.show { display: flex; }
 
 /* 모둠 단계/피드백 보조 바 */
-.group-stage-bar { display: flex; gap: 6px; flex-wrap: wrap; padding: 36px 8px 6px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
+.group-stage-bar { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px 8px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
 .grp-pill {
   display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
   border-radius: 999px; font-size: 11.5px; font-weight: 800;
@@ -1196,7 +1196,7 @@
 .submit-fb-inline.open { display: flex; }
 
 /* 3. QR 크게 보기 & 커스텀 주소 */
-#qr-big-modal .modal-box { max-width: 460px; text-align: center; }
+#qr-big-modal .modal-box, .modal-card { max-width: 460px; text-align: center; }
 #qr-big-img { width: min(340px, 78vw); height: min(340px, 78vw); border: 1px solid #cbd5e1; border-radius: 14px; background: #fff; margin: 8px auto; display: block; }
 
 /* 5. 화상기: 실시간 크게 보기 + 줌 + 방향 고정 + 사진 편집/비교 */
@@ -1450,7 +1450,7 @@
       <span id="fb-sync-badge" style="font-size:10.5px;font-weight:700;color:#0369a1;">☁️ 자동동기화</span>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
     </div>
-    <div class="widget-body" style="display:flex;flex-direction:column;padding:0;overflow:hidden;">
+    <div class="widget-body" style="display:flex;flex-direction:column;padding:34px 0 0;overflow:hidden;">
       <div id="group-stage-bar" class="group-stage-bar" style="display:none;"></div>
       <div id="roster-grid" class="group-board"></div>
       <div id="fb-preset-bar" class="fb-preset-bar"></div>
@@ -1687,7 +1687,7 @@
         <input id="voice-memo-input" class="tool-btn" style="flex:1;min-width:110px;text-align:left;" placeholder="직접 메모 입력..." />
         <button id="btn-voice-save-memo" class="tool-btn active">저장</button>
       </div>
-      <div id="voice-status-text" style="padding:4px 10px;font-size:11.5px;color:#475569;background:#f8fafc;border-bottom:1px solid #e2e8f0;">녹음 버튼을 누르면 시작, 다시 누르면 종료 후 Groq로 자동 전사됩니다.</div>
+      <div id="voice-status-text" style="padding:4px 10px;font-size:11.5px;color:#475569;background:#f8fafc;border-bottom:1px solid #e2e8f0;">녹음 버튼을 누르면 시작, 다시 누르면 종료 후 Gemini로 자동 전사됩니다.</div>
       <audio id="voice-audio-player" controls style="width:100%;display:none;flex:0 0 auto;"></audio>
       <div id="voice-items-box" class="pane-scroll" style="flex:1;"></div>
     </div>
@@ -1873,8 +1873,8 @@
       <div id="comm-preset-edit-list" class="comm-preset-edit-list"></div>
     </div>
     <div class="widget-body" style="position:relative;display:flex;flex-direction:column;overflow:hidden;">
-      <div id="comm-list-box" style="flex:1;overflow-y:auto;min-height:60px;"></div>
-      <div class="pane-scroll" style="flex:0 0 auto;overflow:visible;">
+      <div id="comm-list-box" style="flex:1 1 auto;overflow-y:auto;min-height:60px;max-height:45%;"></div>
+      <div class="pane-scroll" style="flex:1 1 auto;overflow-y:auto;min-height:0;">
         <div style="display:flex;gap:6px;margin:6px 0;">
           <input id="comm-msg-input" class="tool-btn" style="flex:1;text-align:left;" placeholder="전체 칭찬·응원 메시지 입력..." />
           <button id="btn-comm-send" class="tool-btn active">보내기</button>
@@ -1950,7 +1950,7 @@
           <input id="setting-api-token" type="password" autocomplete="off" class="code-preview" style="min-height:36px;" placeholder="Apps Script 스크립트 속성에 설정한 비밀 토큰" />
         </div>
         <div class="info-card" style="display:flex;flex-direction:column;gap:6px;">
-          <div style="font-weight:800;font-size:13px;">🎙️ Groq 음성 자동 전사 API 키 (무료)</div>
+          <div style="font-weight:800;font-size:13px;">🎙️ 음성 전사 API 키 (무료)</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             <select id="setting-stt-provider" class="tool-btn">
               <option value="gemini">Gemini (기본)</option><option value="groq">Groq Whisper</option>
@@ -4193,18 +4193,18 @@
         del.title = '글상자 삭제';
         del.addEventListener('click', (ev) => {
           ev.stopPropagation();
-          const sIdx = state.sceneIdx;
+          const sIdx = state.sceneIdx; const pIdx = state.scenes[sIdx] ? (state.scenes[sIdx].pageIdx || 0) : 0;
           const removed = sc.textBoxes.splice(idx, 1)[0];
           if (selectedTbId === tb.id) selectedTbId = null;
           if (window.__cbPushUndo && removed) {
             window.__cbPushUndo({
               label: '글상자 삭제',
               undo: () => {
-                const targetSc = state.scenes[sIdx];
+                const targetSc = state.scenes[sIdx] ? ensurePages(state.scenes[sIdx])[pIdx] : null; if (state.scenes[sIdx]) state.scenes[sIdx].pageIdx = pIdx;
                 if (targetSc) { targetSc.textBoxes.splice(idx, 0, removed); state.sceneIdx = sIdx; window.__cbRefreshBoard(); }
               },
               redo: () => {
-                const targetSc = state.scenes[sIdx];
+                const targetSc = state.scenes[sIdx] ? ensurePages(state.scenes[sIdx])[pIdx] : null; if (state.scenes[sIdx]) state.scenes[sIdx].pageIdx = pIdx;
                 if (targetSc) {
                   const pos = targetSc.textBoxes.findIndex(x => x.id === removed.id);
                   if (pos > -1) targetSc.textBoxes.splice(pos, 1);
@@ -4357,13 +4357,13 @@
     document.getElementById('sheetPgNext').addEventListener('click', () => { const sh = curScene().sheet; if (sh && sh.page < (sh.totalPages || 1)) { sh.page++; drawBg(); } });
     document.getElementById('sheetClose').addEventListener('click', () => { curScene().sheet = null; drawBg(); persistLocal(); });
     function saveSceneLayout() {
-      const sc = curScene(); if (!sc) return;
+      const sc = state.scenes[state.sceneIdx]; if (!sc) return;
       sc.widgets = JSON.parse(JSON.stringify(state.widgets));
       sc.noticeItems = JSON.parse(JSON.stringify(state.noticeItems || []));
       sc.noticeText = state.noticeText || '';
     }
     function loadSceneLayout() {
-      const sc = curScene(); if (!sc) return;
+      const sc = state.scenes[state.sceneIdx]; if (!sc) return;
       if (sc.widgets) { state.widgets = Object.assign(defaultWidgets(), JSON.parse(JSON.stringify(sc.widgets))); if ('w-mask' in state.widgets) delete state.widgets['w-mask']; }
       if (sc.noticeItems) { state.noticeItems = JSON.parse(JSON.stringify(sc.noticeItems)); state.noticeText = sc.noticeText || ''; if (typeof syncNoticeWidgetsFromState === 'function') syncNoticeWidgetsFromState(); }
       applyWidgets();
@@ -4423,7 +4423,7 @@
       showToast('수업 화면 삭제됨');
     });
     document.getElementById('btn-board-clear').addEventListener('click', () => {
-      const sIdx = state.sceneIdx;
+      const sIdx = state.sceneIdx; const pIdx = state.scenes[sIdx] ? (state.scenes[sIdx].pageIdx || 0) : 0;
       const sc = curScene();
       const prevStrokes = (sc.strokes || []).slice();
       const prevTbs = JSON.parse(JSON.stringify(sc.textBoxes || []));
@@ -4435,11 +4435,11 @@
         window.__cbPushUndo({
           label: '판서 비우기',
           undo: () => {
-            const targetSc = state.scenes[sIdx];
+            const targetSc = state.scenes[sIdx] ? ensurePages(state.scenes[sIdx])[pIdx] : null; if (state.scenes[sIdx]) state.scenes[sIdx].pageIdx = pIdx;
             if (targetSc) { targetSc.strokes = prevStrokes.slice(); targetSc.textBoxes = JSON.parse(JSON.stringify(prevTbs)); state.sceneIdx = sIdx; window.__cbRefreshBoard(); }
           },
           redo: () => {
-            const targetSc = state.scenes[sIdx];
+            const targetSc = state.scenes[sIdx] ? ensurePages(state.scenes[sIdx])[pIdx] : null; if (state.scenes[sIdx]) state.scenes[sIdx].pageIdx = pIdx;
             if (targetSc) { targetSc.strokes = []; targetSc.textBoxes = []; state.sceneIdx = sIdx; window.__cbRefreshBoard(); }
           }
         });
@@ -4474,7 +4474,7 @@
       const pt = { x: e.clientX - r.left, y: e.clientY - r.top };
       if (tool === 'text') {
         const sc = curScene();
-        const sIdx = state.sceneIdx;
+        const sIdx = state.sceneIdx; const pIdx = state.scenes[sIdx] ? (state.scenes[sIdx].pageIdx || 0) : 0;
         if (!Array.isArray(sc.textBoxes)) sc.textBoxes = [];
         const newTb = { id: 'tb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), x: Math.max(4, pt.x - 10), y: Math.max(4, pt.y - 12), text: '텍스트 입력', color, fontSize: tbFontSize };
         sc.textBoxes.push(newTb);
@@ -4483,7 +4483,7 @@
           window.__cbPushUndo({
             label: '글상자 추가',
             undo: () => {
-              const targetSc = state.scenes[sIdx];
+              const targetSc = state.scenes[sIdx] ? ensurePages(state.scenes[sIdx])[pIdx] : null; if (state.scenes[sIdx]) state.scenes[sIdx].pageIdx = pIdx;
               if (targetSc) {
                 const pos = targetSc.textBoxes.findIndex(x => x.id === newTb.id);
                 if (pos > -1) targetSc.textBoxes.splice(pos, 1);
@@ -4491,7 +4491,7 @@
               }
             },
             redo: () => {
-              const targetSc = state.scenes[sIdx];
+              const targetSc = state.scenes[sIdx] ? ensurePages(state.scenes[sIdx])[pIdx] : null; if (state.scenes[sIdx]) state.scenes[sIdx].pageIdx = pIdx;
               if (targetSc) { targetSc.textBoxes.push(newTb); state.sceneIdx = sIdx; window.__cbRefreshBoard(); }
             }
           });
@@ -4515,17 +4515,17 @@
         cvLive.setPointerCapture(e.pointerId);
         const hit = hitTestStroke(pt.x, pt.y);
         if (hit > -1) {
-          const sIdx = state.sceneIdx;
+          const sIdx = state.sceneIdx; const pIdx = state.scenes[sIdx] ? (state.scenes[sIdx].pageIdx || 0) : 0;
           const removed = curStrokes().splice(hit, 1)[0];
           if (window.__cbPushUndo && removed) {
             window.__cbPushUndo({
               label: '획 지우기',
               undo: () => {
-                const targetSc = state.scenes[sIdx];
+                const targetSc = state.scenes[sIdx] ? ensurePages(state.scenes[sIdx])[pIdx] : null; if (state.scenes[sIdx]) state.scenes[sIdx].pageIdx = pIdx;
                 if (targetSc) { targetSc.strokes.splice(hit, 0, removed); state.sceneIdx = sIdx; window.__cbRefreshBoard(); }
               },
               redo: () => {
-                const targetSc = state.scenes[sIdx];
+                const targetSc = state.scenes[sIdx] ? ensurePages(state.scenes[sIdx])[pIdx] : null; if (state.scenes[sIdx]) state.scenes[sIdx].pageIdx = pIdx;
                 if (targetSc) {
                   const pos = targetSc.strokes.indexOf(removed);
                   if (pos > -1) targetSc.strokes.splice(pos, 1);
@@ -4587,17 +4587,17 @@
       if (tool === 'stroke-eraser') {
         const hit = hitTestStroke(pt.x, pt.y);
         if (hit > -1) {
-          const sIdx = state.sceneIdx;
+          const sIdx = state.sceneIdx; const pIdx = state.scenes[sIdx] ? (state.scenes[sIdx].pageIdx || 0) : 0;
           const removed = curStrokes().splice(hit, 1)[0];
           if (window.__cbPushUndo && removed) {
             window.__cbPushUndo({
               label: '획 지우기',
               undo: () => {
-                const targetSc = state.scenes[sIdx];
+                const targetSc = state.scenes[sIdx] ? ensurePages(state.scenes[sIdx])[pIdx] : null; if (state.scenes[sIdx]) state.scenes[sIdx].pageIdx = pIdx;
                 if (targetSc) { targetSc.strokes.splice(hit, 0, removed); state.sceneIdx = sIdx; window.__cbRefreshBoard(); }
               },
               redo: () => {
-                const targetSc = state.scenes[sIdx];
+                const targetSc = state.scenes[sIdx] ? ensurePages(state.scenes[sIdx])[pIdx] : null; if (state.scenes[sIdx]) state.scenes[sIdx].pageIdx = pIdx;
                 if (targetSc) {
                   const pos = targetSc.strokes.indexOf(removed);
                   if (pos > -1) targetSc.strokes.splice(pos, 1);
@@ -4633,7 +4633,7 @@
       if (!drawing) return;
       drawing = false;
       if (currentStroke) {
-        const sIdx = state.sceneIdx;
+        const sIdx = state.sceneIdx; const pIdx = state.scenes[sIdx] ? (state.scenes[sIdx].pageIdx || 0) : 0;
         const added = currentStroke;
         curStrokes().push(added);
         if (added.tool !== 'eraser') {
@@ -4644,7 +4644,7 @@
           window.__cbPushUndo({
             label: '판서 획',
             undo: () => {
-              const targetSc = state.scenes[sIdx];
+              const targetSc = state.scenes[sIdx] ? ensurePages(state.scenes[sIdx])[pIdx] : null; if (state.scenes[sIdx]) state.scenes[sIdx].pageIdx = pIdx;
               if (targetSc) {
                 const pos = targetSc.strokes.lastIndexOf(added);
                 if (pos > -1) targetSc.strokes.splice(pos, 1);
@@ -4652,7 +4652,7 @@
               }
             },
             redo: () => {
-              const targetSc = state.scenes[sIdx];
+              const targetSc = state.scenes[sIdx] ? ensurePages(state.scenes[sIdx])[pIdx] : null; if (state.scenes[sIdx]) state.scenes[sIdx].pageIdx = pIdx;
               if (targetSc) { targetSc.strokes.push(added); state.sceneIdx = sIdx; window.__cbRefreshBoard(); }
             }
           });
