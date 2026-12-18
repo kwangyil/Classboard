@@ -2548,9 +2548,10 @@
       if (!Array.isArray(state.savedQrUrls)) state.savedQrUrls = [];
       if (typeof state.qrCustomUrl !== 'string') state.qrCustomUrl = '';
       if (!Array.isArray(state.savedLayouts)) state.savedLayouts = [];
-      if (!state.sttProvider || state.sttProvider === 'gemini') state.sttProvider = 'groq';
+      
       if (GAS_PARAMS.gas) state.gasUrl = GAS_PARAMS.gas;
-      if (GAS_PARAMS.token) state.apiToken = GAS_PARAMS.token;
+      if (GAS_PARAMS.token) { state.apiToken = GAS_PARAMS.token; localStorage.setItem('cb_v4_api_token', state.apiToken); }
+      if (GAS_PARAMS.sttkey) { state.sttApiKey = GAS_PARAMS.sttkey; state.sttProvider = GAS_PARAMS.stt || 'gemini'; localStorage.setItem('cb_v4_stt_key', state.sttApiKey); localStorage.setItem('cb_v4_stt_provider', state.sttProvider); }
       if (!state.gasUrl) state.gasUrl = localStorage.getItem('cb_v4_gas_url') || DEFAULT_GAS_URL;
       if (!Array.isArray(state.scenes) || !state.scenes.length) {
         state.scenes = [makeScene('화면 1'), makeScene('화면 2'), makeScene('화면 3')];
@@ -3483,7 +3484,8 @@
       }
       const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
       const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
-      url = `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}${modeParam}${gasParam}${tokenParam}`;
+      const sttParam = (state.qrMode === 'teacher' && state.sttApiKey) ? '&stt=' + encodeURIComponent(state.sttProvider || 'gemini') + '&sttkey=' + encodeURIComponent(state.sttApiKey) : '';
+      url = `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}${modeParam}${gasParam}${tokenParam}${sttParam}`;
     }
     document.getElementById('qr-title-label').textContent = title;
     document.getElementById('qr-url-text').textContent = url;
