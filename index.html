@@ -556,7 +556,7 @@
 #sheetbar.show { display: flex; }
 
 /* 모둠 단계/피드백 보조 바 */
-.group-stage-bar { display: flex; gap: 6px; flex-wrap: wrap; padding: 46px 8px 6px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
+.group-stage-bar { display: flex; gap: 6px; flex-wrap: wrap; padding: 36px 8px 6px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
 .grp-pill {
   display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
   border-radius: 999px; font-size: 11.5px; font-weight: 800;
@@ -1076,26 +1076,24 @@
   box-shadow: 0 10px 26px rgba(15, 23, 42, 0.36);
 }
 .w-float-bar {
-  top: 5px;
-  left: 6px;
-  right: 6px;
-  gap: 4px;
+  top: 0; left: 0; right: 0; height: 30px; gap: 4px;
+  background: rgba(15,23,42,0.92); padding: 0 4px; align-items: center;
 }
 .w-pill, .w-act-pill {
-  height: 32px;
+  height: 24px;
   padding: 0 10px;
   font-size: 12.5px;
   background: rgba(15, 23, 42, 0.88);
   border-color: rgba(255, 255, 255, 0.18);
 }
-.w-act-pill { width: 32px; padding: 0; font-size: 13px; }
+.w-act-pill { width: 26px; padding: 0; font-size: 13px; }
 /* 위젯 머리 단순화: 접기/고정은 위젯 제어 메뉴(오른쪽 상단 꾹 누르기/우클릭)로 일원화하고 핵심 버튼만 노출 */
 .w-float-bar .w-pin-btn,
 .w-float-bar .w-min-btn { display: none; }
 .widget.pinned .w-float-bar .w-pin-btn { display: inline-flex; }
 .widget.minimized .w-float-bar .w-min-btn { display: inline-flex; }
-.widget-body { padding-top: 42px; }
-.w-drawer { padding: 44px 8px 7px 8px; gap: 6px; background: var(--cb-surface-sub); flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
+.widget-body { padding-top: 34px; }
+.w-drawer { padding: 36px 8px 7px 8px; gap: 6px; background: var(--cb-surface-sub); flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
 .w-drawer > * { flex: 0 0 auto; white-space: nowrap; }
 .tool-btn {
   height: 33px;
