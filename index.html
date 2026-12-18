@@ -1645,6 +1645,10 @@
     <div class="widget-body" style="display:flex;flex-direction:column;overflow:hidden;">
       <div id="poll-q-display" style="padding:6px 10px;font-weight:800;font-size:15px;">오늘 수업 활동은 어땠나요?</div>
       <div id="poll-remote-badge" style="padding:0 10px 4px;font-size:11.5px;color:#0369a1;display:none;"></div>
+      <div id="poll-qr-box" style="display:none;text-align:center;padding:4px 10px;">
+        <img id="poll-qr-img" alt="설문 QR" style="width:170px;height:170px;background:#fff;border-radius:10px;" />
+        <div style="font-size:11.5px;font-weight:800;color:#0369a1;">폰으로 찍어 투표하세요</div>
+      </div>
       <div id="poll-touch-grid" class="poll-touch-grid"></div>
       <div id="poll-multi-bar" style="display:none;padding:0 10px 6px;text-align:right;">
         <button id="btn-poll-multi-submit" class="tool-btn success-tool">✅ 선택 항목 투표 완료</button>
@@ -1729,7 +1733,6 @@
     <div class="w-drawer">
       <button id="btn-qr-mode-normal" class="tool-btn active">수업 접속</button>
       <button id="btn-qr-mode-voice" class="tool-btn">🎙️ 음성</button>
-      <button id="btn-qr-mode-poll" class="tool-btn">📊 설문</button>
       <button id="btn-qr-mode-teacher" class="tool-btn">🧑‍🏫 교사</button>
       <button id="btn-qr-mode-custom" class="tool-btn">🌐 웹주소</button>
       <div id="qr-custom-row" style="display:flex;gap:4px;align-items:center;width:100%;flex-wrap:wrap;">
@@ -3064,9 +3067,18 @@
     if (rBadge) {
       if (state.remotePollId) {
         rBadge.style.display = 'block';
-        rBadge.textContent = `📡 원격 설문 ID: ${state.remotePollId} (QR 위젯 → 설문 QR로 공유)`;
+        rBadge.textContent = `📡 원격 설문 ID: ${state.remotePollId}`;
+        const qb = document.getElementById('poll-qr-box');
+        if (qb) {
+          qb.style.display = 'block';
+          const base = getAppBaseUrl(); const sep = base.includes('?') ? '&' : '?';
+          const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
+          const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
+          renderQrLocal('poll-qr-img', `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}&mode=poll&pollId=${encodeURIComponent(state.remotePollId)}${gasParam}${tokenParam}`, 170);
+        }
       } else {
         rBadge.style.display = 'none';
+        const qb = document.getElementById('poll-qr-box'); if (qb) qb.style.display = 'none';
       }
     }
     const grid = document.getElementById('poll-touch-grid');
@@ -6401,14 +6413,12 @@
     state.qrMode = m;
     document.getElementById('btn-qr-mode-normal').classList.toggle('active', m === 'normal');
     document.getElementById('btn-qr-mode-voice').classList.toggle('active', m === 'voice');
-    document.getElementById('btn-qr-mode-poll').classList.toggle('active', m === 'poll');
     document.getElementById('btn-qr-mode-teacher').classList.toggle('active', m === 'teacher');
     document.getElementById('btn-qr-mode-custom').classList.toggle('active', m === 'custom');
     refreshQr();
   };
   document.getElementById('btn-qr-mode-normal').addEventListener('click', () => setQrMode('normal'));
   document.getElementById('btn-qr-mode-voice').addEventListener('click', () => setQrMode('voice'));
-  document.getElementById('btn-qr-mode-poll').addEventListener('click', () => setQrMode('poll'));
   document.getElementById('btn-qr-mode-teacher').addEventListener('click', () => setQrMode('teacher'));
   document.getElementById('btn-qr-mode-custom').addEventListener('click', () => setQrMode('custom'));
   document.getElementById('btn-qr-custom-apply').addEventListener('click', () => {
@@ -7117,8 +7127,8 @@
   gear.addEventListener('click',function(){set.style.display=set.style.display==='none'?'flex':'none';});
   body.insertBefore(top, body.firstChild);
   var bottom=document.createElement('div');
-  bottom.style.cssText='display:flex;gap:5px;flex-wrap:wrap;padding:6px 10px;';
-  ['btn-poll-remote-create','btn-poll-remote-fetch','btn-poll-touch-undo','btn-poll-reveal','btn-poll-reset'].forEach(function(id){var e=el(id); if(e) bottom.appendChild(e);});
+  bottom.style.cssText='display:flex;gap:5px;padding:6px 10px;';
+  ['btn-poll-remote-create','btn-poll-remote-fetch','btn-poll-touch-undo','btn-poll-reveal','btn-poll-reset'].forEach(function(id){var e=el(id); if(e){e.style.flex='1';e.style.height='34px';e.style.whiteSpace='nowrap';bottom.appendChild(e);}});
   body.appendChild(bottom);
 })();
 </script>
