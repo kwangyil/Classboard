@@ -1305,6 +1305,7 @@
 }
 #board-bottom-tools > * { flex: 0 0 auto; white-space: nowrap; }
 #board-bottom-tools .tool-btn { padding: 0 7px; font-size: 11.5px; white-space: nowrap; word-break: keep-all; flex-wrap: nowrap; min-width: max-content; }
+@media (max-width: 760px) { .icon-btn { min-width: 31px; height: 38px; font-size: 13px; } .icon-btn .dock-lbl { font-size: 8px; } }
 </style>
 </head>
 <body>
@@ -3069,7 +3070,7 @@
         rBadge.style.display = 'block';
         rBadge.textContent = `📡 원격 설문 ID: ${state.remotePollId}`;
         const qb = document.getElementById('poll-qr-box');
-        if (qb) {
+        if (qb && window.__pollRemoteActive) {
           qb.style.display = 'block';
           const base = getAppBaseUrl(); const sep = base.includes('?') ? '&' : '?';
           const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
@@ -3081,6 +3082,7 @@
         const qb = document.getElementById('poll-qr-box'); if (qb) qb.style.display = 'none';
       }
     }
+    if (!window.__pollRemoteActive) { const qb2 = document.getElementById('poll-qr-box'); if (qb2) qb2.style.display = 'none'; }
     const grid = document.getElementById('poll-touch-grid');
     const multiBar = document.getElementById('poll-multi-bar');
     const resBox = document.getElementById('poll-result-box');
@@ -6284,7 +6286,7 @@
   document.getElementById('btn-poll-remote-create').addEventListener('click', () => {
     const pid = 'P' + Date.now().toString().slice(-6);
     apiPost('poll_create', { pollId: pid, className: state.selectedClass, question: state.pollQuestion, options: state.pollOptions, multi: !!state.pollMulti, requireName: !!state.pollRequireName })
-      .then(() => { state.remotePollId = pid; persistLocal(); renderPoll(); refreshQr(); showToast(`📡 원격 설문(${pid}) 생성됨`); })
+      .then(() => { window.__pollRemoteActive = true; state.remotePollId = pid; persistLocal(); renderPoll(); refreshQr(); showToast(`📡 원격 설문(${pid}) 생성됨`); })
       .catch(e => showToast('원격 설문 생성 실패: ' + e.message));
   });
   document.getElementById('btn-poll-remote-fetch').addEventListener('click', () => {
