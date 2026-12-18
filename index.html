@@ -4712,6 +4712,20 @@
       const targetName = stuVal || (state.selectedClass + '반');
       const provider = (state.sttProvider === 'none') ? 'none' : 'groq';
       statusEl.textContent = audioB64 ? '🤖 Groq 자동 전사 및 저장 중...' : '☁️ 메모 저장 중...';
+      if (audioB64 && !txt && provider === 'groq' && state.sttApiKey) {
+        try {
+          const bin = atob(audioB64); const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const fd = new FormData();
+          fd.append('file', new Blob([bytes], { type: audioMime || 'audio/webm' }), 'voice.webm');
+          fd.append('model', 'whisper-large-v3-turbo');
+          fd.append('language', 'ko');
+          const gr = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + state.sttApiKey }, body: fd });
+          const gj = await gr.json();
+          if (gj && gj.text) txt = gj.text.trim();
+          else statusEl.textContent = '⚠️ 전사 실패: ' + ((gj && gj.error && gj.error.message) || gr.status);
+        } catch (e) { statusEl.textContent = '⚠️ 전사 실패: ' + e.message; }
+      }
       try {
         const r = await apiPost('teacher_feedback', {
           className: state.selectedClass,
