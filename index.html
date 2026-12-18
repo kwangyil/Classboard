@@ -1091,7 +1091,8 @@
 .widget.pinned .w-float-bar .w-pin-btn { display: inline-flex; }
 .widget.minimized .w-float-bar .w-min-btn { display: inline-flex; }
 .widget-body { padding-top: 42px; }
-.w-drawer { padding: 44px 8px 7px 8px; gap: 6px; background: var(--cb-surface-sub); }
+.w-drawer { padding: 44px 8px 7px 8px; gap: 6px; background: var(--cb-surface-sub); flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
+.w-drawer > * { flex: 0 0 auto; white-space: nowrap; }
 .tool-btn {
   height: 33px;
   padding: 0 10px;
