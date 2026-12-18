@@ -1317,7 +1317,6 @@
     <input id="today-progress-input" class="top-input" type="text" placeholder="오늘 수업 진도..." />
   </div>
   <div class="top-group">
-    <button id="btn-screens" class="info-pill-btn" style="background:#334155;">🗂️ 화면목록</button>
     <button id="btn-pin-lock" class="info-pill-btn" style="background:#d97706;">🔒 잠금</button>
     <button id="btn-new-lesson" class="info-pill-btn" style="background:#059669;">🆕 새 수업</button>
     <button id="btn-cloud-sync" class="info-pill-btn" style="background:#0284c7;">☁️ 동기화</button>
@@ -1366,8 +1365,6 @@
       <button class="color-dot" data-color="#ef4444" title="빨강" style="background:#ef4444;"></button>
       <button id="btn-board-bg" class="tool-btn">🎨 배경</button>
       <button id="btn-board-sheet" class="tool-btn">📄 활동지</button>
-      <button id="btn-board-scene-prev" class="tool-btn">◀ 화면</button>
-      <button id="btn-board-scene-next" class="tool-btn">화면 ▶</button>
       <button id="btn-board-clear" class="tool-btn">🗑️ 비우기</button>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
     </div>
@@ -1377,6 +1374,12 @@
         <canvas id="lyInk"></canvas>
         <canvas id="lyLive"></canvas>
         <div id="board-text-layer"></div>
+        <div id="scene-nav" style="position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:60;display:flex;align-items:center;gap:6px;background:rgba(15,23,42,0.82);border-radius:999px;padding:5px 8px;">
+          <button id="btn-scene-prev" class="tool-btn" title="이전 화면">‹</button>
+          <span id="scene-nav-label" style="color:#fff;font-weight:800;font-size:13px;min-width:38px;text-align:center;">1/3</span>
+          <button id="btn-scene-next" class="tool-btn" title="다음 화면 (끝이면 새 화면)">›</button>
+          <button id="btn-scene-del" class="tool-btn danger-tool" title="이 화면 없애기">🗑️</button>
+        </div>
         <div id="sheetbar">
           <button id="sheetFit" class="tool-btn">맞춤</button>
           <button id="sheetOut" class="tool-btn">－</button>
@@ -3852,6 +3855,7 @@
       const el = document.getElementById('board-scene-badge');
       const sc = curScene();
       if (el) el.textContent = `${state.sceneIdx + 1}/${state.scenes.length}`;
+      const nav = document.getElementById('scene-nav-label'); if (nav) nav.textContent = `${state.sceneIdx + 1}/${state.scenes.length}`;
       if (sc && sc.name) el.title = sc.name;
     }
     function distToSegment(px, py, x1, y1, x2, y2) {
@@ -4309,17 +4313,26 @@
     document.getElementById('sheetPgPrev').addEventListener('click', () => { const sh = curScene().sheet; if (sh && sh.page > 1) { sh.page--; drawBg(); } });
     document.getElementById('sheetPgNext').addEventListener('click', () => { const sh = curScene().sheet; if (sh && sh.page < (sh.totalPages || 1)) { sh.page++; drawBg(); } });
     document.getElementById('sheetClose').addEventListener('click', () => { curScene().sheet = null; drawBg(); persistLocal(); });
-    document.getElementById('btn-board-scene-prev').addEventListener('click', () => {
-      state.sceneIdx = (state.sceneIdx + state.scenes.length - 1) % state.scenes.length;
-      selectedTbId = null;
+    document.getElementById('btn-scene-prev').addEventListener('click', () => {
+      if (state.sceneIdx <= 0) { showToast('첫 화면입니다.'); return; }
+      state.sceneIdx--; selectedTbId = null;
       updateSceneBadge(); drawBg(); redrawInk(); renderBoardTextBoxes(); persistLocal();
-      showToast(`판서 화면 ${state.sceneIdx + 1}/${state.scenes.length}`);
     });
-    document.getElementById('btn-board-scene-next').addEventListener('click', () => {
-      state.sceneIdx = (state.sceneIdx + 1) % state.scenes.length;
+    document.getElementById('btn-scene-next').addEventListener('click', () => {
+      if (state.sceneIdx >= state.scenes.length - 1) {
+        state.scenes.push(makeScene('화면 ' + (state.scenes.length + 1)));
+        showToast('새 화면 생성');
+      }
+      state.sceneIdx++; selectedTbId = null;
+      updateSceneBadge(); drawBg(); redrawInk(); renderBoardTextBoxes(); persistLocal();
+    });
+    document.getElementById('btn-scene-del').addEventListener('click', () => {
+      if (state.scenes.length <= 1) { showToast('화면이 하나뿐이라 없앨 수 없습니다.'); return; }
+      state.scenes.splice(state.sceneIdx, 1);
+      if (state.sceneIdx >= state.scenes.length) state.sceneIdx = state.scenes.length - 1;
       selectedTbId = null;
       updateSceneBadge(); drawBg(); redrawInk(); renderBoardTextBoxes(); persistLocal();
-      showToast(`판서 화면 ${state.sceneIdx + 1}/${state.scenes.length}`);
+      showToast('화면 삭제됨');
     });
     document.getElementById('btn-board-clear').addEventListener('click', () => {
       const sIdx = state.sceneIdx;
@@ -6497,16 +6510,6 @@
     } else {
       showToast('PIN 번호가 일치하지 않습니다.');
     }
-  });
-  // === 수업 화면 목록 모달 ===
-  document.getElementById('btn-screens').addEventListener('click', () => {
-    renderScreenList();
-    document.getElementById('modal-screens').classList.add('open');
-  });
-  document.getElementById('btn-screen-add').addEventListener('click', () => {
-    state.scenes.push(makeScene('화면 ' + (state.scenes.length + 1)));
-    state.sceneIdx = state.scenes.length - 1;
-    window.__cbRefreshBoard(); persistLocal(); renderScreenList();
   });
   // === 새 수업 / 클라우드 동기화 / 지난 차시 / 배치 ===
   document.getElementById('btn-new-lesson').addEventListener('click', () => {
