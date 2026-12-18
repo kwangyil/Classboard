@@ -4714,7 +4714,7 @@
       statusEl.textContent = audioB64 ? '🤖 전사 및 저장 중...' : '☁️ 메모 저장 중...';
       if (audioB64 && !txt && provider === 'gemini' && state.sttApiKey) {
         try {
-          const gr = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(state.sttApiKey), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: '이 음성을 한국어로 정확히 전사해 주세요. 전사문만 출력하세요.' }, { inlineData: { mimeType: audioMime || 'audio/webm', data: audioB64 } }] }] }) });
+          const gr = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(state.sttApiKey), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: '이 음성을 한국어로 정확히 전사해 주세요. 전사문만 출력하세요.' }, { inlineData: { mimeType: audioMime || 'audio/webm', data: audioB64 } }] }] }) });
           const gj = await gr.json();
           const t = gj && gj.candidates && gj.candidates[0] && gj.candidates[0].content && gj.candidates[0].content.parts && gj.candidates[0].content.parts.map(x => x.text || '').join('');
           if (t) txt = t.trim(); else statusEl.textContent = '⚠️ 전사 실패: ' + ((gj && gj.error && gj.error.message) || gr.status);
