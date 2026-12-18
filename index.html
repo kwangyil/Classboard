@@ -4336,8 +4336,9 @@
       if (state.sceneIdx >= state.scenes.length - 1) {
         const ns = makeScene('화면 ' + (state.scenes.length + 1));
         ns.widgets = JSON.parse(JSON.stringify(state.widgets));
-        ns.noticeItems = JSON.parse(JSON.stringify(state.noticeItems || []));
-        ns.noticeText = state.noticeText || '';
+        Object.keys(ns.widgets).forEach(k => { ns.widgets[k].visible = false; });
+        ns.noticeItems = [{ id: 'w-notice', title: '안내 1', html: '', fontSize: 16 }];
+        ns.noticeText = '';
         state.scenes.push(ns);
         showToast('새 수업 화면 생성');
       }
