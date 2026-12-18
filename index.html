@@ -2751,7 +2751,9 @@
         rmBtn.addEventListener('pointerdown', (ev) => ev.stopPropagation());
         rmBtn.addEventListener('click', (ev) => {
           ev.stopPropagation();
+          const __before = snapGroupState();
           delete state.groupAssignments[key];
+          pushGroupUndo('미배정으로 빼기', __before);
           persistLocal();
           renderRoster();
         });
@@ -2792,6 +2794,7 @@
             const hit = document.elementFromPoint(ev.clientX, ev.clientY);
             const targetBox = hit && hit.closest('.group-box');
             if (targetBox) {
+              const __before = snapGroupState();
               const targetGrp = Number(targetBox.dataset.dropGroup || 0);
               if (targetGrp > 0) {
                 state.groupAssignments[key] = targetGrp;
@@ -2800,6 +2803,7 @@
                 delete state.groupAssignments[key];
                 showToast(`👥 ${stu} → 미배정으로 이동`);
               }
+              pushGroupUndo('모둠 이동', __before);
               persistLocal();
               renderRoster();
             }
@@ -2809,7 +2813,9 @@
               byGroup[inGroup].every(m => (state.studentStage[state.selectedClass + '_' + m] || 0) >= maxStage);
             const prevAllDone = list.length > 0 && doneCnt === list.length;
             const nextSt = (st + 1) % (maxStage + 1);
+            const __before = snapGroupState();
             state.studentStage[key] = nextSt;
+            pushGroupUndo('활동 단계', __before);
             persistLocal();
             renderRoster();
             if (nextSt >= maxStage) {
@@ -5672,7 +5678,15 @@
     state.groupSize = v;
     persistLocal();
   });
+  function snapGroupState() { return JSON.parse(JSON.stringify({ a: state.groupAssignments || {}, e: state.extraGroups || {}, s: state.studentStage || {} })); }
+  function pushGroupUndo(label, before) {
+    const after = snapGroupState();
+    if (JSON.stringify(before) === JSON.stringify(after) || !window.__cbPushUndo) return;
+    const apply = (snap) => { state.groupAssignments = JSON.parse(JSON.stringify(snap.a)); state.extraGroups = JSON.parse(JSON.stringify(snap.e)); state.studentStage = JSON.parse(JSON.stringify(snap.s)); renderRoster(); };
+    window.__cbPushUndo({ label, undo: () => apply(before), redo: () => apply(after) });
+  }
   document.getElementById('btn-auto-groups').addEventListener('click', () => {
+    const __before = snapGroupState();
     const list = getActiveRosterList().slice();
     for (let i = list.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -5686,24 +5700,29 @@
     getRosterList().forEach(stu => { delete state.groupAssignments[state.selectedClass + '_' + stu]; });
     list.forEach((stu, idx) => { state.groupAssignments[state.selectedClass + '_' + stu] = Math.floor(idx / sz) + 1; });
     persistLocal(); renderRoster();
+    pushGroupUndo('모둠 편성', __before);
     showToast(`🔀 ${sz}인 1조 자동 편성 완료 (결석·조퇴 제외)`);
   });
   document.getElementById('btn-add-group').addEventListener('click', () => {
+    const __before = snapGroupState();
     const cur = getClassGroupNumbers(getActiveRosterList());
     const nextNo = cur.length ? (Math.max(...cur) + 1) : 1;
     if (!state.extraGroups) state.extraGroups = {};
     if (!Array.isArray(state.extraGroups[state.selectedClass])) state.extraGroups[state.selectedClass] = [];
     if (!state.extraGroups[state.selectedClass].includes(nextNo)) state.extraGroups[state.selectedClass].push(nextNo);
     persistLocal(); renderRoster();
+    pushGroupUndo('모둠 추가', __before);
     showToast(`👥 ${nextNo}조 추가됨 (학생을 끌어다 놓으세요)`);
   });
   document.getElementById('btn-remove-group').addEventListener('click', () => {
+    const __before = snapGroupState();
     const cur = getClassGroupNumbers(getActiveRosterList());
     if (!cur.length) { showToast('삭제할 모둠이 없습니다.'); return; }
     const last = Math.max(...cur);
     getRosterList().forEach(stu => { if (state.groupAssignments[state.selectedClass + '_' + stu] === last) delete state.groupAssignments[state.selectedClass + '_' + stu]; });
     if (state.extraGroups && Array.isArray(state.extraGroups[state.selectedClass])) state.extraGroups[state.selectedClass] = state.extraGroups[state.selectedClass].filter(n => n !== last);
     persistLocal(); renderRoster();
+    pushGroupUndo('모둠 삭제', __before);
     showToast(`👥 ${last}조 삭제됨 (학생은 미배정으로 이동)`);
   });
   document.getElementById('btn-reset-progress').addEventListener('click', () => {
