@@ -6932,7 +6932,9 @@
       const ros = (r && r.rosters) || {};
       const next = {};
       Object.keys(ros).forEach(cls => {
-        next[cls] = (ros[cls] || []).map(s => ((s.id ? s.id + ' ' : '') + (s.name || '')).trim()).filter(Boolean);
+        const dm = String(cls).match(/^(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{2}) \d{4}/);
+        const key = dm ? ((['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(dm[1]) + 1) + '-' + parseInt(dm[2], 10)) : cls;
+        next[key] = (ros[cls] || []).map(s => ((s.id ? s.id + ' ' : '') + (s.name || '')).trim()).filter(Boolean);
       });
       if (!Object.keys(next).length) { showToast('시트에 저장된 명렬이 없습니다.'); return; }
       state.rosters = next;
