@@ -3335,7 +3335,7 @@
         card.innerHTML =
           `<span>${escHtml(stu)}</span>` +
           (recv > 0 ? `<span class="comm-heart-badge">♥ ${recv}</span>` : '') +
-          (isLow ? `<span class="comm-low-badge">💌 응원 필요</span>` : '');
+          (isLow ? `<span class="comm-low-badge">💌</span>` : '');
         card.addEventListener('pointerdown', (e) => {
           e.preventDefault();
           commDragFrom = stu;
