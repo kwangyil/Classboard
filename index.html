@@ -6545,16 +6545,26 @@
     }
     body.innerHTML = items.slice().reverse().map((p, idx) => `
       <div class="info-card" style="margin-bottom:8px;">
-        <div style="font-weight:800;">${escHtml(p.date || '')} · ${escHtml(p.period || '')} · ${escHtml(p.progress || '(진도 미입력)')} (${escHtml(p.lessonId || '')})</div>
+        <div style="font-weight:800;">${escHtml(p.date || '')} · ${escHtml(p.period || '')} · ${escHtml(p.progress || '(진도 미입력)')}</div>
         <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
           <button class="tool-btn" onclick="window.__cbLoadPast(${items.length - 1 - idx}, 'ref')">👀 참고</button>
           <button class="tool-btn" onclick="window.__cbLoadPast(${items.length - 1 - idx}, 'cont')">➕ 이어쓰기</button>
           <button class="tool-btn active" onclick="window.__cbLoadPast(${items.length - 1 - idx}, 'edit')">✏️ 기록수정</button>
+          <button class="tool-btn danger-tool" onclick="window.__cbDeletePast('${escHtml(p.lessonId || '')}')">🗑️ 삭제</button>
         </div>
       </div>`).join('');
   }
+  window.__cbDeletePast = (lid) => {
+    state.pastSessions = (state.pastSessions || []).filter(p => p.lessonId !== lid);
+    persistLocal();
+    renderPastList(state.pastSessions.filter(p => p.className === state.selectedClass));
+    showToast('지난 차시 기록 삭제됨');
+  };
   document.getElementById('btn-past-sessions').addEventListener('click', () => {
-    const items = (state.pastSessions || []).filter(p => p.className === state.selectedClass);
+    const seen = new Set();
+    state.pastSessions = (state.pastSessions || []).slice().reverse().filter(p => { const k = [p.date, p.className, p.period].join('|'); if (seen.has(k)) return false; seen.add(k); return true; }).reverse();
+    persistLocal();
+    const items = state.pastSessions.filter(p => p.className === state.selectedClass);
     renderPastList(items);
     document.getElementById('modal-past').classList.add('open');
   });
@@ -6894,8 +6904,8 @@
       period: state.selectedPeriod, progress: prog, noticeText: state.noticeText,
       allScenesSnapshot: JSON.parse(JSON.stringify(state.scenes || []))
     };
-    if (existingIdx > -1) state.pastSessions[existingIdx] = snap;
-    else state.pastSessions.push(snap);
+    state.pastSessions = state.pastSessions.filter(p => !(p.date === snap.date && p.className === snap.className && p.period === snap.period));
+    state.pastSessions.push(snap);
     persistLocal();
 
     const clsFbs = (state.feedbacks || []).filter(f => f.className === state.selectedClass);
