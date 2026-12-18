@@ -2041,12 +2041,12 @@
   function bindWidgetInteractions() {
     document.querySelectorAll('.widget').forEach(win => {
       const id = win.id;
-      const cfg = state.widgets[id];
       win.addEventListener('pointerdown', () => bringToFront(id));
       const dragEl = win.querySelector('.w-pill-drag');
-      if (dragEl && cfg) {
+      if (dragEl) {
         dragEl.addEventListener('pointerdown', (e) => {
-          if (cfg.maximized || cfg.pinned) return;
+          const cfg = state.widgets[id];
+          if (!cfg || cfg.maximized || cfg.pinned) return;
           e.preventDefault();
           bringToFront(id);
           const sx = e.clientX, sy = e.clientY, ox = cfg.x, oy = cfg.y;
@@ -2062,9 +2062,10 @@
         });
       }
       const rz = win.querySelector('.resize-handle');
-      if (rz && cfg) {
+      if (rz) {
         rz.addEventListener('pointerdown', (e) => {
-          if (cfg.maximized || cfg.pinned) return;
+          const cfg = state.widgets[id];
+          if (!cfg || cfg.maximized || cfg.pinned) return;
           e.preventDefault();
           e.stopPropagation();
           bringToFront(id);
@@ -2081,8 +2082,10 @@
         });
       }
       const opRange = win.querySelector('.w-op-range');
-      if (opRange && cfg) {
+      if (opRange) {
         opRange.addEventListener('input', () => {
+          const cfg = state.widgets[id];
+          if (!cfg) return;
           cfg.opacity = Number(opRange.value);
           queueGeom(id);
           persistLocal();
