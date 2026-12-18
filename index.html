@@ -6844,7 +6844,7 @@
     const list = getRosterList();
     const prog = document.getElementById('today-progress-input').value.trim() || '(미입력)';
     const dateStr = new Date().toISOString().slice(0, 10);
-    const sceneNotes = state.scenes.map((sc, i) => {
+    const sceneNotes = (state.scenes || []).map((sc, i) => {
       const tbs = (sc.textBoxes || []).map(t => t.text).filter(Boolean).join(' / ');
       return `  - [${i + 1}. ${sc.name || ('화면' + (i + 1))}] 획 ${(sc.strokes || []).length}개${tbs ? ' · 글상자: ' + tbs : ''}`;
     }).join('\n');
@@ -6853,11 +6853,11 @@
       `- 수업ID: ${state.lessonId}`,
       `- 진도: ${prog}`,
       `- 수업 안내:\n${getAllNoticesPlainText() || state.noticeText || ''}`,
-      `- 수업 화면(${state.scenes.length}개):\n${sceneNotes}`,
-      `- 설문 참여: ${state.pollVotes.length}명`,
-      `- 발표 뽑기: ${state.pickedList.join(', ') || '(없음)'}`,
-      `- 긍정 소통: ${state.commMessages.length}건`,
-      `- 음성/관찰 메모: ${state.voiceNotes.length}건`,
+      `- 수업 화면(${(state.scenes || []).length}개):\n${sceneNotes}`,
+      `- 설문 참여: ${(state.pollVotes || []).length}명`,
+      `- 발표 뽑기: ${(state.pickedList || []).join(', ') || '(없음)'}`,
+      `- 긍정 소통: ${(state.commMessages || []).length}건`,
+      `- 음성/관찰 메모: ${(state.voiceNotes || []).length}건`,
       `- 명렬 수: ${list.length}명`
     ].join('\n');
     document.getElementById('save-meta-line').textContent = `${state.selectedClass}반 · ${state.selectedPeriod} · ${state.lessonId}`;
