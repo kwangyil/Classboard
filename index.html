@@ -3061,6 +3061,10 @@
         const memoInp = document.createElement('input');
         memoInp.type = 'text';
         memoInp.className = 'att-memo-input';
+        memoInp.autocomplete = 'off';
+        memoInp.setAttribute('autocorrect', 'off');
+        memoInp.setAttribute('autocapitalize', 'off');
+        memoInp.spellcheck = false;
         memoInp.placeholder = cur + ' 사유 메모...';
         memoInp.value = memoVal;
         memoInp.addEventListener('input', () => {
