@@ -1950,7 +1950,7 @@
         </div>
         <div class="info-card" style="display:flex;flex-direction:column;gap:6px;">
           <label style="font-weight:800;font-size:13px;">🔑 백엔드 API 토큰 (CLASSBOARD_API_TOKEN)</label>
-          <input id="setting-api-token" type="password" autocomplete="off" class="code-preview" style="min-height:36px;" placeholder="Apps Script 스크립트 속성에 설정한 비밀 토큰" />
+          <input id="setting-api-token" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="code-preview" style="-webkit-text-security: disc; min-height:36px;" placeholder="Apps Script 스크립트 속성에 설정한 비밀 토큰" />
         </div>
         <div class="info-card" style="display:flex;flex-direction:column;gap:6px;">
           <div style="font-weight:800;font-size:13px;">🎙️ 음성 전사 API 키 (무료)</div>
@@ -1959,7 +1959,7 @@
               <option value="gemini">Gemini (기본)</option><option value="groq">Groq Whisper</option>
               <option value="none">사용 안 함 (원본 보관만)</option>
             </select>
-            <input id="setting-stt-key" type="password" autocomplete="off" class="tool-btn" style="flex:1;min-width:160px;text-align:left;" placeholder="전사 API 키" />
+            <input id="setting-stt-key" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="tool-btn" style="-webkit-text-security: disc; flex:1;min-width:160px;text-align:left;" placeholder="전사 API 키" />
           </div>
         </div>
       </div>
@@ -1990,7 +1990,7 @@
         <div class="info-card" style="display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <label style="font-weight:800;font-size:13px;">🔒 교사 잠금 PIN (화면 잠금·설정 보호)</label>
-            <input id="setting-pin-input" type="password" inputmode="numeric" maxlength="8" class="tool-btn" style="width:120px;" placeholder="미설정" />
+            <input id="setting-pin-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric" maxlength="8" class="tool-btn" style="-webkit-text-security: disc; width:120px;" placeholder="미설정" />
             <button id="btn-pin-clear" class="tool-btn" title="PIN 해제">PIN 삭제</button>
           </div>
           <div class="pin-warn-box">
@@ -2074,7 +2074,7 @@
     <div style="font-size:28px;">🔒</div>
     <div style="font-weight:900;font-size:16px;margin-top:4px;">교사 화면 잠금 중</div>
     <div style="font-size:12px;color:#64748b;margin-top:2px;">PIN 번호를 입력해 잠금을 해제하세요.</div>
-    <input id="pin-unlock-input" class="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" />
+    <input id="pin-unlock-input" class="pin-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric" maxlength="8" style="-webkit-text-security: disc;" placeholder="PIN" />
     <button id="btn-pin-unlock" class="tool-btn active" style="width:100%;height:40px;font-size:14px;">🔓 잠금 해제</button>
   </div>
 </div>
