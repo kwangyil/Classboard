@@ -3719,10 +3719,19 @@
     if (rz) {
       rz.addEventListener('pointerdown', (e) => {
         const cfg = state.widgets[id];
-        if (!cfg || cfg.maximized || cfg.pinned) return;
+        if (!cfg || cfg.pinned) return;
         e.preventDefault();
         e.stopPropagation();
         bringToFront(id);
+        if (cfg.maximized) {
+          // 최대화 상태에서 모서리를 끌면 전체 크기를 시작점으로 삼아 바로 크기 조절
+          const ws = document.getElementById('workspace');
+          cfg.x = 6; cfg.y = 6;
+          cfg.w = Math.max(220, (ws.clientWidth || window.innerWidth) - 12);
+          cfg.h = Math.max(150, (ws.clientHeight || (window.innerHeight - 100)) - 12);
+          cfg.maximized = false;
+          applyWidgetGeom(id);
+        }
         const sx = e.clientX, sy = e.clientY, ow = cfg.w, oh = cfg.h;
         rz.setPointerCapture(e.pointerId);
         const onM = (ev) => {
