@@ -601,7 +601,7 @@
 }
 /* 학생·모드 전용 화면 (?mode=student/poll/voice/cam) */
 #student-mode-root {
-  display: none; position: fixed; inset: 0; z-index: 5000;
+  display: none; position: fixed; inset: 0; z-index: 12000;
   background: #f1f5f9; overflow-y: auto; padding: 14px;
 }
 #student-mode-root.open { display: block; }
@@ -2282,7 +2282,11 @@
       }
       throw new Error('서버 응답이 올바른 JSON이 아닙니다 (HTTP ' + status + ')');
     }
-    if (data && data.ok === false) throw new Error(data.error || '서버 요청 실패');
+    if (data && data.ok === false) {
+      const err = new Error(data.error || '서버 요청 실패');
+      err._fromServer = true;
+      throw err;
+    }
     return data || { ok: true };
   }
   function apiGet(action, extra) {
@@ -2302,6 +2306,7 @@
         return;
       }
       if (!state.gasUrl) return reject(new Error('Apps Script URL이 설정되지 않았습니다.'));
+      if (!token) return reject(new Error('API 토큰이 설정되지 않았습니다. 설정에서 토큰을 입력해 주세요.'));
       const qs = new URLSearchParams();
       Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') qs.set(k, String(v)); });
       const sep = state.gasUrl.includes('?') ? '&' : '?';
@@ -2313,7 +2318,8 @@
           return parseGasJsonText(txt, r.status);
         })
         .then(resolve)
-        .catch(() => {
+        .catch(err => {
+          if (err && err._fromServer) return reject(err);
           // CORS 차단 시 JSONP 자동 폴백
           jsonpGet(fullUrl)
             .then(d => {
@@ -2340,6 +2346,7 @@
         return;
       }
       if (!state.gasUrl) return reject(new Error('Apps Script URL이 설정되지 않았습니다.'));
+      if (!token) return reject(new Error('API 토큰이 설정되지 않았습니다. 설정에서 토큰을 입력해 주세요.'));
       // text/plain 단순 요청으로 프리플라이트(OPTIONS) 없이 실제 JSON 응답 수신
       fetch(state.gasUrl, {
         method: 'POST',
@@ -2451,12 +2458,12 @@
     pastSessions: [],
     gasUrl: GAS_PARAMS.gas || localStorage.getItem('cb_v4_gas_url') || DEFAULT_GAS_URL,
     apiToken: GAS_PARAMS.token || localStorage.getItem('cb_v4_api_token') || '',
-    sttProvider: localStorage.getItem('cb_v4_stt_provider') || 'groq',
+    sttProvider: GAS_PARAMS.stt || localStorage.getItem('cb_v4_stt_provider') || 'gemini',
     deletedVoiceKeys: [],
     savedQrUrls: [],
     qrCustomUrl: '',
     savedLayouts: [],
-    sttApiKey: localStorage.getItem('cb_v4_stt_key') || '',
+    sttApiKey: GAS_PARAMS.sttkey || localStorage.getItem('cb_v4_stt_key') || '',
     rosters: JSON.parse(JSON.stringify(DEFAULT_ROSTERS)),
     classLayouts: {},
     classStates: {},
@@ -2487,6 +2494,7 @@
         snapshotCurrentClass();
         const toSave = Object.assign({}, state);
         delete toSave.sttApiKey;
+        delete toSave.sttProvider;
         delete toSave.apiToken;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
         const b = document.getElementById('autosave-badge');
@@ -2497,62 +2505,67 @@
   function restoreLocal() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw);
-      if (saved && 'sttApiKey' in saved) delete saved.sttApiKey;
-      if (saved && 'apiToken' in saved) delete saved.apiToken;
-      Object.assign(state, saved, {
-        widgets: Object.assign(defaultWidgets(), (saved && saved.widgets) || {}),
-        rosters: Object.assign({}, DEFAULT_ROSTERS, (saved && saved.rosters) || {})
-      });
-      if (state.widgets && 'w-mask' in state.widgets) delete state.widgets['w-mask'];
-      if (!state.attendanceMemo) state.attendanceMemo = {};
-      if (!Array.isArray(state.customNoticeTemplates)) state.customNoticeTemplates = [];
-      if (!Array.isArray(state.noticeItems) || !state.noticeItems.length) {
-        state.noticeItems = [{ id: 'w-notice', title: '안내 1', html: escHtml(state.noticeText || '').replace(/\n/g, '<br>'), fontSize: 16 }];
-      }
-      // 2차 신규 필드 옛 저장본 방어
-      if (!Array.isArray(state.feedbackPresets)) state.feedbackPresets = [];
-      if (!saved.feedbackPresetsUpgradedV2) {
-        const extraDefaults = [
-          { type: 'praise', text: '질문 좋음' },
-          { type: 'praise', text: '설명 명확' },
-          { type: 'praise', text: '시간 준수' },
-          { type: 'praise', text: '준비물 챙김' },
-          { type: 'praise', text: '경청 태도' }
-        ];
-        extraDefaults.forEach(p => {
-          if (!state.feedbackPresets.some(x => x.type === p.type && x.text === p.text)) {
-            state.feedbackPresets.push(p);
-          }
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved && 'sttApiKey' in saved) delete saved.sttApiKey;
+        if (saved && 'sttProvider' in saved) delete saved.sttProvider;
+        if (saved && 'apiToken' in saved) delete saved.apiToken;
+        const savedRosters = (saved && saved.rosters && typeof saved.rosters === 'object' && Object.keys(saved.rosters).length)
+          ? saved.rosters
+          : JSON.parse(JSON.stringify(DEFAULT_ROSTERS));
+        Object.assign(state, saved, {
+          widgets: Object.assign(defaultWidgets(), (saved && saved.widgets) || {}),
+          rosters: savedRosters
         });
-        state.feedbackPresetsUpgradedV2 = true;
-      }
-      if (!Array.isArray(state.deletedFeedbackKeys)) state.deletedFeedbackKeys = [];
-      if (!state.extraGroups || typeof state.extraGroups !== 'object') state.extraGroups = {};
-      if (!state.pickerMode) state.pickerMode = 'student';
-      if (!Number(state.pickerCount) || Number(state.pickerCount) < 1) state.pickerCount = 1;
-      if (!state.pickerExcluded || typeof state.pickerExcluded !== 'object') state.pickerExcluded = {};
-      if (typeof state.pollCorrectIdx !== 'number') state.pollCorrectIdx = -1;
-      if (!Array.isArray(state.savedPollQuestions)) state.savedPollQuestions = [];
-      if (!Array.isArray(state.commPresets) || !state.commPresets.length) {
-        state.commPresets = ['고마워! 💖', '잘했어! 👏', '응원해! 💪', '최고야! ⭐', '사랑해! ❤️', '같이 해서 좋았어 😊'];
-      } else if (!saved.commPresetsUpgradedV2) {
-        if (!state.commPresets.some(t => String(t).includes('사랑해'))) {
-          state.commPresets.push('사랑해! ❤️');
+        if (!state.rosters[state.selectedClass]) state.selectedClass = Object.keys(state.rosters)[0] || '1-1';
+        if (state.widgets && 'w-mask' in state.widgets) delete state.widgets['w-mask'];
+        if (!state.attendanceMemo) state.attendanceMemo = {};
+        if (!Array.isArray(state.customNoticeTemplates)) state.customNoticeTemplates = [];
+        if (!Array.isArray(state.noticeItems) || !state.noticeItems.length) {
+          state.noticeItems = [{ id: 'w-notice', title: '안내 1', html: escHtml(state.noticeText || '').replace(/\n/g, '<br>'), fontSize: 16 }];
         }
-        state.commPresetsUpgradedV2 = true;
+        // 2차 신규 필드 옛 저장본 방어
+        if (!Array.isArray(state.feedbackPresets)) state.feedbackPresets = [];
+        if (!saved.feedbackPresetsUpgradedV2) {
+          const extraDefaults = [
+            { type: 'praise', text: '질문 좋음' },
+            { type: 'praise', text: '설명 명확' },
+            { type: 'praise', text: '시간 준수' },
+            { type: 'praise', text: '준비물 챙김' },
+            { type: 'praise', text: '경청 태도' }
+          ];
+          extraDefaults.forEach(p => {
+            if (!state.feedbackPresets.some(x => x.type === p.type && x.text === p.text)) {
+              state.feedbackPresets.push(p);
+            }
+          });
+          state.feedbackPresetsUpgradedV2 = true;
+        }
+        if (!Array.isArray(state.deletedFeedbackKeys)) state.deletedFeedbackKeys = [];
+        if (!state.extraGroups || typeof state.extraGroups !== 'object') state.extraGroups = {};
+        if (!state.pickerMode) state.pickerMode = 'student';
+        if (!Number(state.pickerCount) || Number(state.pickerCount) < 1) state.pickerCount = 1;
+        if (!state.pickerExcluded || typeof state.pickerExcluded !== 'object') state.pickerExcluded = {};
+        if (typeof state.pollCorrectIdx !== 'number') state.pollCorrectIdx = -1;
+        if (!Array.isArray(state.savedPollQuestions)) state.savedPollQuestions = [];
+        if (!Array.isArray(state.commPresets) || !state.commPresets.length) {
+          state.commPresets = ['고마워! 💖', '잘했어! 👏', '응원해! 💪', '최고야! ⭐', '사랑해! ❤️', '같이 해서 좋았어 😊'];
+        } else if (!saved.commPresetsUpgradedV2) {
+          if (!state.commPresets.some(t => String(t).includes('사랑해'))) {
+            state.commPresets.push('사랑해! ❤️');
+          }
+          state.commPresetsUpgradedV2 = true;
+        }
+        if (Array.isArray(state.feedbacks)) {
+          state.feedbacks.forEach((f, idx) => { if (f && !f.id) f.id = 'fb_old_' + idx; });
+        }
+        // 3차 신규 필드 옛 저장본 방어
+        if (!Array.isArray(state.deletedVoiceKeys)) state.deletedVoiceKeys = [];
+        if (!Array.isArray(state.savedQrUrls)) state.savedQrUrls = [];
+        if (typeof state.qrCustomUrl !== 'string') state.qrCustomUrl = '';
+        if (!Array.isArray(state.savedLayouts)) state.savedLayouts = [];
       }
-      if (Array.isArray(state.feedbacks)) {
-        state.feedbacks.forEach((f, idx) => { if (f && !f.id) f.id = 'fb_old_' + idx; });
-      }
-      // 3차 신규 필드 옛 저장본 방어
-      if (!Array.isArray(state.deletedVoiceKeys)) state.deletedVoiceKeys = [];
-      if (!Array.isArray(state.savedQrUrls)) state.savedQrUrls = [];
-      if (typeof state.qrCustomUrl !== 'string') state.qrCustomUrl = '';
-      if (!Array.isArray(state.savedLayouts)) state.savedLayouts = [];
-      
-      if (GAS_PARAMS.gas) state.gasUrl = GAS_PARAMS.gas;
+      if (GAS_PARAMS.gas) { state.gasUrl = GAS_PARAMS.gas; localStorage.setItem('cb_v4_gas_url', state.gasUrl); }
       if (GAS_PARAMS.token) { state.apiToken = GAS_PARAMS.token; localStorage.setItem('cb_v4_api_token', state.apiToken); }
       if (GAS_PARAMS.sttkey) { state.sttApiKey = GAS_PARAMS.sttkey; state.sttProvider = GAS_PARAMS.stt || 'gemini'; localStorage.setItem('cb_v4_stt_key', state.sttApiKey); localStorage.setItem('cb_v4_stt_provider', state.sttProvider); }
       if (!state.gasUrl) state.gasUrl = localStorage.getItem('cb_v4_gas_url') || DEFAULT_GAS_URL;
@@ -2563,6 +2576,13 @@
     } catch (_) {}
   }
   // === [1단계] 반별 완전 분리 (위젯·판서·안내·진도·활동·출결·뽑기·설문·소통·음성·지난차시) ===
+  let pickedGroupHistory = [];
+  let pollMultiSelected = new Set();
+  function deleteClassKeys(mapObj, cls) {
+    if (!mapObj || typeof mapObj !== 'object' || !cls) return;
+    const prefix = cls + '_';
+    Object.keys(mapObj).forEach(k => { if (k.startsWith(prefix)) delete mapObj[k]; });
+  }
   function snapshotCurrentClass() {
     const cls = state.selectedClass;
     if (!state.classStates) state.classStates = {};
@@ -2575,6 +2595,7 @@
       todayProgress: state.todayProgress || '',
       lessonId: state.lessonId,
       pickedList: (state.pickedList || []).slice(),
+      pickedGroupList: (pickedGroupHistory || []).slice(),
       pollQuestion: state.pollQuestion,
       pollOptions: (state.pollOptions || []).slice(),
       pollVotes: (state.pollVotes || []).slice(),
@@ -2589,9 +2610,9 @@
   function applyClassState(cls) {
     const saved = state.classStates && state.classStates[cls];
     if (saved) {
-      state.widgets = Object.assign(defaultWidgets(), saved.widgets || {});
+      state.widgets = Object.assign(defaultWidgets(), saved.widgets ? JSON.parse(JSON.stringify(saved.widgets)) : {});
       if ('w-mask' in state.widgets) delete state.widgets['w-mask'];
-      state.scenes = (Array.isArray(saved.scenes) && saved.scenes.length) ? saved.scenes : [makeScene('화면 1'), makeScene('화면 2'), makeScene('화면 3')];
+      state.scenes = (Array.isArray(saved.scenes) && saved.scenes.length) ? JSON.parse(JSON.stringify(saved.scenes)) : [makeScene('화면 1'), makeScene('화면 2'), makeScene('화면 3')];
       state.sceneIdx = Math.max(0, Math.min(saved.sceneIdx || 0, state.scenes.length - 1));
       state.noticeText = saved.noticeText || '';
       state.noticeItems = (Array.isArray(saved.noticeItems) && saved.noticeItems.length)
@@ -2599,17 +2620,18 @@
         : [{ id: 'w-notice', title: '안내 1', html: escHtml(state.noticeText).replace(/\n/g, '<br>'), fontSize: 16 }];
       state.todayProgress = saved.todayProgress || '';
       state.lessonId = saved.lessonId || ('LSN_' + Date.now());
-      state.pickedList = saved.pickedList || [];
+      state.pickedList = Array.isArray(saved.pickedList) ? saved.pickedList.slice() : [];
+      pickedGroupHistory = Array.isArray(saved.pickedGroupList) ? saved.pickedGroupList.slice() : [];
       state.pollQuestion = saved.pollQuestion || '오늘 수업 활동은 어땠나요?';
-      state.pollOptions = saved.pollOptions || ['아주 좋음', '보통', '어려웠음'];
-      state.pollVotes = saved.pollVotes || [];
+      state.pollOptions = (Array.isArray(saved.pollOptions) && saved.pollOptions.length) ? saved.pollOptions.slice() : ['아주 좋음', '보통', '어려웠음'];
+      state.pollVotes = Array.isArray(saved.pollVotes) ? saved.pollVotes.slice() : [];
       state.pollRevealed = !!saved.pollRevealed;
       state.pollCorrectIdx = typeof saved.pollCorrectIdx === 'number' ? saved.pollCorrectIdx : -1;
       state.remotePollId = saved.remotePollId || '';
-      state.commMessages = saved.commMessages || [];
+      state.commMessages = Array.isArray(saved.commMessages) ? saved.commMessages.slice() : [];
       state.voiceNotes = Array.isArray(saved.voiceNotes) ? JSON.parse(JSON.stringify(saved.voiceNotes)) : [];
     } else {
-      state.widgets = state.classLayouts[cls] ? Object.assign(defaultWidgets(), state.classLayouts[cls]) : defaultWidgets();
+      state.widgets = state.classLayouts[cls] ? Object.assign(defaultWidgets(), JSON.parse(JSON.stringify(state.classLayouts[cls]))) : defaultWidgets();
       if ('w-mask' in state.widgets) delete state.widgets['w-mask'];
       state.scenes = [makeScene('화면 1'), makeScene('화면 2'), makeScene('화면 3')];
       state.sceneIdx = 0;
@@ -2618,6 +2640,7 @@
       state.todayProgress = '';
       state.lessonId = 'LSN_' + Date.now();
       state.pickedList = [];
+      pickedGroupHistory = [];
       state.pollQuestion = '오늘 수업 활동은 어땠나요?';
       state.pollOptions = ['아주 좋음', '보통', '어려웠음'];
       state.pollVotes = [];
@@ -2627,15 +2650,35 @@
       state.commMessages = [];
       state.voiceNotes = [];
     }
+    pollMultiSelected.clear();
+    state.editingPast = null;
+    const pastBanner = document.getElementById('past-edit-banner');
+    if (pastBanner) pastBanner.classList.remove('open');
     if (typeof syncNoticeWidgetsFromState === 'function') syncNoticeWidgetsFromState();
     document.getElementById('today-progress-input').value = state.todayProgress;
     document.getElementById('poll-q-input').value = state.pollQuestion;
-    document.getElementById('poll-opts-input').value = state.pollOptions.join(', ');
+    document.getElementById('poll-opts-input').value = state.pollOptions.filter(Boolean).join(', ');
     document.getElementById('picker-name').textContent = state.pickedList.length ? state.pickedList[state.pickedList.length - 1] : '?';
     document.getElementById('picker-history').textContent = state.pickedList.length ? ('뽑힘: ' + state.pickedList.join(', ')) : '';
+    const pickerChips = document.getElementById('picker-result-chips');
+    if (pickerChips) pickerChips.innerHTML = '';
+    if (typeof setPickerFbTarget === 'function') setPickerFbTarget('', '');
+  }
+  function normalizeRosterClassName(raw) {
+    const s = String(raw == null ? '' : raw).trim();
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const dm = s.match(/^(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat)\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+\d{4}/);
+    if (dm) return (months.indexOf(dm[1]) + 1) + '-' + parseInt(dm[2], 10);
+    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+      const dt = new Date(s);
+      if (!isNaN(dt.getTime())) return (dt.getMonth() + 1) + '-' + dt.getDate();
+    }
+    const isoDate = s.match(/^\d{4}-(\d{1,2})-(\d{1,2})$/);
+    if (isoDate) return parseInt(isoDate[1], 10) + '-' + parseInt(isoDate[2], 10);
+    return s;
   }
   function getRosterList() {
-    return state.rosters[state.selectedClass] || DEFAULT_ROSTERS['1-1'];
+    return state.rosters[state.selectedClass] || Object.values(state.rosters)[0] || DEFAULT_ROSTERS['1-1'];
   }
   function isStudentExcluded(stu) {
     const st = state.attendanceMap[state.selectedClass + '_' + stu] || '출석';
@@ -4680,6 +4723,7 @@
     const reqClass = state.selectedClass;
     apiGet('voice_list', { className: reqClass, date: new Date().toISOString().slice(0, 10) })
       .then(r => {
+        if (state.selectedClass !== reqClass) return;
         const items = (r && r.items) || [];
         const deleted = new Set(state.deletedVoiceKeys || []);
         let added = 0;
@@ -5404,7 +5448,9 @@
     };
     populateTfbTargets(state.rosters[cls] || DEFAULT_ROSTERS['1-1']);
     apiGet('get_rosters', {}).then(r => {
-      const list = r && r.rosters && r.rosters[cls];
+      const ros = (r && r.rosters) || {};
+      const matchedKey = Object.keys(ros).find(k => normalizeRosterClassName(k) === normalizeRosterClassName(cls));
+      const list = matchedKey ? ros[matchedKey] : null;
       if (Array.isArray(list) && list.length) populateTfbTargets(list.map(s => `${s.id || ''} ${s.name || ''}`.trim()));
     }).catch(() => {});
 
@@ -5788,6 +5834,13 @@
     if (window.__cbRefreshBoard) window.__cbRefreshBoard();
     persistLocal();
     renderRoster(); renderAttendance(); renderPoll(); renderVoiceNotes(); renderComm(); renderPickerExcludePanel(); refreshQr(); applyWidgets(); syncRemoteFeedbacks(true);
+    const subBox = document.getElementById('submit-items-box');
+    const subMiss = document.getElementById('submit-missing-bar');
+    const subPill = document.getElementById('submit-stat-pill');
+    if (subBox) subBox.innerHTML = '<div class="info-card">제출함을 열면 자동으로 오늘 제출 목록을 불러옵니다.</div>';
+    if (subMiss) { subMiss.style.display = 'none'; subMiss.innerHTML = ''; }
+    if (subPill) subPill.textContent = '0건';
+    if (state.widgets['w-submit'] && state.widgets['w-submit'].visible && typeof loadSubmissions === 'function') loadSubmissions(true);
     // 클라우드에 해당 반 최신 화면이 있으면 안내 (자동 덮어쓰기 방지)
     apiGet('load_class_state', { className: state.selectedClass }).then(r => {
       if (r && r.found && r.workspace && r.workspace.scenes && !hadLocal) {
@@ -5865,7 +5918,9 @@
     showToast(`👥 ${last}조 삭제됨 (학생은 미배정으로 이동)`);
   });
   document.getElementById('btn-reset-progress').addEventListener('click', () => {
-    state.studentStage = {}; state.groupAssignments = {}; state.groupStage = {};
+    deleteClassKeys(state.studentStage, state.selectedClass);
+    deleteClassKeys(state.groupAssignments, state.selectedClass);
+    deleteClassKeys(state.groupStage, state.selectedClass);
     if (state.extraGroups) state.extraGroups[state.selectedClass] = [];
     persistLocal(); renderRoster(); showToast('활동 단계 및 모둠 초기화');
   });
@@ -6059,7 +6114,6 @@
   });
   // 랜덤 뽑기 (학생/모둠 뽑기, 여러 명, 특정 제외, 바로 피드백 연동)
   let pickerActiveFbTarget = '';
-  let pickedGroupHistory = [];
   function syncPickerModeUI() {
     const isGrp = state.pickerMode === 'group';
     document.getElementById('btn-pmode-student').classList.toggle('active', !isGrp);
@@ -6211,7 +6265,6 @@
     '15': ['①번', '②번', '③번', '④번', '⑤번'],
     '5p': ['5점(매우 그렇다)', '4점', '3점(보통)', '2점', '1점(전혀 아니다)']
   };
-  let pollMultiSelected = new Set();
   let pollTimerRemain = 0, pollTimerInt = null;
 
   document.querySelectorAll('[data-poll-tpl]').forEach(btn => btn.addEventListener('click', () => {
@@ -6640,20 +6693,28 @@
   function resetForNewLesson() {
     state.lessonId = 'LSN_' + Date.now();
     state.editingPast = null;
-    state.studentStage = {}; state.groupAssignments = {}; state.groupStage = {};
-    state.pickedList = []; state.pollVotes = []; state.pollRevealed = false;
+    deleteClassKeys(state.studentStage, state.selectedClass);
+    deleteClassKeys(state.groupAssignments, state.selectedClass);
+    deleteClassKeys(state.groupStage, state.selectedClass);
+    if (state.extraGroups) state.extraGroups[state.selectedClass] = [];
+    state.pickedList = []; pickedGroupHistory = [];
+    state.pollVotes = []; state.pollRevealed = false; pollMultiSelected.clear();
     state.scenes = [makeScene('화면 1')]; state.sceneIdx = 0;
     state.noticeText = ''; state.noticeItems = [{ id: 'w-notice', title: '안내 1', html: '', fontSize: 16 }];
     state.feedbacks = (state.feedbacks || []).filter(f => f.className !== state.selectedClass);
-    state.commMessages = []; state.commStats = {};
+    state.commMessages = []; deleteClassKeys(state.commStats, state.selectedClass);
     state.voiceNotes = []; state.todayProgress = '';
     const progInp = document.getElementById('today-progress-input'); if (progInp) progInp.value = '';
+    document.getElementById('picker-name').textContent = '?';
+    document.getElementById('picker-history').textContent = '';
+    const pickerChips = document.getElementById('picker-result-chips'); if (pickerChips) pickerChips.innerHTML = '';
+    if (typeof setPickerFbTarget === 'function') setPickerFbTarget('', '');
     state.selectedPeriod = detectPeriod();
     document.getElementById('period-select').value = state.selectedPeriod;
     document.getElementById('past-edit-banner').classList.remove('open');
     if (typeof syncNoticeWidgetsFromState === 'function') syncNoticeWidgetsFromState();
     persistLocal();
-    renderRoster(); renderAttendance(); renderPoll(); renderComm(); applyWidgets();
+    renderRoster(); renderAttendance(); renderPoll(); renderVoiceNotes(); renderComm(); applyWidgets();
     if (window.__cbRefreshBoard) window.__cbRefreshBoard();
     showToast('🆕 새 수업 시작 (' + state.selectedPeriod + ')');
   }
@@ -6754,8 +6815,8 @@
           if (sess.period) p.period = sess.period;
           if (sess.date) p.date = sess.date;
           if (sess.lessonId) p.lessonId = sess.lessonId;
-          if (sess.studentStage && mode === 'edit') state.studentStage = sess.studentStage;
-          if (sess.groupAssignments && mode === 'edit') state.groupAssignments = sess.groupAssignments;
+          if (sess.studentStage && mode === 'edit') { deleteClassKeys(state.studentStage, state.selectedClass); Object.assign(state.studentStage, sess.studentStage); }
+          if (sess.groupAssignments && mode === 'edit') { deleteClassKeys(state.groupAssignments, state.selectedClass); Object.assign(state.groupAssignments, sess.groupAssignments); }
           if (Array.isArray(sess.allScenesSnapshot) && sess.allScenesSnapshot.length) {
             state.scenes = sess.allScenesSnapshot;
             state.sceneIdx = 0;
@@ -6937,14 +6998,21 @@
       const ros = (r && r.rosters) || {};
       const next = {};
       Object.keys(ros).forEach(cls => {
-        const dm = String(cls).match(/^(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{2}) \d{4}/);
-        const key = dm ? ((['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(dm[1]) + 1) + '-' + parseInt(dm[2], 10)) : cls;
+        const key = normalizeRosterClassName(cls);
+        if (!key) return;
         next[key] = (ros[cls] || []).map(s => ((s.id ? s.id + ' ' : '') + (s.name || '')).trim()).filter(Boolean);
       });
       if (!Object.keys(next).length) { showToast('시트에 저장된 명렬이 없습니다.'); return; }
       state.rosters = next;
+      if (!state.rosters[state.selectedClass]) state.selectedClass = Object.keys(state.rosters)[0];
       document.getElementById('setting-rosters-text').value = Object.entries(state.rosters).map(([k, arr]) => `${k}: ${arr.join(', ')}`).join('\n');
-      rebuildClassSelect(); persistLocal(); renderRoster(); renderAttendance(); renderComm();
+      const copySrc = document.getElementById('copy-src-class');
+      if (copySrc) {
+        copySrc.innerHTML = Object.keys(state.rosters).map(k => `<option value="${escHtml(k)}">${escHtml(k)}반</option>`).join('');
+        copySrc.value = state.selectedClass;
+      }
+      rebuildClassSelect(); persistLocal();
+      renderRoster(); renderAttendance(); renderComm(); renderPickerExcludePanel(); refreshVoiceStudentSelect(); refreshQr();
       showToast('☁️ 시트 명렬 불러오기 완료');
     }).catch(e => showToast('명렬 불러오기 실패: ' + e.message));
   });
@@ -6976,7 +7044,7 @@
     lines.forEach(line => {
       const idx = line.indexOf(':');
       if (idx > -1) {
-        const cls = line.slice(0, idx).trim();
+        const cls = normalizeRosterClassName(line.slice(0, idx));
         const names = line.slice(idx + 1).split(',').map(s => s.trim()).filter(Boolean);
         if (cls && names.length) nextRosters[cls] = names;
       }
@@ -6993,7 +7061,7 @@
       if (e) r.end = e.value.trim();
     });
     persistLocal();
-    renderRoster(); renderAttendance(); renderComm(); refreshQr();
+    renderRoster(); renderAttendance(); renderComm(); renderPickerExcludePanel(); refreshVoiceStudentSelect(); refreshQr();
     document.getElementById('modal-settings').classList.remove('open');
     showToast('⚙️ 설정 저장 완료');
   });
