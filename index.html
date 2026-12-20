@@ -2208,6 +2208,7 @@
   <button class="wctx-item" data-layout-preset="lecture"><span>📖 강의형 (판서 + 안내)</span></button>
   <button class="wctx-item" data-layout-preset="group"><span>👥 모둠활동형 (활동 + 타이머 + 안내)</span></button>
   <button class="wctx-item" data-layout-preset="eval"><span>🎯 발표·평가형 (뽑기 + 설문 + 판서)</span></button>
+  <button class="wctx-item" data-layout-preset="actcomm"><span>👥💬 활동+소통형 (활동 + 소통 나란히)</span></button>
   <div id="layout-saved-list"></div>
   <div class="wctx-sep"></div>
   <button class="wctx-item" id="btn-layout-save-cur"><span>💾 현재 배치 저장...</span></button>
@@ -6903,6 +6904,9 @@
       next['w-groups'] = Object.assign(next['w-groups'], { visible: true, x: 10, y: 10, w: Math.round(W * 0.6), h: H - 20 });
       next['w-timer'] = Object.assign(next['w-timer'], { visible: true, x: Math.round(W * 0.6) + 20, y: 10, w: Math.round(W * 0.4) - 30, h: Math.round(H * 0.48) });
       next['w-notice'] = Object.assign(next['w-notice'], { visible: true, x: Math.round(W * 0.6) + 20, y: Math.round(H * 0.48) + 20, w: Math.round(W * 0.4) - 30, h: Math.round(H * 0.52) - 30 });
+    } else if (kind === 'actcomm') {
+      next['w-groups'] = Object.assign(next['w-groups'], { visible: true, x: 10, y: 10, w: Math.round(W * 0.58), h: H - 20 });
+      next['w-comm'] = Object.assign(next['w-comm'], { visible: true, x: Math.round(W * 0.58) + 20, y: 10, w: Math.round(W * 0.42) - 30, h: H - 20 });
     } else if (kind === 'eval') {
       next['w-board'] = Object.assign(next['w-board'], { visible: true, x: 10, y: 10, w: Math.round(W * 0.54), h: H - 20 });
       next['w-picker'] = Object.assign(next['w-picker'], { visible: true, x: Math.round(W * 0.54) + 20, y: 10, w: Math.round(W * 0.46) - 30, h: Math.round(H * 0.46) });
