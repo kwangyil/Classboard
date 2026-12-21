@@ -7320,12 +7320,14 @@
     if (!silent) box.innerHTML = '<div class="info-card">제출물을 불러오는 중...</div>';
     apiGet('submissions', { className: state.selectedClass }).then(r => {
       const todayStr = new Date().toLocaleDateString('sv-SE');
-      const items = ((r && r.items) || []).filter(it => {
+      const rawItems = (r && r.items) || [];
+      let items = rawItems.filter(it => {
         const d = String(it.date || '');
         if (d.startsWith(todayStr)) return true;
         const parsed = new Date(d);
         return !isNaN(parsed) && parsed.toLocaleDateString('sv-SE') === todayStr;
       });
+      if (!items.length && rawItems.length) items = rawItems;
       const activeList = getActiveRosterList();
       const missing = activeList.filter(stu => {
         const parts = stu.split(/\s+/);
