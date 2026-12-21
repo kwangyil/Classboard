@@ -176,8 +176,12 @@
     justify-content: space-between;
     gap: 4px;
     z-index: 60;
-    pointer-events: none;
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
   }
+  .w-float-bar:active { cursor: grabbing; }
+  .widget.pinned .w-float-bar { cursor: default; }
   .w-pill-group {
     display: flex;
     align-items: center;
@@ -555,7 +559,7 @@
 .widget.minimized .widget-body,
 .widget.minimized .w-drawer,
 .widget.minimized .resize-handle { display: none !important; }
-.widget.minimized { height: 42px !important; min-height: 42px !important; }
+.widget.minimized { height: 50px !important; min-height: 50px !important; }
 .widget.pinned .w-pill-drag { cursor: default; opacity: .92; }
 .w-act-pill.active-pin { background: #f59e0b; color: #fff; border-color: #d97706; }
 .w-opacity-wrap { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #334155; }
@@ -1251,35 +1255,224 @@
   box-shadow: 0 10px 26px rgba(15, 23, 42, 0.36);
 }
 .w-float-bar {
-  top: 0; left: 0; right: 0; height: 30px; gap: 4px;
-  background: rgba(15,23,42,0.92); padding: 0 4px; align-items: center;
+  top: 0; left: 0; right: 0; height: 48px; gap: 5px;
+  background: rgba(15,23,42,0.92); padding: 0 6px; align-items: center;
 }
 .w-pill, .w-act-pill {
-  height: 24px;
-  padding: 0 10px;
-  font-size: 12.5px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
   background: rgba(15, 23, 42, 0.88);
   border-color: rgba(255, 255, 255, 0.18);
 }
-.w-act-pill { width: 26px; padding: 0; font-size: 13px; }
+.w-act-pill { min-width: 44px; width: 44px; padding: 0; font-size: 16px; }
 /* 위젯 머리 단순화: 접기/고정은 위젯 제어 메뉴(오른쪽 상단 꾹 누르기/우클릭)로 일원화하고 핵심 버튼만 노출 */
 .w-float-bar .w-pin-btn,
 .w-float-bar .w-min-btn { display: none; }
 .widget.pinned .w-float-bar .w-pin-btn { display: inline-flex; }
 .widget.minimized .w-float-bar .w-min-btn { display: inline-flex; }
 .w-act-pill.w-menu-btn { font-size: 15px; font-weight: 900; }
-.widget-body { padding-top: 34px; }
-.w-drawer { padding: 36px 8px 7px 8px; gap: 6px; background: var(--cb-surface-sub); flex-wrap: wrap; overflow-x: hidden; overflow-y: auto; max-height: 48%; }
+.widget-body { order: 1; padding-top: 52px; }
+.widget.tools-open .widget-body { padding-top: 52px; }
+#w-groups .widget-body, #w-groups.tools-open .widget-body { padding-top: 52px; }
+.w-drawer {
+  order: 2;
+  padding: 8px 10px;
+  gap: 7px;
+  background: var(--cb-surface-sub);
+  border-top: 1px solid #cbd5e1;
+  border-bottom: none;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: 46%;
+}
 .w-drawer > * { flex: 0 0 auto; white-space: nowrap; }
 .tool-btn {
-  height: 33px;
-  padding: 0 10px;
-  border-radius: 8px;
+  min-height: 44px;
+  height: auto;
+  padding: 6px 12px;
+  border-radius: 9px;
   border: 1px solid var(--cb-border);
   background: var(--cb-surface);
   color: #0f172a;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
+  line-height: 1.2;
+  box-sizing: border-box;
+}
+.w-drawer select,
+.w-drawer input[type="text"],
+.w-drawer input[type="number"],
+.w-drawer .tool-btn {
+  min-height: 44px;
+  height: 44px;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+#board-bottom-tools .tool-btn { min-height: 44px; font-size: 15px; }
+/* 11. 화상기 연결 시 영상 최대화 + 검은 화면 안내 */
+#w-cam.cam-connected .pane-scroll {
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+#w-cam.cam-connected .cam-stage {
+  flex: 1 1 auto;
+  min-height: 100%;
+  border-radius: 0;
+}
+#w-cam.cam-connected #cam-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#w-cam.cam-connected.cam-fill-cover #cam-video {
+  object-fit: cover;
+}
+.cam-fit-toggle-btn {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 12;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(15, 23, 42, 0.78);
+  color: #f8fafc;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: none;
+}
+#w-cam.cam-connected .cam-fit-toggle-btn { display: inline-flex; align-items: center; gap: 4px; }
+.cam-black-hint {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 12px;
+  z-index: 10;
+  background: rgba(15, 23, 42, 0.88);
+  color: #fde68a;
+  border: 1.5px solid #f59e0b;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+  display: none;
+}
+.cam-black-hint.show { display: block; }
+/* 12. 피드백·소통 한 줄 흘러가기 띠 */
+#live-ticker-bar {
+  flex: 0 0 auto;
+  height: 36px;
+  background: rgba(15, 23, 42, 0.96);
+  border-top: 1px solid rgba(148, 163, 184, 0.35);
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  overflow: hidden;
+  z-index: 90;
+}
+#live-ticker-bar.off { display: none; }
+.live-ticker-badge {
+  flex: 0 0 auto;
+  background: #2563eb;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.live-ticker-viewport {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+.live-ticker-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  white-space: nowrap;
+  will-change: transform;
+  animation: cbTickerScroll 28s linear infinite;
+}
+.live-ticker-viewport:hover .live-ticker-track { animation-play-state: paused; }
+.live-ticker-track.static-mode { animation: none; }
+@keyframes cbTickerScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.live-ticker-item {
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.live-ticker-item:hover { background: rgba(59, 130, 246, 0.45); }
+.live-ticker-item.src-comm { background: rgba(236, 72, 153, 0.28); }
+.live-ticker-item.src-comm:hover { background: rgba(236, 72, 153, 0.5); }
+#btn-ticker-toggle {
+  flex: 0 0 auto;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+/* 9. 안내 다시 살리기 모달 */
+.notice-restore-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0 12px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.notice-restore-item {
+  width: 100%;
+  text-align: left;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.notice-restore-item:hover { background: #eff6ff; border-color: #2563eb; }
+.notice-restore-title { font-size: 15px; font-weight: 800; color: #1e3a8a; }
+.notice-restore-prev { font-size: 13px; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 13. 타이머 효과음 버튼 줄 */
+.timer-sfx-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 6px;
 }
 .tool-btn:active { transform: scale(0.97); }
 .tool-btn.active { background: var(--cb-primary); color: #fff; border-color: var(--cb-primary-dark); }
@@ -1746,10 +1939,24 @@
           <button class="tool-btn" data-add-sec="180">+3분</button>
           <button class="tool-btn" data-add-sec="300">+5분</button>
         </div>
+        <div id="timer-sub-row" class="timer-preset-row">
+          <button class="tool-btn" data-add-sec="-30">-30초</button>
+          <button class="tool-btn" data-add-sec="-60">-1분</button>
+          <button class="tool-btn" data-add-sec="-180">-3분</button>
+          <button class="tool-btn" data-add-sec="-300">-5분</button>
+        </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
-          <button id="btn-timer-toggle" class="tool-btn active" style="height:36px;padding:0 16px;font-size:14px;">▶ 시작</button>
-          <button id="btn-timer-reset" class="tool-btn" style="height:36px;padding:0 12px;">↺ 초기화</button>
-          <button id="btn-timer-full" class="tool-btn" style="height:36px;padding:0 12px;">⛶ 전체화면</button>
+          <button id="btn-timer-toggle" class="tool-btn active">▶ 시작</button>
+          <button id="btn-timer-reset" class="tool-btn">↺ 초기화</button>
+          <button id="btn-timer-full" class="tool-btn">⛶ 전체화면</button>
+        </div>
+        <div id="timer-sfx-row" class="timer-sfx-row">
+          <button type="button" class="tool-btn" data-sfx="fanfare">🎉 팡파레</button>
+          <button type="button" class="tool-btn" data-sfx="dingdong">🔔 딩동댕</button>
+          <button type="button" class="tool-btn" data-sfx="clap">👏 박수</button>
+          <button type="button" class="tool-btn" data-sfx="drumroll">🥁 두구두구</button>
+          <button type="button" class="tool-btn" data-sfx="buzzer">🚨 땡</button>
+          <button type="button" class="tool-btn" data-sfx="bell">🛎️ 집중종</button>
         </div>
       </div>
     </div>
@@ -1995,6 +2202,7 @@
     <div class="w-drawer">
       <button id="btn-cam-start" class="tool-btn active">▶ 카메라</button>
       <button id="btn-cam-peer" class="tool-btn success-tool">📡 무선 연결</button>
+      <button id="btn-cam-fit-drawer" class="tool-btn" title="영상 비율 유지 / 화면 꽉 채우기 전환">📐 비율 유지</button>
       <button id="btn-cam-snap" class="tool-btn">📸 사진찍기</button>
       <button id="btn-cam-more" class="tool-btn" onclick="document.getElementById('cam-more-row').style.display=document.getElementById('cam-more-row').style.display==='none'?'flex':'none'">⚙️</button>
       <span id="cam-more-row" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;">
@@ -2011,6 +2219,8 @@
       <div class="pane-scroll" style="flex:1;">
         <div class="cam-stage">
           <video id="cam-video" autoplay playsinline muted></video>
+          <button id="btn-cam-fit-float" type="button" class="cam-fit-toggle-btn" title="비율 유지 / 꽉 채우기 전환">📐 넓히기</button>
+          <div id="cam-black-hint" class="cam-black-hint">⚠️ 카메라가 다른 탭에서 사용 중일 수 있어요.</div>
         </div>
         <div id="cam-peer-panel" class="peer-box" style="display:none;">
           <div id="cam-peer-status" style="font-weight:800;color:#0f766e;">무선 수신 대기 중...</div>
@@ -2100,8 +2310,9 @@
     <div class="widget-body" style="position:relative;display:flex;flex-direction:column;overflow:hidden;">
       <div id="comm-list-box" style="flex:1 1 auto;overflow-y:auto;min-height:60px;max-height:45%;"></div>
       <div class="pane-scroll" style="flex:1 1 auto;overflow-y:auto;min-height:0;">
-        <div style="display:flex;gap:6px;margin:6px 0;">
+        <div style="display:flex;gap:6px;margin:6px 0;align-items:center;">
           <input id="comm-msg-input" class="tool-btn" style="flex:1;text-align:left;" placeholder="전체 칭찬·응원 메시지 입력..." />
+          <label class="tool-btn" style="display:inline-flex;align-items:center;gap:4px;"><input id="comm-anon-chk" type="checkbox" />익명</label>
           <button id="btn-comm-send" class="tool-btn active">보내기</button>
         </div>
         <div style="font-size:11px;color:#64748b;font-weight:700;">💡 친구 카드로 끌어다 놓으세요 · 💌 응원 필요</div>
@@ -2110,7 +2321,8 @@
       <div id="comm-send-popup" class="comm-popup">
         <div id="comm-popup-title" style="font-weight:900;font-size:14px;color:#be185d;"></div>
         <div id="comm-popup-chips" class="comm-chip-row"></div>
-        <div style="display:flex;gap:5px;">
+        <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+          <label class="tool-btn" style="display:inline-flex;align-items:center;gap:4px;"><input id="comm-popup-anon-chk" type="checkbox" />익명</label>
           <input id="comm-popup-custom" class="tool-btn" style="flex:1;text-align:left;" placeholder="직접 메시지 입력..." />
           <button id="btn-comm-popup-send" class="tool-btn active">전송</button>
           <button id="btn-comm-popup-close" class="tool-btn">취소</button>
@@ -2121,11 +2333,18 @@
   </section>
 
 </main>
+<div id="live-ticker-bar" aria-label="실시간 피드백·소통 흐름">
+  <span class="live-ticker-badge">📢 실시간</span>
+  <div class="live-ticker-viewport">
+    <div id="live-ticker-track" class="live-ticker-track static-mode"></div>
+  </div>
+  <button id="btn-ticker-toggle" type="button" title="한 줄 띠 끄기">끄기</button>
+</div>
 <footer id="bottombar">
   <div class="dock-group">
     <button class="icon-btn" data-toggle-widget="w-attendance">📋<span class="dock-lbl">출결</span></button>
     <button class="icon-btn" data-toggle-widget="w-qr">📱<span class="dock-lbl">QR</span></button>
-    <button id="btn-dock-add-notice" class="icon-btn" title="누를 때마다 새 안내 추가">📝<span class="dock-lbl">안내+</span></button>
+    <button id="btn-dock-add-notice" class="icon-btn" title="꺼 둔 안내 다시 살리기 / 새 안내 만들기">📝<span class="dock-lbl">안내+</span></button>
     <button class="icon-btn" data-toggle-widget="w-board">✏️<span class="dock-lbl">판서</span></button>
     <button class="icon-btn" data-toggle-widget="w-media">🎬<span class="dock-lbl">매체</span></button>
     <button class="icon-btn" data-toggle-widget="w-cam">📷<span class="dock-lbl">화상기</span></button>
@@ -2146,11 +2365,24 @@
         </div>
     <button id="btn-global-undo" class="icon-btn disabled-dim" title="실행취소 (Ctrl+Z)">↩️<span class="dock-lbl">취소</span></button>
     <button id="btn-global-redo" class="icon-btn disabled-dim" title="다시실행 (Ctrl+Y)">↪️<span class="dock-lbl">다시</span></button>
+    <button id="btn-dock-ticker" class="icon-btn active" title="피드백·소통 한 줄 띠 켜기/끄기">📢<span class="dock-lbl">띠</span></button>
     <button id="btn-reset-layout" class="icon-btn">⊞<span class="dock-lbl">배치</span></button>
     <button id="btn-settings" class="icon-btn">⚙️<span class="dock-lbl">설정</span></button>
     <button id="btn-save-lesson" class="icon-btn save-icon">💾<span class="dock-lbl">저장</span></button>
   </div>
 </footer>
+<!-- 9. 안내 다시 살리기 / 새 안내 만들기 모달 -->
+<div id="notice-launcher-modal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="modal-header">
+      <span>📝 안내 다시 살리기 · 새 안내</span>
+      <button id="btn-notice-launcher-close" class="tool-btn" type="button">닫기</button>
+    </div>
+    <div style="font-size:13.5px;color:#475569;font-weight:700;margin-top:4px;">꺼 둔 안내를 고르면 내용 그대로 다시 뜹니다.</div>
+    <div id="notice-restore-list" class="notice-restore-list"></div>
+    <button id="btn-notice-create-new" class="tool-btn active" type="button" style="width:100%;justify-content:center;">➕ 새 안내 만들기</button>
+  </div>
+</div>
 <!-- 설정 모달 (구분 탭 정리 + PIN 확인/복구 안내 + Groq 전사 키) -->
 <div id="modal-settings" class="modal-backdrop">
   <div class="modal-box">
@@ -2450,9 +2682,10 @@
     <div id="stu-pane-cam" style="display:none;flex-direction:column;gap:8px;">
       <input id="scam-peer-id" class="stu-field" autocomplete="off" placeholder="칠판 무선 ID (QR 접속 시 자동 입력)" />
       <video id="scam-video" autoplay playsinline muted style="width:100%;border-radius:10px;background:#0f172a;max-height:260px;"></video>
-      <div style="display:flex;gap:8px;">
-        <button id="btn-scam-start" class="stu-btn success" style="flex:1;">📡 실시간 송출 시작</button>
-        <button id="btn-scam-snap" class="stu-btn secondary" style="flex:1;">📸 스냅샷 전송</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btn-scam-start" class="stu-btn success" style="flex:1;min-width:130px;">📡 실시간 송출 시작</button>
+        <button id="btn-scam-stop" class="stu-btn danger" style="flex:1;min-width:110px;">■ 송출 종료</button>
+        <button id="btn-scam-snap" class="stu-btn secondary" style="flex:1;min-width:120px;">📸 스냅샷 전송</button>
       </div>
       <div id="scam-msg" style="font-size:13px;font-weight:700;color:#0f766e;"></div>
     </div>
@@ -2736,20 +2969,20 @@
     if (W >= 780) {
       const usableW = W - pad * 2 - gap;
       const fullH = Math.max(300, H - pad * 2);
-      const leftW = Math.max(440, Math.round(usableW * 0.56));
+      const leftW = Math.max(420, Math.round(usableW * 0.52));
       const rightX = pad + leftW + gap;
-      const rightW = Math.max(300, W - rightX - pad);
-      const topH = Math.max(165, Math.round((fullH - gap) * 0.34));
+      const rightW = Math.max(320, W - rightX - pad);
+      const topH = Math.max(260, Math.round((fullH - gap) * 0.46));
       const botY = pad + topH + gap;
-      const botH = Math.max(240, fullH - topH - gap);
+      const botH = Math.max(220, fullH - topH - gap);
       boardRect = { x: pad, y: pad, w: leftW, h: fullH };
       noticeRect = { x: rightX, y: pad, w: rightW, h: topH };
       groupsRect = { x: rightX, y: botY, w: rightW, h: botH };
     } else {
       const fw = Math.max(260, W - pad * 2);
-      boardRect = { x: pad, y: pad, w: fw, h: Math.max(220, Math.round(H * 0.48)) };
-      noticeRect = { x: pad, y: pad + 18, w: fw, h: 160 };
-      groupsRect = { x: pad, y: pad + 36, w: fw, h: Math.max(240, Math.round(H * 0.52)) };
+      boardRect = { x: pad, y: pad, w: fw, h: Math.max(220, Math.round(H * 0.45)) };
+      noticeRect = { x: pad, y: pad + 18, w: fw, h: Math.max(240, Math.round(H * 0.42)) };
+      groupsRect = { x: pad, y: pad + 36, w: fw, h: Math.max(240, Math.round(H * 0.50)) };
     }
     return {
       'w-board':      Object.assign({ visible: true,  z: 10, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 85 }, boardRect),
@@ -2779,8 +3012,9 @@
     todayProgress: '',
     noticeText: '1. 활동지 핵심 내용을 정리하세요.\n2. 완료하면 내 이름 카드를 눌러 단계를 표시하세요.',
     noticeItems: [
-      { id: 'w-notice', title: '안내 1', html: '1. 활동지 핵심 내용을 정리하세요.<br>2. 완료하면 내 이름 카드를 눌러 단계를 표시하세요.', fontSize: 16 }
+      { id: 'w-notice', title: '안내 1', html: '1. 활동지 핵심 내용을 정리하세요.<br>2. 완료하면 내 이름 카드를 눌러 단계를 표시하세요.', fontSize: 20 }
     ],
+    tickerEnabled: true,
     customNoticeTemplates: [],
     stageCount: 3,
     studentStageCount: 3,
@@ -3022,6 +3256,7 @@
           state.feedbackPresetsUpgradedV2 = true;
         }
         if (!Array.isArray(state.deletedFeedbackKeys)) state.deletedFeedbackKeys = [];
+        if (typeof state.tickerEnabled !== 'boolean') state.tickerEnabled = true;
         if (!state.extraGroups || typeof state.extraGroups !== 'object') state.extraGroups = {};
         if (!state.pickerMode) state.pickerMode = 'student';
         if (!Number(state.pickerCount) || Number(state.pickerCount) < 1) state.pickerCount = 1;
@@ -3258,10 +3493,12 @@
     const opRange = el.querySelector('.w-op-range');
     if (opRange) opRange.value = String(cfg.opacity == null ? 100 : cfg.opacity);
     if (!cfg.maximized && !cfg.minimized) {
-      cfg.w = Math.min(Math.max(220, cfg.w || 300), Math.max(220, W - 12));
-      cfg.h = Math.min(Math.max(150, cfg.h || 200), Math.max(150, H - 12));
-      cfg.x = Math.max(4, Math.min(cfg.x || 10, Math.max(4, W - 90)));
-      cfg.y = Math.max(4, Math.min(cfg.y || 10, Math.max(4, H - 64)));
+      cfg.w = Math.min(Math.max(240, cfg.w || 300), Math.max(240, W - 8));
+      cfg.h = Math.min(Math.max(160, cfg.h || 200), Math.max(160, H - 8));
+      const maxX = Math.max(4, W - cfg.w - 4);
+      const maxY = Math.max(4, H - cfg.h - 4);
+      cfg.x = Math.max(4, Math.min(cfg.x || 10, maxX));
+      cfg.y = Math.max(4, Math.min(cfg.y || 10, maxY));
       el.style.left = cfg.x + 'px';
       el.style.top = cfg.y + 'px';
       el.style.width = cfg.w + 'px';
@@ -3659,6 +3896,7 @@
     const allDoneFlag = list.length > 0 && doneCnt === list.length;
     document.getElementById('groups-mini-stat').textContent = `${doneCnt}/${list.length}` + (allDoneFlag ? ' 🎉' : '');
     renderFeedbackPresets();
+    if (typeof renderLiveTicker === 'function') renderLiveTicker();
   }
   // === 4. 출결 현황 (사유 프리셋 + 자리비움 + 현황 요약 + 결석·조퇴·자리비움 연동) ===
   const ATT_REASON_PRESETS = ['병원', '몸이 아픔', '집안일', '버스·교통', '늦잠', '체험학습', '기타'];
@@ -3987,7 +4225,7 @@
 
   let commDragFrom = null, commPendingPair = null;
 
-  function sendCommBetween(fromStu, toStu, msg) {
+  function sendCommBetween(fromStu, toStu, msg, isAnon) {
     if (!fromStu || !toStu || !msg) return;
     const fromKey = state.selectedClass + '_' + fromStu;
     const toKey = state.selectedClass + '_' + toStu;
@@ -3999,15 +4237,19 @@
     const toVoc = getVocativeName(toStu);
     const fromName = getShortName(fromStu);
     const toName = getShortName(toStu);
+    const anon = !!isAnon;
     state.commMessages.push({
       id: 'cm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-      text: `💖 ${fromName} → ${toName}: "${toVoc}, ${msg}"`,
+      text: anon ? `💖 익명: "${msg}"` : `💖 ${fromName} → ${toName}: "${toVoc}, ${msg}"`,
+      rawMsg: msg,
+      anonymous: anon,
+      time: new Date().toISOString(),
       fromKey,
       toKey
     });
     persistLocal();
     renderComm();
-    showToast(`💖 ${toVoc}, 따뜻한 마음이 전달됐어요!`);
+    showToast(anon ? '💖 익명 응원이 전달됐어요!' : `💖 ${toVoc}, 따뜻한 마음이 전달됐어요!`);
   }
 
   function openCommPopup(fromStu, toStu) {
@@ -4023,7 +4265,8 @@
       b.className = 'comm-msg-chip';
       b.textContent = `${toVoc}, ${txt}`;
       b.addEventListener('click', () => {
-        sendCommBetween(fromStu, toStu, txt);
+        const anonChk = document.getElementById('comm-popup-anon-chk');
+        sendCommBetween(fromStu, toStu, txt, !!(anonChk && anonChk.checked));
         document.getElementById('comm-send-popup').classList.remove('open');
       });
       chips.appendChild(b);
@@ -4034,7 +4277,8 @@
 
   document.getElementById('btn-comm-popup-send').addEventListener('click', () => {
     const txt = document.getElementById('comm-popup-custom').value.trim();
-    if (commPendingPair && txt) sendCommBetween(commPendingPair.fromStu, commPendingPair.toStu, txt);
+    const anonChk = document.getElementById('comm-popup-anon-chk');
+    if (commPendingPair && txt) sendCommBetween(commPendingPair.fromStu, commPendingPair.toStu, txt, !!(anonChk && anonChk.checked));
     document.getElementById('comm-send-popup').classList.remove('open');
   });
   document.getElementById('btn-comm-popup-close').addEventListener('click', () => {
@@ -4139,6 +4383,116 @@
       box.appendChild(d);
     }
     box.scrollTop = box.scrollHeight;
+    if (typeof renderLiveTicker === 'function') renderLiveTicker();
+  }
+  // === 12. 피드백·소통 한 줄 흘러가기 ===
+  function formatTickerCommText(m) {
+    if (!m) return '';
+    const isAnon = !!(typeof m === 'object' && m.anonymous) || /익명/.test(typeof m === 'string' ? m : (m.text || ''));
+    if (isAnon) {
+      if (typeof m === 'object' && m.rawMsg) return '💬 ' + String(m.rawMsg).trim();
+      const raw = String(typeof m === 'string' ? m : (m.text || '')).trim();
+      const quoted = raw.match(/"([^"]+)"/);
+      if (quoted) return '💬 ' + quoted[1].trim();
+      const cleaned = raw.replace(/^[^:]*:\s*/, '').replace(/익명\s*[:·-]?\s*/g, '').trim();
+      return '💬 ' + (cleaned || raw);
+    }
+    return '💬 ' + String(typeof m === 'string' ? m : (m.text || '')).trim();
+  }
+  function buildLiveTickerItems() {
+    const items = [];
+    const seenBatch = new Set();
+    (state.feedbacks || []).forEach((f, idx) => {
+      if (!f || f.className !== state.selectedClass || f.visibility === 'private') return;
+      if (f.batchId) {
+        if (seenBatch.has(f.batchId)) return;
+        seenBatch.add(f.batchId);
+        const ts = f.time ? Date.parse(f.time) : (1000000 + idx);
+        items.push({
+          source: 'feedback',
+          widgetId: 'w-groups',
+          ts: isNaN(ts) ? (1000000 + idx) : ts,
+          text: `👏 ${f.batchLabel || '일괄'} (${f.batchCount || 1}명): ${f.text || ''}`
+        });
+      } else {
+        const ts = f.time ? Date.parse(f.time) : (1000000 + idx);
+        items.push({
+          source: 'feedback',
+          widgetId: 'w-groups',
+          ts: isNaN(ts) ? (1000000 + idx) : ts,
+          text: `👏 ${f.targetName || ''}: ${f.text || ''}`
+        });
+      }
+    });
+    (state.commMessages || []).forEach((m, idx) => {
+      const text = formatTickerCommText(m);
+      if (!text) return;
+      const ts = (m && typeof m === 'object' && m.time) ? Date.parse(m.time) : (2000000 + idx);
+      items.push({
+        source: 'comm',
+        widgetId: 'w-comm',
+        ts: isNaN(ts) ? (2000000 + idx) : ts,
+        text
+      });
+    });
+    items.sort((a, b) => a.ts - b.ts);
+    return items.slice(-20);
+  }
+  function setTickerEnabled(enabled) {
+    state.tickerEnabled = !!enabled;
+    const bar = document.getElementById('live-ticker-bar');
+    const dockBtn = document.getElementById('btn-dock-ticker');
+    if (bar) bar.classList.toggle('off', !state.tickerEnabled);
+    if (dockBtn) dockBtn.classList.toggle('active', state.tickerEnabled);
+    persistLocal();
+    applyWidgets();
+  }
+  function renderLiveTicker() {
+    const bar = document.getElementById('live-ticker-bar');
+    const track = document.getElementById('live-ticker-track');
+    const dockBtn = document.getElementById('btn-dock-ticker');
+    if (!bar || !track) return;
+    const on = state.tickerEnabled !== false;
+    bar.classList.toggle('off', !on);
+    if (dockBtn) dockBtn.classList.toggle('active', on);
+    const items = buildLiveTickerItems();
+    track.innerHTML = '';
+    if (!items.length) {
+      track.classList.add('static-mode');
+      const empty = document.createElement('span');
+      empty.style.cssText = 'font-size:13px;color:#94a3b8;font-weight:700;';
+      empty.textContent = '피드백이나 소통 메시지가 기록되면 이곳에 시간순으로 흘러갑니다.';
+      track.appendChild(empty);
+      return;
+    }
+    const appendPass = () => {
+      items.forEach(it => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'live-ticker-item ' + (it.source === 'comm' ? 'src-comm' : 'src-fb');
+        b.textContent = it.text;
+        b.addEventListener('click', () => {
+          const cfg = state.widgets[it.widgetId];
+          if (cfg) {
+            cfg.visible = true;
+            cfg.minimized = false;
+            bringToFront(it.widgetId);
+            applyWidgets();
+            persistLocal();
+          }
+        });
+        track.appendChild(b);
+      });
+    };
+    appendPass();
+    if (items.length >= 2) {
+      appendPass();
+      track.classList.remove('static-mode');
+      const dur = Math.max(16, Math.min(60, items.length * 6));
+      track.style.animationDuration = dur + 's';
+    } else {
+      track.classList.add('static-mode');
+    }
   }
   // === 10. QR 연결 ===
   function getAppBaseUrl() {
@@ -4253,20 +4607,94 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       const ctx = new AC();
-      [0, 0.22, 0.44].forEach((delay, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = idx === 2 ? 1046 : 880;
-        gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
-        gain.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + delay + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.2);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + delay);
-        osc.stop(ctx.currentTime + delay + 0.22);
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -10;
+      comp.ratio.value = 6;
+      const master = ctx.createGain();
+      master.gain.value = 0.92;
+      comp.connect(master);
+      master.connect(ctx.destination);
+      const pattern = [
+        { t: 0.00, f: 880, d: 0.22 }, { t: 0.24, f: 1108.7, d: 0.22 }, { t: 0.48, f: 1318.5, d: 0.35 },
+        { t: 0.90, f: 880, d: 0.22 }, { t: 1.14, f: 1108.7, d: 0.22 }, { t: 1.38, f: 1760, d: 0.50 }
+      ];
+      pattern.forEach(n => {
+        ['triangle', 'sine'].forEach((wave, wi) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = wave;
+          osc.frequency.value = wi === 0 ? n.f : n.f * 2;
+          g.gain.setValueAtTime(0.001, ctx.currentTime + n.t);
+          g.gain.exponentialRampToValueAtTime(wi === 0 ? 0.85 : 0.32, ctx.currentTime + n.t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + n.t + n.d);
+          osc.connect(g);
+          g.connect(comp);
+          osc.start(ctx.currentTime + n.t);
+          osc.stop(ctx.currentTime + n.t + n.d + 0.03);
+        });
       });
-      setTimeout(() => { try { ctx.close(); } catch (_) {} }, 1000);
+      setTimeout(() => { try { ctx.close(); } catch (_) {} }, 2200);
+    } catch (_) {}
+  }
+  function playClassroomSfx(kind) {
+    const chk = document.getElementById('chk-timer-sound');
+    if (chk && !chk.checked) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const comp = ctx.createDynamicsCompressor();
+      const master = ctx.createGain();
+      master.gain.value = 0.88;
+      comp.connect(master);
+      master.connect(ctx.destination);
+      const playNote = (t, freq, dur, wave, vol) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = wave || 'triangle';
+        osc.frequency.value = freq;
+        g.gain.setValueAtTime(0.001, ctx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(vol || 0.7, ctx.currentTime + t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + dur);
+        osc.connect(g);
+        g.connect(comp);
+        osc.start(ctx.currentTime + t);
+        osc.stop(ctx.currentTime + t + dur + 0.02);
+      };
+      if (kind === 'fanfare') {
+        [[0,523.25,0.14],[0.14,659.25,0.14],[0.28,783.99,0.14],[0.42,1046.5,0.45],[0.42,659.25,0.45],[0.42,783.99,0.45]]
+          .forEach(([t,f,d]) => playNote(t, f, d, 'sawtooth', 0.45));
+      } else if (kind === 'dingdong') {
+        [[0,523.25,0.22],[0.22,659.25,0.22],[0.44,783.99,0.22],[0.66,1046.5,0.42]]
+          .forEach(([t,f,d]) => playNote(t, f, d, 'sine', 0.75));
+      } else if (kind === 'buzzer') {
+        [[0,150,0.45],[0,158,0.45]].forEach(([t,f,d]) => playNote(t, f, d, 'sawtooth', 0.55));
+      } else if (kind === 'bell') {
+        [[0,1567.98,0.9],[0,3135.96,0.55],[0.02,2349.3,0.45]].forEach(([t,f,d]) => playNote(t, f, d, 'sine', 0.65));
+      } else if (kind === 'drumroll') {
+        for (let i = 0; i < 12; i++) {
+          playNote(i * 0.075, 130 + (i % 2) * 25, 0.06, 'triangle', 0.65);
+        }
+        playNote(0.95, 523.25, 0.35, 'sawtooth', 0.5);
+        playNote(0.95, 783.99, 0.35, 'triangle', 0.5);
+      } else if (kind === 'clap') {
+        const bufSize = Math.floor(ctx.sampleRate * 0.08);
+        const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.25));
+        [0, 0.13, 0.26, 0.39, 0.52, 0.68].forEach(t => {
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const flt = ctx.createBiquadFilter();
+          flt.type = 'bandpass';
+          flt.frequency.value = 1400;
+          const g = ctx.createGain();
+          g.gain.value = 0.85;
+          src.connect(flt); flt.connect(g); g.connect(comp);
+          src.start(ctx.currentTime + t);
+        });
+      }
+      setTimeout(() => { try { ctx.close(); } catch (_) {} }, 1800);
     } catch (_) {}
   }
   function formatTimerKorean(sec) {
@@ -4292,9 +4720,11 @@
     if (bS) bS.classList.toggle('active', timerMode === 'stopwatch');
     const pRow = document.getElementById('timer-preset-row');
     const aRow = document.getElementById('timer-add-row');
+    const sRow = document.getElementById('timer-sub-row');
     const dWrap = document.getElementById('timer-direct-wrap');
     if (pRow) pRow.style.display = timerMode === 'timer' ? 'flex' : 'none';
     if (aRow) aRow.style.display = timerMode === 'timer' ? 'flex' : 'none';
+    if (sRow) sRow.style.display = timerMode === 'timer' ? 'flex' : 'none';
     if (dWrap) dWrap.style.display = timerMode === 'timer' ? 'inline-flex' : 'none';
     document.getElementById('btn-timer-toggle').textContent = timerRunning ? '⏸ 일시정지' : '▶ 시작';
     if (window.__cbRemoteNotify) window.__cbRemoteNotify();
@@ -4401,16 +4831,17 @@
     win.dataset.bound = '1';
     const id = win.id;
     win.addEventListener('pointerdown', () => bringToFront(id));
-    const dragEl = win.querySelector('.w-pill-drag');
+    const dragEl = win.querySelector('.w-float-bar') || win.querySelector('.w-pill-drag');
     if (dragEl) {
       dragEl.addEventListener('pointerdown', (e) => {
         if (e.button === 2) return;
+        if (e.target && e.target.closest('button, input, select, a, .w-pill-group')) return;
         const cfg = state.widgets[id];
         if (!cfg || cfg.maximized || cfg.pinned) return;
         e.preventDefault();
         bringToFront(id);
         const sx = e.clientX, sy = e.clientY, ox = cfg.x, oy = cfg.y;
-        dragEl.setPointerCapture(e.pointerId);
+        try { dragEl.setPointerCapture(e.pointerId); } catch (_) {}
         const onM = (ev) => {
           const cur = state.widgets[id];
           if (!cur) return;
@@ -4419,6 +4850,7 @@
         const onU = () => {
           dragEl.removeEventListener('pointermove', onM);
           dragEl.removeEventListener('pointerup', onU);
+          dragEl.removeEventListener('pointercancel', onU);
           const cur = state.widgets[id];
           if (cur && (Math.abs(cur.x - ox) > 2 || Math.abs(cur.y - oy) > 2) && window.__cbPushUndo) {
             const nx = cur.x, ny = cur.y;
@@ -4432,6 +4864,7 @@
         };
         dragEl.addEventListener('pointermove', onM);
         dragEl.addEventListener('pointerup', onU);
+        dragEl.addEventListener('pointercancel', onU);
       });
     }
     const rz = win.querySelector('.resize-handle');
@@ -6114,12 +6547,73 @@
       camZoom = Number(e.target.value) / 100;
       applyCamVideoTransform();
     });
+    let camPeerUrl = '', camActiveCall = null, camBlackTimer = null, camBlackPoll = null, camFillCover = false;
+    function syncCamFitUI() {
+      const wCam = document.getElementById('w-cam');
+      const dBtn = document.getElementById('btn-cam-fit-drawer');
+      const fBtn = document.getElementById('btn-cam-fit-float');
+      if (wCam) wCam.classList.toggle('cam-fill-cover', !!camFillCover);
+      if (dBtn) {
+        dBtn.textContent = camFillCover ? '📐 꽉 채우기' : '📐 비율 유지';
+        dBtn.classList.toggle('active', !!camFillCover);
+      }
+      if (fBtn) fBtn.textContent = camFillCover ? '📐 비율 유지' : '📐 넓히기';
+    }
+    const toggleCamFit = () => { camFillCover = !camFillCover; syncCamFitUI(); };
+    const camFitD = document.getElementById('btn-cam-fit-drawer');
+    const camFitF = document.getElementById('btn-cam-fit-float');
+    if (camFitD) camFitD.addEventListener('click', toggleCamFit);
+    if (camFitF) camFitF.addEventListener('click', toggleCamFit);
+    syncCamFitUI();
+    function checkVideoFrameRendered(videoEl) {
+      if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) return false;
+      try {
+        const cv = document.createElement('canvas');
+        cv.width = 16; cv.height = 16;
+        const g = cv.getContext('2d');
+        g.drawImage(videoEl, 0, 0, 16, 16);
+        const data = g.getImageData(0, 0, 16, 16).data;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i] > 10 || data[i + 1] > 10 || data[i + 2] > 10) return true;
+        }
+        return false;
+      } catch (_) {
+        return videoEl.videoWidth > 0 && videoEl.videoHeight > 0;
+      }
+    }
+    function setCamConnectedUI(connected) {
+      const wCam = document.getElementById('w-cam');
+      const panel = document.getElementById('cam-peer-panel');
+      const qrEl = document.getElementById('cam-peer-qr');
+      const hintEl = document.getElementById('cam-black-hint');
+      if (wCam) wCam.classList.toggle('cam-connected', !!connected);
+      if (connected) {
+        if (hintEl) hintEl.classList.remove('show');
+        if (panel) panel.style.display = 'none';
+        if (qrEl) qrEl.removeAttribute('src');
+        if (state.widgets['w-cam']) {
+          state.widgets['w-cam'].toolsOpen = false;
+          applyWidgetGeom('w-cam');
+        }
+      } else {
+        if (panel) panel.style.display = 'block';
+        if (camPeerUrl && qrEl) renderQrLocal('cam-peer-qr', camPeerUrl, 120);
+      }
+    }
     document.getElementById('btn-cam-peer').addEventListener('click', () => {
       const panel = document.getElementById('cam-peer-panel');
       const statusEl = document.getElementById('cam-peer-status');
+      const hintEl = document.getElementById('cam-black-hint');
       panel.style.display = 'block';
+      if (hintEl) hintEl.classList.remove('show');
       if (typeof window.Peer !== 'function') {
         statusEl.textContent = 'PeerJS 라이브러리가 아직 로드되지 않았습니다.';
+        return;
+      }
+      if (peerHost && !peerHost.destroyed && camPeerUrl) {
+        if (peerHost.disconnected) { try { peerHost.reconnect(); } catch (_) {} }
+        statusEl.textContent = '📡 무선 대기 중 — 같은 QR로 다시 연결할 수 있습니다.';
+        renderQrLocal('cam-peer-qr', camPeerUrl, 120);
         return;
       }
       if (peerHost) { try { peerHost.destroy(); } catch (_) {} }
@@ -6131,20 +6625,75 @@
         const sep = base.includes('?') ? '&' : '?';
         const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
         const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
-        const url = `${base}${sep}mode=cam&peer=${encodeURIComponent(id)}&cls=${encodeURIComponent(state.selectedClass)}${gasParam}${tokenParam}`;
+        camPeerUrl = `${base}${sep}mode=cam&peer=${encodeURIComponent(id)}&cls=${encodeURIComponent(state.selectedClass)}${gasParam}${tokenParam}`;
         statusEl.textContent = '📡 무선 대기 중 — 휴대폰으로 아래 QR을 찍어 연결하세요.';
-        renderQrLocal('cam-peer-qr', url, 120);
+        renderQrLocal('cam-peer-qr', camPeerUrl, 120);
+      });
+      peerHost.on('disconnected', () => {
+        if (peerHost && !peerHost.destroyed) { try { peerHost.reconnect(); } catch (_) {} }
       });
       peerHost.on('call', (call) => {
+        if (camActiveCall && camActiveCall !== call) { try { camActiveCall.close(); } catch (_) {} }
+        camActiveCall = call;
         call.answer();
+        const handleDisconnect = () => {
+          if (camActiveCall !== call) return;
+          clearTimeout(camBlackTimer);
+          clearInterval(camBlackPoll); camBlackPoll = null;
+          camActiveCall = null;
+          const v = document.getElementById('cam-video');
+          if (v) v.srcObject = null;
+          if (hintEl) hintEl.classList.remove('show');
+          setCamConnectedUI(false);
+          statusEl.textContent = '📡 연결이 끊겼습니다. 같은 QR로 다시 연결 대기 중...';
+        };
+        call.on('close', handleDisconnect);
+        call.on('error', handleDisconnect);
+        if (call.peerConnection) {
+          call.peerConnection.addEventListener('iceconnectionstatechange', () => {
+            const st = call.peerConnection.iceConnectionState;
+            if (st === 'disconnected' || st === 'failed' || st === 'closed') handleDisconnect();
+          });
+        }
         call.on('stream', (remoteStream) => {
-          document.getElementById('cam-video').srcObject = remoteStream;
+          const vid = document.getElementById('cam-video');
+          vid.srcObject = remoteStream;
+          try { vid.play().catch(() => {}); } catch (_) {}
           applyCamVideoTransform();
-          statusEl.textContent = '✅ 휴대폰 무선 실물화상기 연결됨!';
-          panel.style.display = 'none';
-          const qrEl = document.getElementById('cam-peer-qr');
-          if (qrEl) qrEl.removeAttribute('src');
-          showToast('📡 무선 실물화상기 연결 완료');
+          statusEl.textContent = '📡 영상 수신 확인 중...';
+          remoteStream.getVideoTracks().forEach(t => t.addEventListener('ended', handleDisconnect));
+          clearTimeout(camBlackTimer);
+          clearInterval(camBlackPoll); camBlackPoll = null;
+          let confirmed = false;
+          const verifyRendered = () => {
+            if (confirmed || camActiveCall !== call) return;
+            if (checkVideoFrameRendered(vid)) {
+              confirmed = true;
+              clearTimeout(camBlackTimer);
+              clearInterval(camBlackPoll); camBlackPoll = null;
+              if (hintEl) hintEl.classList.remove('show');
+              statusEl.textContent = '✅ 무선 실물화상기 송출 중!';
+              setCamConnectedUI(true);
+              showToast('📡 무선 실물화상기 송출 중');
+            }
+          };
+          vid.addEventListener('loadeddata', verifyRendered, { once: true });
+          vid.addEventListener('playing', verifyRendered, { once: true });
+          setTimeout(verifyRendered, 600);
+          camBlackTimer = setTimeout(() => {
+            if (!confirmed && camActiveCall === call) {
+              if (checkVideoFrameRendered(vid)) {
+                verifyRendered();
+              } else {
+                if (hintEl) hintEl.classList.add('show');
+                statusEl.textContent = '⚠️ 검은 화면입니다. 카메라가 다른 탭에서 사용 중일 수 있어요.';
+                camBlackPoll = setInterval(() => {
+                  if (confirmed || camActiveCall !== call) { clearInterval(camBlackPoll); camBlackPoll = null; return; }
+                  if (checkVideoFrameRendered(vid)) verifyRendered();
+                }, 1000);
+              }
+            }
+          }, 2600);
         });
       });
       peerHost.on('error', (err) => {
@@ -6639,17 +7188,73 @@
     });
 
     if (GAS_PARAMS.peer) document.getElementById('scam-peer-id').value = GAS_PARAMS.peer;
-    let scamStream = null, scamPeer = null;
+    let scamStream = null, scamPeer = null, scamCall = null, scamPollTimer = null;
+    function stopPhoneDoccam(showMsg) {
+      clearInterval(scamPollTimer); scamPollTimer = null;
+      if (scamCall) { try { scamCall.close(); } catch (_) {} scamCall = null; }
+      if (scamPeer) { try { scamPeer.destroy(); } catch (_) {} scamPeer = null; }
+      if (scamStream) { try { scamStream.getTracks().forEach(t => t.stop()); } catch (_) {} scamStream = null; }
+      const sv = document.getElementById('scam-video');
+      if (sv) sv.srcObject = null;
+      if (showMsg) setMobMsg('scam-msg', '■ 영상 송출을 종료했습니다. 다시 연결하려면 [실시간 송출 시작]을 누르세요.', false);
+    }
+    const scamStopBtn = document.getElementById('btn-scam-stop');
+    if (scamStopBtn) scamStopBtn.addEventListener('click', () => stopPhoneDoccam(true));
     document.getElementById('btn-scam-start').addEventListener('click', async () => {
       const targetPeer = document.getElementById('scam-peer-id').value.trim();
+      const sv = document.getElementById('scam-video');
       try {
+        stopPhoneDoccam(false);
+        setMobMsg('scam-msg', '📡 카메라 연결 중... 영상을 확인하고 있습니다.', false);
         scamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-        document.getElementById('scam-video').srcObject = scamStream;
+        sv.srcObject = scamStream;
+        try { await sv.play(); } catch (_) {}
+        const hasVisibleFrame = () => {
+          if (!sv.videoWidth || !sv.videoHeight) return false;
+          try {
+            const c = document.createElement('canvas'); c.width = 16; c.height = 16;
+            const g = c.getContext('2d'); g.drawImage(sv, 0, 0, 16, 16);
+            const d = g.getImageData(0, 0, 16, 16).data;
+            for (let i = 0; i < d.length; i += 4) if (d[i] > 10 || d[i + 1] > 10 || d[i + 2] > 10) return true;
+            return false;
+          } catch (_) { return sv.videoWidth > 0; }
+        };
+        let peerOpened = false, confirmed = false;
+        const confirmStreaming = () => {
+          if (confirmed) return;
+          if (hasVisibleFrame()) {
+            confirmed = true;
+            clearInterval(scamPollTimer); scamPollTimer = null;
+            setMobMsg('scam-msg', peerOpened ? '✅ 칠판으로 실시간 영상 송출 중!' : '✅ 카메라 영상 확인됨', false);
+          }
+        };
+        sv.addEventListener('loadeddata', confirmStreaming, { once: true });
+        sv.addEventListener('playing', confirmStreaming, { once: true });
         if (targetPeer && typeof window.Peer === 'function') {
           scamPeer = new window.Peer();
-          scamPeer.on('open', () => { scamPeer.call(targetPeer, scamStream); setMobMsg('scam-msg', '✅ 칠판으로 실시간 영상 송출 중!', false); });
-        } else { setMobMsg('scam-msg', '카메라 켜짐', false); }
-      } catch (_) { setMobMsg('scam-msg', '카메라 권한을 허용해 주세요.', true); }
+          scamPeer.on('open', () => {
+            peerOpened = true;
+            scamCall = scamPeer.call(targetPeer, scamStream);
+            confirmStreaming();
+          });
+          scamPeer.on('error', () => {
+            setMobMsg('scam-msg', '⚠️ 칠판 연결이 끊겼습니다. 같은 QR로 다시 눌러 연결해 주세요.', true);
+          });
+        }
+        setTimeout(() => {
+          if (!confirmed && scamStream) {
+            if (hasVisibleFrame()) {
+              confirmStreaming();
+            } else {
+              setMobMsg('scam-msg', '⚠️ 검은 화면입니다. 카메라가 다른 탭에서 사용 중일 수 있어요.', true);
+              scamPollTimer = setInterval(() => {
+                if (confirmed || !scamStream) { clearInterval(scamPollTimer); scamPollTimer = null; return; }
+                if (hasVisibleFrame()) confirmStreaming();
+              }, 1000);
+            }
+          }
+        }, 2500);
+      } catch (_) { setMobMsg('scam-msg', '카메라 권한을 허용해 주세요. (다른 탭에서 카메라가 사용 중일 수 있어요)', true); }
     });
     document.getElementById('btn-scam-snap').addEventListener('click', () => {
       const v = document.getElementById('scam-video');
@@ -7391,7 +7996,7 @@
         }
       }
       if (!state.widgets[item.id]) {
-        state.widgets[item.id] = { visible: true, x: 460 + idx * 24, y: 10 + idx * 24, w: 300, h: 170, z: 12 + idx, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 85 };
+        state.widgets[item.id] = { visible: true, x: 420 + idx * 24, y: 12 + idx * 24, w: 440, h: 280, z: 12 + idx, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 85 };
       }
     });
     syncPrimaryNoticeText();
@@ -7401,14 +8006,14 @@
     const nextNum = state.noticeItems.length + 1;
     const newId = 'w-notice-' + Date.now().toString(36) + '_' + nextNum;
     const offset = (state.noticeItems.length % 6) * 26;
-    const item = { id: newId, title: '안내 ' + nextNum, html: '', fontSize: 16 };
+    const item = { id: newId, title: '안내 ' + nextNum, html: '', fontSize: 20 };
     state.noticeItems.push(item);
     state.widgets[newId] = {
       visible: true,
-      x: 460 + offset,
-      y: 24 + offset,
-      w: 310,
-      h: 185,
+      x: 420 + offset,
+      y: 20 + offset,
+      w: 440,
+      h: 280,
       z: 20,
       maximized: false,
       toolsOpen: true,
@@ -7422,7 +8027,66 @@
     persistLocal();
     showToast(`📝 새 안내(${item.title}) 추가됨`);
   }
-  document.getElementById('btn-dock-add-notice').addEventListener('click', addNewNoticeWidget);
+  function restoreNoticeWidget(noticeId) {
+    const item = (state.noticeItems || []).find(it => it.id === noticeId);
+    if (!item) return;
+    if (!document.getElementById(item.id)) createDynamicNoticeSection(item);
+    if (!state.widgets[item.id]) {
+      state.widgets[item.id] = { visible: true, x: 420, y: 20, w: 440, h: 280, z: 20, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 85 };
+    } else {
+      state.widgets[item.id].visible = true;
+      state.widgets[item.id].minimized = false;
+    }
+    const el = document.getElementById(item.id);
+    const ed = el && el.querySelector('.notice-editor');
+    if (ed) {
+      ed.innerHTML = item.html || '';
+      ed.style.fontSize = (item.fontSize || 20) + 'px';
+    }
+    bringToFront(item.id);
+    applyWidgets();
+    persistLocal();
+    showToast(`📝 ${item.title || '안내'}를 다시 띄웠습니다.`);
+  }
+  function openNoticeLauncherModal() {
+    const modal = document.getElementById('notice-launcher-modal');
+    const listEl = document.getElementById('notice-restore-list');
+    if (!modal || !listEl) { addNewNoticeWidget(); return; }
+    const closed = (state.noticeItems || []).filter(it => {
+      const cfg = state.widgets[it.id];
+      return !cfg || !cfg.visible || !!cfg.minimized;
+    });
+    listEl.innerHTML = '';
+    if (!closed.length) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'padding:12px;border-radius:10px;background:#f8fafc;color:#64748b;font-size:13.5px;text-align:center;';
+      empty.textContent = '꺼 두거나 접어 둔 안내가 없습니다. 아래 버튼으로 새 안내를 만드세요.';
+      listEl.appendChild(empty);
+    } else {
+      closed.forEach((item, idx) => {
+        const cfg = state.widgets[item.id];
+        const statusTag = (cfg && cfg.visible && cfg.minimized) ? ' (접힘)' : ' (꺼짐)';
+        const plain = String(item.html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'notice-restore-item';
+        btn.innerHTML = `<span class="notice-restore-title">📋 ${escHtml(item.title || ('안내 ' + (idx + 1)))}${statusTag}</span><span class="notice-restore-prev">${escHtml(plain ? plain.slice(0, 60) : '(내용 없음)')}</span>`;
+        btn.addEventListener('click', () => {
+          restoreNoticeWidget(item.id);
+          modal.classList.remove('open');
+        });
+        listEl.appendChild(btn);
+      });
+    }
+    modal.classList.add('open');
+  }
+  document.getElementById('btn-dock-add-notice').addEventListener('click', openNoticeLauncherModal);
+  const nlClose = document.getElementById('btn-notice-launcher-close');
+  const nlModal = document.getElementById('notice-launcher-modal');
+  const nlNew = document.getElementById('btn-notice-create-new');
+  if (nlClose && nlModal) nlClose.addEventListener('click', () => nlModal.classList.remove('open'));
+  if (nlModal) nlModal.addEventListener('click', (e) => { if (e.target === nlModal) nlModal.classList.remove('open'); });
+  if (nlNew && nlModal) nlNew.addEventListener('click', () => { nlModal.classList.remove('open'); addNewNoticeWidget(); });
   syncNoticeWidgetsFromState();
   const stuStageSel = document.getElementById('student-stage-count-select');
   const grpStageSel = document.getElementById('group-stage-count-select');
@@ -7848,10 +8512,28 @@
     showToast(`⏱️ 타이머 ${m}분 ${s}초 설정`);
   });
   document.querySelectorAll('[data-add-sec]').forEach(b => b.addEventListener('click', () => {
+    if (timerMode !== 'timer') return;
     const add = Number(b.dataset.addSec || 0);
+    const prevSec = timerSec;
     timerSec = Math.max(0, timerSec + add);
+    if (timerRunning && prevSec > 0 && timerSec === 0) {
+      timerRunning = false;
+      clearInterval(timerInterval);
+      renderTimer();
+      playTimerBeep();
+      showToast('⏰ 타이머 종료!');
+      return;
+    }
     renderTimer();
   }));
+  document.querySelectorAll('[data-sfx]').forEach(b => b.addEventListener('click', () => {
+    playClassroomSfx(b.dataset.sfx);
+  }));
+  const tglBarBtn = document.getElementById('btn-ticker-toggle');
+  const tglDockBtn = document.getElementById('btn-dock-ticker');
+  if (tglBarBtn) tglBarBtn.addEventListener('click', () => setTickerEnabled(false));
+  if (tglDockBtn) tglDockBtn.addEventListener('click', () => setTickerEnabled(state.tickerEnabled === false));
+  window.addEventListener('resize', () => { applyWidgets(); });
   document.getElementById('btn-timer-reset').addEventListener('click', () => {
     timerRunning = false; clearInterval(timerInterval);
     if (timerMode === 'stopwatch') {
@@ -8401,11 +9083,16 @@
   });
   document.getElementById('btn-comm-send').addEventListener('click', () => {
     const inp = document.getElementById('comm-msg-input');
+    const anonChk = document.getElementById('comm-anon-chk');
     const txt = inp.value.trim();
     if (!txt) return;
+    const anon = !!(anonChk && anonChk.checked);
     state.commMessages.push({
       id: 'cm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-      text: `선생님 → ${state.selectedClass}: "${txt}"`
+      text: anon ? `💬 익명: "${txt}"` : `선생님 → ${state.selectedClass}: "${txt}"`,
+      rawMsg: txt,
+      anonymous: anon,
+      time: new Date().toISOString()
     });
     inp.value = '';
     persistLocal(); renderComm();
