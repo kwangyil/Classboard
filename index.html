@@ -358,9 +358,10 @@
     padding: 10px;
   }
   .timer-digits {
-    font-size: 44px;
+    font-size: 36px;
     font-weight: 900;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
     color: #0f172a;
     background: #f1f5f9;
     padding: 8px 18px;
@@ -625,7 +626,7 @@
 .stu-chip { font-size: calc(12.5px * var(--w-scale)); padding: calc(7px * var(--w-scale)) calc(8px * var(--w-scale)); }
 .att-card { font-size: 12px; }
 .att-pill { font-size: calc(10.5px * var(--w-scale)); }
-.timer-digits { font-size: calc(42px * var(--w-scale)); }
+.timer-digits { font-size: calc(34px * var(--w-scale)); }
 .picker-name { font-size: calc(28px * var(--w-scale)); }
 .poll-touch-btn { font-size: calc(14.5px * var(--w-scale)); min-height: calc(50px * var(--w-scale)); }
 .info-card { font-size: calc(12.5px * var(--w-scale)); }
@@ -917,7 +918,7 @@
 .timer-digits.warn-30 { color: #d97706 !important; border-color: #f59e0b !important; background: #fffbeb !important; }
 .timer-digits.warn-10 { color: #dc2626 !important; border-color: #ef4444 !important; background: #fef2f2 !important; animation: cbPulse 0.9s infinite; }
 @keyframes cbPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
-#w-timer.maximized .timer-digits { font-size: clamp(68px, 16vw, 176px) !important; padding: 20px 38px; border-radius: 22px; }
+#w-timer.maximized .timer-digits { font-size: clamp(48px, 11vw, 136px) !important; padding: 20px 38px; border-radius: 22px; }
 #w-timer.maximized .timer-box { gap: 18px; }
 .timer-preset-row { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
 /* 7. 뽑기 고도화 */
@@ -1554,7 +1555,7 @@
     </div>
     <div class="widget-body">
       <div class="timer-box">
-        <div id="timer-digits" class="timer-digits">03:00</div>
+        <div id="timer-digits" class="timer-digits">3분 00초</div>
         <div id="timer-preset-row" class="timer-preset-row">
           <button class="tool-btn" data-set-sec="60">1분</button>
           <button class="tool-btn" data-set-sec="180">3분</button>
@@ -1718,7 +1719,7 @@
         <option value="private">🔒 비공개 관찰 메모</option>
       </select>
       <span class="tool-btn" style="cursor:default;background:#f1f5f9;">🤖 전사: Gemini 자동</span>
-      <span id="voice-autosync-badge" style="font-size:11px;font-weight:700;color:#0369a1;">☁️ 학생음성 자동수합</span>
+      <button id="voice-autosync-badge" type="button" class="tool-btn" style="font-size:11px;font-weight:700;color:#0369a1;" title="눌러서 학생 음성 목록 즉시 새로고침">☁️ 학생음성 자동수합</button>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
     </div>
     <div class="widget-body" style="display:flex;flex-direction:column;overflow:hidden;">
@@ -1838,9 +1839,9 @@
           <div id="cam-peer-status" style="font-weight:800;color:#0f766e;">무선 수신 대기 중...</div>
           <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
             <img id="cam-peer-qr" alt="무선 화상기 QR" style="width:96px;height:96px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;" />
-            <div style="flex:1;word-break:break-all;font-size:11px;color:#475569;">
+            <div style="flex:1;font-size:11.5px;color:#475569;line-height:1.45;">
               <div>휴대폰으로 QR을 찍으면 실시간 카메라 영상이 이곳에 연결됩니다.</div>
-              <div id="cam-peer-url" style="margin-top:4px;"></div>
+              <div style="margin-top:4px;color:#0f766e;font-weight:700;">🔒 연결이 완료되면 이 패널과 QR은 자동으로 닫힙니다.</div>
             </div>
           </div>
         </div>
@@ -1995,7 +1996,7 @@
         </div>
         <div class="info-card" style="display:flex;flex-direction:column;gap:6px;">
           <label style="font-weight:800;font-size:13px;">🔑 백엔드 API 토큰 (CLASSBOARD_API_TOKEN)</label>
-          <input id="setting-api-token" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="code-preview" style="-webkit-text-security: disc; min-height:36px;" placeholder="Apps Script 스크립트 속성에 설정한 비밀 토큰" />
+          <input id="setting-api-token" type="password" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" class="code-preview" style="min-height:36px;" placeholder="Apps Script 스크립트 속성에 설정한 비밀 토큰" />
         </div>
         <div class="info-card" style="display:flex;flex-direction:column;gap:6px;">
           <div style="font-weight:800;font-size:13px;">🎙️ 음성 전사 API 키 (무료)</div>
@@ -2004,7 +2005,7 @@
               <option value="gemini">Gemini (기본)</option><option value="groq">Groq Whisper</option>
               <option value="none">사용 안 함 (원본 보관만)</option>
             </select>
-            <input id="setting-stt-key" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="tool-btn" style="-webkit-text-security: disc; flex:1;min-width:160px;text-align:left;" placeholder="전사 API 키" />
+            <input id="setting-stt-key" type="password" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" class="tool-btn" style="flex:1;min-width:160px;text-align:left;" placeholder="전사 API 키" />
           </div>
         </div>
       </div>
@@ -2204,7 +2205,7 @@
         <div class="rem-card">
           <div class="rem-card-title">
             <span>⏱️ 타이머</span>
-            <span id="rem-timer-big" style="color:#0f172a;font-size:14px;font-weight:900;">⏱ 03:00</span>
+            <span id="rem-timer-big" style="color:#0f172a;font-size:14px;font-weight:900;">⏱ 3분 00초</span>
           </div>
           <div class="rem-row">
             <button id="btn-rem-timer-toggle" type="button" class="rem-btn lg success" data-rem-cmd="timer_toggle" style="flex:1.5;" disabled>▶ 시작</button>
@@ -2260,11 +2261,10 @@
       <input id="sv-no" class="stu-field" autocomplete="off" inputmode="numeric" placeholder="학번 4자리 (필수 · 예: 2801) *" />
       <input id="sv-name" class="stu-field" autocomplete="off" placeholder="이름 (필수) *" />
       <div style="display:flex;gap:8px;">
-        <button id="btn-sv-rec" class="stu-btn success" style="flex:1;">● 녹음 + 받아쓰기</button>
-        <button id="btn-sv-stop" class="stu-btn danger" style="flex:1;">■ 중지</button>
+        <button id="btn-sv-rec" class="stu-btn success" style="flex:1;">● 녹음 시작</button>
+        <button id="btn-sv-stop" class="stu-btn danger" style="flex:1;" disabled>■ 중지</button>
       </div>
       <audio id="sv-player" controls style="width:100%;display:none;"></audio>
-      <textarea id="sv-memo" class="stu-field" autocomplete="off" rows="3" placeholder="자동 받아쓰기 결과 (전송 전 1초 확인·수정 가능)"></textarea>
       <button id="btn-sv-send" class="stu-btn">🎙️ 음성 제출하기</button>
       <div id="sv-msg" style="font-size:13px;font-weight:700;color:#0f766e;"></div>
       <button id="btn-sv-reset" class="stu-btn secondary" style="display:none;">🔄 다른 친구/모둠 제출하기 (초기화)</button>
@@ -2621,12 +2621,12 @@
     pastSessions: [],
     gasUrl: GAS_PARAMS.gas || localStorage.getItem('cb_v4_gas_url') || DEFAULT_GAS_URL,
     apiToken: GAS_PARAMS.token || localStorage.getItem('cb_v4_api_token') || '',
-    sttProvider: GAS_PARAMS.stt || localStorage.getItem('cb_v4_stt_provider') || 'gemini',
+    sttProvider: (['student', 'poll', 'voice', 'cam', 'media'].includes(String(GAS_PARAMS.mode || '').toLowerCase())) ? 'none' : (GAS_PARAMS.stt || localStorage.getItem('cb_v4_stt_provider') || 'gemini'),
     deletedVoiceKeys: [],
     savedQrUrls: [],
     qrCustomUrl: '',
     savedLayouts: [],
-    sttApiKey: GAS_PARAMS.sttkey || localStorage.getItem('cb_v4_stt_key') || '',
+    sttApiKey: (['student', 'poll', 'voice', 'cam', 'media'].includes(String(GAS_PARAMS.mode || '').toLowerCase())) ? '' : (GAS_PARAMS.sttkey || localStorage.getItem('cb_v4_stt_key') || ''),
     rosters: JSON.parse(JSON.stringify(DEFAULT_ROSTERS)),
     classLayouts: {},
     classStates: {},
@@ -2869,9 +2869,18 @@
           hashStripped = true;
         }
       } catch (_) {}
+      const isStudentOnlyUrlMode = ['student', 'poll', 'voice', 'cam', 'media'].includes(urlMode);
       if (GAS_PARAMS.gas) { state.gasUrl = GAS_PARAMS.gas; localStorage.setItem('cb_v4_gas_url', state.gasUrl); }
       if (GAS_PARAMS.token) { state.apiToken = GAS_PARAMS.token; localStorage.setItem('cb_v4_api_token', state.apiToken); }
-      if (GAS_PARAMS.sttkey) { state.sttApiKey = GAS_PARAMS.sttkey; state.sttProvider = GAS_PARAMS.stt || 'gemini'; localStorage.setItem('cb_v4_stt_key', state.sttApiKey); localStorage.setItem('cb_v4_stt_provider', state.sttProvider); }
+      if (isStudentOnlyUrlMode) {
+        state.sttApiKey = '';
+        state.sttProvider = 'none';
+      } else if (GAS_PARAMS.sttkey) {
+        state.sttApiKey = GAS_PARAMS.sttkey;
+        state.sttProvider = GAS_PARAMS.stt || 'gemini';
+        localStorage.setItem('cb_v4_stt_key', state.sttApiKey);
+        localStorage.setItem('cb_v4_stt_provider', state.sttProvider);
+      }
       try {
         if (window.history && window.history.replaceState && (window.location.search || hashStripped)) {
           const cleanSp = new URLSearchParams(window.location.search || '');
@@ -3535,9 +3544,16 @@
     });
     if (multiBar) multiBar.style.display = (state.pollMulti && pollMultiSelected.size) ? 'block' : 'none';
   }
-  // === 8. 음성 기록 (학생 연결 + 즉시 목록 + 삭제) ===
+  // === 8. 음성 기록 (학생 연결 + 즉시 목록 + 교사 쪽 전사 + 삭제) ===
+  function extractDriveFileId(url) {
+    const m = String(url || '').match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url || '').match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    return m ? m[1] : '';
+  }
   function makeVoiceSig(v) {
-    return `${v.targetName || ''}|${v.text || ''}|${v.driveUrl || ''}`;
+    if (v && v.remoteId) return 'rid:' + String(v.remoteId);
+    const fid = (v && v.fileId) || extractDriveFileId(v && v.driveUrl);
+    if (fid) return 'fid:' + fid;
+    return `${(v && v.targetName) || ''}|${(v && v.text) || ''}|${(v && v.driveUrl) || ''}`;
   }
   function refreshVoiceStudentSelect() {
     const sel = document.getElementById('voice-student-select');
@@ -3564,13 +3580,36 @@
       const d = document.createElement('div');
       d.className = 'info-card voice-item-row';
       const targetTag = v.targetName ? ` · <b>${escHtml(v.targetName)}</b>` : '';
+      const groupTag = v.groupName ? ` · ${escHtml(v.groupName)}` : '';
+      const fid = v.fileId || extractDriveFileId(v.driveUrl);
+      const isUntranscribed = !v.text || v.text.includes('확인필요') || v.text === '(음성)' || v.text.endsWith('(음성)');
+      const trBtnLabel = v.transcribing ? '⏳ 전사 중...' : (isUntranscribed ? '🤖 전사하기' : '🔄 다시 전사');
+      const actionLinks =
+        `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;">` +
+        (fid ? `<button type="button" class="tool-btn voice-play-btn" style="height:22px;padding:0 7px;font-size:11px;">▶ 듣기</button>` : '') +
+        (fid ? `<button type="button" class="tool-btn voice-stt-btn" style="height:22px;padding:0 7px;font-size:11px;"${v.transcribing ? ' disabled' : ''}>${trBtnLabel}</button>` : '') +
+        (v.driveUrl ? `<a href="${escHtml(v.driveUrl)}" target="_blank" style="font-size:11.5px;color:#2563eb;">🔗 드라이브</a>` : '') +
+        `</div>`;
       d.innerHTML =
         `<div style="flex:1;">` +
-        `<div style="font-size:11px;color:#475569;margin-bottom:2px;">[${v.scope === 'private' ? '🔒비공개' : '📢공개'} · ${escHtml(v.ai || 'groq')}${targetTag}]</div>` +
-        `<div style="font-weight:700;word-break:break-word;">${escHtml(v.text || '(음성)')}</div>` +
-        (v.driveUrl ? `<a href="${escHtml(v.driveUrl)}" target="_blank" style="font-size:11.5px;color:#2563eb;">🔗 드라이브 음성 열기</a>` : '') +
+        `<div style="font-size:11px;color:#475569;margin-bottom:2px;">[${v.scope === 'private' ? '🔒비공개' : '📢공개'} · ${escHtml(v.ai || 'student')}${groupTag}${targetTag}]</div>` +
+        `<div style="font-weight:700;word-break:break-word;">${escHtml(v.transcribing ? '🤖 교사 기기에서 전사 중...' : (v.text || '(음성)'))}</div>` +
+        (v.transcribeErr ? `<div style="font-size:11px;color:#dc2626;margin-top:2px;">⚠️ ${escHtml(v.transcribeErr)}</div>` : '') +
+        actionLinks +
         `</div>` +
         `<button class="voice-del-btn" title="음성 기록 삭제">×</button>`;
+      const playBtn = d.querySelector('.voice-play-btn');
+      if (playBtn && fid) {
+        playBtn.addEventListener('click', () => {
+          if (typeof playRemoteVoiceItem === 'function') playRemoteVoiceItem(v, fid);
+        });
+      }
+      const sttBtn = d.querySelector('.voice-stt-btn');
+      if (sttBtn && fid) {
+        sttBtn.addEventListener('click', () => {
+          if (typeof transcribeStudentVoiceItem === 'function') transcribeStudentVoiceItem(v, true);
+        });
+      }
       d.querySelector('.voice-del-btn').addEventListener('click', () => {
         const removed = state.voiceNotes.splice(i, 1)[0];
         if (removed) {
@@ -3899,12 +3938,16 @@
       setTimeout(() => { try { ctx.close(); } catch (_) {} }, 1000);
     } catch (_) {}
   }
+  function formatTimerKorean(sec) {
+    const v = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(v / 60);
+    const s = String(v % 60).padStart(2, '0');
+    return `${m}분 ${s}초`;
+  }
   function renderTimer() {
     const val = timerMode === 'stopwatch' ? swSec : timerSec;
-    const m = String(Math.floor(Math.max(0, val) / 60)).padStart(2, '0');
-    const s = String(Math.max(0, val) % 60).padStart(2, '0');
     const dig = document.getElementById('timer-digits');
-    dig.textContent = `${m}:${s}`;
+    dig.textContent = formatTimerKorean(val);
     dig.classList.remove('warn-30', 'warn-10');
     if (timerMode === 'timer') {
       if (timerSec <= 10) dig.classList.add('warn-10');
@@ -5185,9 +5228,161 @@
     cvLive.addEventListener('pointerup', finishStroke);
     cvLive.addEventListener('pointercancel', finishStroke);
   }
-  // === 8. 음성 녹음 & 자동 Groq 전사 & 학생 음성 자동 수합 ===
+  // === 8. 음성 녹음 & 교사 쪽 전사 & 학생 음성 자동 수합 ===
   let mediaRec = null, recChunks = [];
   let voiceAutoSyncBusy = false;
+
+  function getLocalDateYmd(d) {
+    const dt = d instanceof Date ? d : new Date();
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(dt);
+      const y = (parts.find(p => p.type === 'year') || {}).value;
+      const m = (parts.find(p => p.type === 'month') || {}).value;
+      const day = (parts.find(p => p.type === 'day') || {}).value;
+      if (y && m && day) return `${y}-${m}-${day}`;
+    } catch (_) {}
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const day = String(dt.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function normalizeVoiceDate(val) {
+    const s = String(val == null ? '' : val).trim();
+    if (!s) return '';
+    const m = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+    if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+    const dt = new Date(s);
+    if (!isNaN(dt.getTime())) return getLocalDateYmd(dt);
+    return s;
+  }
+
+  function normalizeVoiceClass(val) {
+    const s = String(val == null ? '' : val).trim();
+    if (!s) return '';
+    // Google Sheets가 '2-5'를 날짜(2월 5일) 객체로 자동 변환해 저장한 경우 복원
+    const koMd = s.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일$/);
+    if (koMd) return `${Number(koMd[1])}-${Number(koMd[2])}`;
+    if (/(GMT|UTC|T\d{2}:\d{2}:\d{2})/i.test(s) || /^[A-Z][a-z]{2}\s+[A-Z][a-z]{2}\s+\d{1,2}\s+\d{4}/.test(s)) {
+      const dt = new Date(s);
+      if (!isNaN(dt.getTime())) {
+        const ymd = getLocalDateYmd(dt).split('-');
+        return `${Number(ymd[1])}-${Number(ymd[2])}`;
+      }
+    }
+    return s.replace(/\s+/g, '').replace(/반$/, '');
+  }
+
+  async function transcribeAudioOnTeacher(audioB64, audioMime) {
+    if (!audioB64) return { text: '', error: '오디오 데이터가 없습니다.' };
+    const provider = ['gemini', 'groq'].includes(state.sttProvider) ? state.sttProvider : 'gemini';
+    if (!state.sttApiKey || state.sttProvider === 'none') {
+      return { text: '', error: '설정에서 음성 전사 API 키를 입력해 주세요.' };
+    }
+    if (provider === 'gemini') {
+      try {
+        const gr = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(state.sttApiKey), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: '이 음성을 한국어로 정확히 전사해 주세요. 전사문만 출력하세요.' }, { inlineData: { mimeType: audioMime || 'audio/webm', data: audioB64 } }] }] })
+        });
+        const gj = await gr.json();
+        const t = gj && gj.candidates && gj.candidates[0] && gj.candidates[0].content && gj.candidates[0].content.parts && gj.candidates[0].content.parts.map(x => x.text || '').join('');
+        if (t && t.trim()) return { text: t.trim(), provider, error: '' };
+        return { text: '', provider, error: String((gj && gj.error && gj.error.message) || ('HTTP ' + gr.status)) };
+      } catch (e) {
+        return { text: '', provider, error: e.message || '전사 요청 실패' };
+      }
+    }
+    if (provider === 'groq') {
+      try {
+        const bin = atob(audioB64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const fd = new FormData();
+        fd.append('file', new Blob([bytes], { type: audioMime || 'audio/webm' }), 'voice.webm');
+        fd.append('model', 'whisper-large-v3-turbo');
+        fd.append('language', 'ko');
+        const gr = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + state.sttApiKey },
+          body: fd
+        });
+        const gj = await gr.json();
+        if (gj && gj.text && gj.text.trim()) return { text: gj.text.trim(), provider, error: '' };
+        return { text: '', provider, error: String((gj && gj.error && gj.error.message) || ('HTTP ' + gr.status)) };
+      } catch (e) {
+        return { text: '', provider, error: e.message || '전사 요청 실패' };
+      }
+    }
+    return { text: '', error: '지원하지 않는 전사 설정입니다.' };
+  }
+
+  async function playRemoteVoiceItem(note, fileId) {
+    const statusEl = document.getElementById('voice-status-text');
+    const player = document.getElementById('voice-audio-player');
+    if (!player || !fileId) return;
+    if (statusEl) statusEl.textContent = '⏳ 학생 음성 파일 불러오는 중...';
+    try {
+      const rr = await apiGet('snapshot_img', { fileId });
+      if (rr && rr.dataUrl) {
+        player.src = rr.dataUrl;
+        player.style.display = 'block';
+        try { await player.play(); } catch (_) {}
+        if (statusEl) statusEl.textContent = `▶ 재생 중: ${(note && note.targetName) || '학생 음성'}`;
+      } else {
+        if (statusEl) statusEl.textContent = '⚠️ 음성 파일을 불러오지 못했습니다.';
+      }
+    } catch (e) {
+      if (statusEl) statusEl.textContent = '⚠️ 음성 불러오기 실패: ' + e.message;
+    }
+  }
+
+  async function transcribeStudentVoiceItem(note, isManual) {
+    if (!note || note.transcribing) return;
+    const fid = note.fileId || extractDriveFileId(note.driveUrl);
+    if (!fid) {
+      if (isManual) showToast('전사할 드라이브 음성 파일 ID를 찾지 못했습니다.');
+      return;
+    }
+    if (!state.sttApiKey || state.sttProvider === 'none') {
+      if (isManual) showToast('⚙️ 설정에서 음성 전사 API 키를 먼저 입력해 주세요.');
+      return;
+    }
+    note.transcribing = true;
+    note.transcribeErr = '';
+    renderVoiceNotes();
+    const statusEl = document.getElementById('voice-status-text');
+    if (statusEl) statusEl.textContent = `🤖 교사 기기에서 전사 중... (${note.targetName || '학생 음성'})`;
+    try {
+      const rr = await apiGet('snapshot_img', { fileId: fid });
+      const dataUrl = (rr && rr.dataUrl) || '';
+      const m = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+      if (!m) throw new Error('드라이브에서 오디오 데이터를 가져오지 못했습니다.');
+      const res = await transcribeAudioOnTeacher(m[2], m[1]);
+      if (res.text) {
+        const prefix = note.category ? `(${note.category}) ` : '';
+        note.text = `${prefix}${res.text}`.trim();
+        note.ai = res.provider || state.sttProvider || 'gemini';
+        note.transcribed = true;
+        note.transcribeErr = '';
+        persistLocal();
+        if (statusEl) statusEl.textContent = `✅ 전사 완료: ${note.targetName || '학생 음성'}`;
+        if (isManual) showToast('🤖 학생 음성 전사 완료');
+      } else {
+        note.transcribeErr = res.error || '전사 결과가 비어 있습니다.';
+        if (statusEl) statusEl.textContent = '⚠️ 전사 실패: ' + note.transcribeErr;
+        if (isManual) showToast('⚠️ 전사 실패: ' + note.transcribeErr);
+      }
+    } catch (e) {
+      note.transcribeErr = e.message || '전사 실패';
+      if (statusEl) statusEl.textContent = '⚠️ 전사 실패: ' + note.transcribeErr;
+      if (isManual) showToast('⚠️ 전사 실패: ' + note.transcribeErr);
+    } finally {
+      note.transcribing = false;
+      renderVoiceNotes();
+    }
+  }
 
   function syncRemoteVoices(silent) {
     if (voiceAutoSyncBusy) return;
@@ -5195,29 +5390,58 @@
     if (!hasGasServer() && !state.gasUrl) return;
     voiceAutoSyncBusy = true;
     const reqClass = state.selectedClass;
-    apiGet('voice_list', { className: reqClass, date: new Date().toISOString().slice(0, 10) })
+    const reqClassNorm = normalizeVoiceClass(reqClass);
+    const todayYmd = getLocalDateYmd();
+    // 서버(Code.gs)의 엄격 문자열 비교(Date 객체 vs 'YYYY-MM-DD', 반 이름 형식 차이)로 인한 누락을 막기 위해
+    // 최근 목록을 받아 클라이언트에서 날짜(로컬/KST)·반 이름을 정규화하여 정확히 매칭한다.
+    apiGet('voice_list', {})
       .then(r => {
         if (state.selectedClass !== reqClass) return;
-        const items = (r && r.items) || [];
+        const allItems = (r && r.items) || [];
+        const matched = allItems.filter(it => {
+          const itemDate = normalizeVoiceDate(it.date);
+          const itemClass = normalizeVoiceClass(it.className);
+          const dateOk = !itemDate || itemDate === todayYmd;
+          const classOk = !reqClassNorm || !itemClass || itemClass === reqClassNorm;
+          return dateOk && classOk;
+        });
         const deleted = new Set(state.deletedVoiceKeys || []);
         let added = 0;
-        items.forEach(it => {
+        const toAutoTranscribe = [];
+        matched.forEach(it => {
           const tName = `${it.studentNo || ''} ${it.studentName || ''}`.trim();
-          const txt = `${it.category ? '(' + it.category + ') ' : ''}${it.transcript || '(음성)'}`.trim();
-          const cand = { scope: 'public', ai: 'student', targetName: tName, text: txt, driveUrl: it.driveUrl || '' };
+          const rawTr = String(it.transcript || '').trim();
+          const txt = `${it.category ? '(' + it.category + ') ' : ''}${rawTr || '[음성녹음됨 - 전사 대기]'}`.trim();
+          const fid = it.fileId || extractDriveFileId(it.driveUrl);
+          const cand = {
+            remoteId: it.id || '',
+            fileId: fid,
+            category: it.category || '',
+            groupName: it.groupName || '',
+            scope: 'public',
+            ai: 'student',
+            targetName: tName,
+            text: txt,
+            driveUrl: it.driveUrl || ''
+          };
           const sig = makeVoiceSig(cand);
           if (deleted.has(sig)) return;
           if (!state.voiceNotes.some(v => makeVoiceSig(v) === sig)) {
             state.voiceNotes.push(cand);
             added++;
+            const needsStt = !rawTr || rawTr.includes('확인필요') || rawTr === '(음성)';
+            if (needsStt && fid && state.sttApiKey && state.sttProvider !== 'none') {
+              toAutoTranscribe.push(cand);
+            }
           }
         });
         const badge = document.getElementById('voice-autosync-badge');
-        if (badge) badge.textContent = `☁️ 자동수합 (${items.length}건)`;
+        if (badge) badge.textContent = `☁️ 자동수합 (${matched.length}건)`;
         if (added > 0 && state.selectedClass === reqClass) {
           persistLocal();
           renderVoiceNotes();
           if (!silent) showToast(`🎙️ 학생 음성 ${added}건 자동 수합됨`);
+          toAutoTranscribe.forEach(item => { transcribeStudentVoiceItem(item, false); });
         }
       })
       .catch(() => {})
@@ -5349,7 +5573,9 @@
       saveVoiceRecord(txt, '', '');
     });
 
-    // 학생 음성 자동 수합
+    // 학생 음성 자동 수합 (배지 클릭 시 즉시 새로고침)
+    const syncBadgeBtn = document.getElementById('voice-autosync-badge');
+    if (syncBadgeBtn) syncBadgeBtn.addEventListener('click', () => { syncRemoteVoices(false); showToast('🔄 학생 음성 목록을 확인합니다.'); });
     setTimeout(() => syncRemoteVoices(true), 3500);
     setInterval(() => {
       if (document.visibilityState === 'visible') syncRemoteVoices(false);
@@ -5511,8 +5737,7 @@
         const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
         const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
         const url = `${base}${sep}mode=cam&peer=${encodeURIComponent(id)}&cls=${encodeURIComponent(state.selectedClass)}${gasParam}${tokenParam}`;
-        statusEl.textContent = `📡 무선 대기 중 (ID: ${id})`;
-        document.getElementById('cam-peer-url').textContent = url;
+        statusEl.textContent = '📡 무선 대기 중 — 휴대폰으로 아래 QR을 찍어 연결하세요.';
         renderQrLocal('cam-peer-qr', url, 120);
       });
       peerHost.on('call', (call) => {
@@ -5521,6 +5746,9 @@
           document.getElementById('cam-video').srcObject = remoteStream;
           applyCamVideoTransform();
           statusEl.textContent = '✅ 휴대폰 무선 실물화상기 연결됨!';
+          panel.style.display = 'none';
+          const qrEl = document.getElementById('cam-peer-qr');
+          if (qrEl) qrEl.removeAttribute('src');
           showToast('📡 무선 실물화상기 연결 완료');
         });
       });
@@ -5814,39 +6042,99 @@
       document.getElementById('btn-stu-reset').style.display = 'none';
     });
 
+    const POLL_VOTED_STORAGE_KEY = 'cb_v4_voted_polls_v1';
+    function getVotedPollsMap() {
+      try {
+        const raw = localStorage.getItem(POLL_VOTED_STORAGE_KEY);
+        const obj = raw ? JSON.parse(raw) : {};
+        return (obj && typeof obj === 'object') ? obj : {};
+      } catch (_) { return {}; }
+    }
+    function getVotedPollRecord(pollId) {
+      if (!pollId) return null;
+      const map = getVotedPollsMap();
+      return map[String(pollId)] || null;
+    }
+    function markPollVoted(pollId, choices) {
+      if (!pollId) return;
+      try {
+        const map = getVotedPollsMap();
+        map[String(pollId)] = { choices: Array.isArray(choices) ? choices : [], votedAt: Date.now() };
+        const keys = Object.keys(map);
+        if (keys.length > 100) {
+          keys.sort((a, b) => ((map[a] && map[a].votedAt) || 0) - ((map[b] && map[b].votedAt) || 0));
+          keys.slice(0, keys.length - 100).forEach(k => { delete map[k]; });
+        }
+        localStorage.setItem(POLL_VOTED_STORAGE_KEY, JSON.stringify(map));
+      } catch (_) {}
+    }
+
     if (GAS_PARAMS.pollId) document.getElementById('stu-poll-id').value = GAS_PARAMS.pollId;
-    let activeMobilePoll = null, mobileMultiSet = new Set();
+    let activeMobilePoll = null, mobileMultiSet = new Set(), mobilePollBusy = false;
     const loadStuPoll = () => {
       const pid = document.getElementById('stu-poll-id').value.trim();
       if (!pid) { setMobMsg('stu-poll-msg', '설문 ID를 입력하거나 설문 QR로 접속해 주세요.', true); return; }
+      mobilePollBusy = false;
+      const resetBtn = document.getElementById('btn-stu-poll-reset');
+      if (resetBtn) resetBtn.style.display = 'none';
       apiGet('poll_info', { pollId: pid }).then(r => {
         const p = (r && r.poll) || r;
         if (!p || !p.options) { setMobMsg('stu-poll-msg', '설문을 찾지 못했습니다.', true); return; }
         activeMobilePoll = p; mobileMultiSet.clear();
-        setMobMsg('stu-poll-msg', '', false);
+        const prevVote = getVotedPollRecord(pid);
         document.getElementById('stu-poll-q').textContent = (p.question || '설문') + (p.multi ? ' (복수선택 가능)' : '');
-        document.getElementById('stu-poll-id-wrap').style.display = p.requireName ? 'flex' : 'none';
-        document.getElementById('btn-stu-poll-multi-send').style.display = p.multi ? 'block' : 'none';
+        document.getElementById('stu-poll-id-wrap').style.display = (p.requireName && !prevVote) ? 'flex' : 'none';
+        const multiBtn = document.getElementById('btn-stu-poll-multi-send');
+        if (multiBtn) multiBtn.style.display = (p.multi && !prevVote) ? 'block' : 'none';
         const box = document.getElementById('stu-poll-opts');
         box.innerHTML = '';
+
+        const setPollButtonsLocked = (locked) => {
+          box.querySelectorAll('button').forEach((b, idx) => {
+            b.disabled = !!locked;
+            b.style.pointerEvents = locked ? 'none' : '';
+            if (locked) b.style.opacity = '0.55';
+            else b.style.opacity = (p.multi && mobileMultiSet.has(idx)) ? '0.7' : '1';
+          });
+          if (multiBtn) {
+            multiBtn.disabled = !!locked;
+            multiBtn.style.pointerEvents = locked ? 'none' : '';
+            multiBtn.style.opacity = locked ? '0.55' : '1';
+          }
+        };
+
         const submitVote = (indices, choices) => {
+          if (mobilePollBusy || getVotedPollRecord(pid)) return;
           const sNo = document.getElementById('stu-poll-no').value.trim();
           const sName = document.getElementById('stu-poll-name').value.trim();
           if (p.requireName && (!sNo || !sName)) { setMobMsg('stu-poll-msg', '학번과 이름을 입력해 주세요.', true); return; }
+          // 누르는 즉시 버튼 잠금 (연타 중복 전송 방지)
+          mobilePollBusy = true;
+          setPollButtonsLocked(true);
+          setMobMsg('stu-poll-msg', '투표 전송 중...', false);
           apiPost('poll_vote', { className: cls, pollId: pid, question: p.question, indices, choices, studentNo: sNo, studentName: sName })
             .then(() => {
-              setMobMsg('stu-poll-msg', `✅ '${choices.join(', ')}' 투표 완료!`, false);
-              document.getElementById('btn-stu-poll-reset').style.display = 'block';
+              markPollVoted(pid, choices);
+              setPollButtonsLocked(true);
+              if (multiBtn) multiBtn.style.display = 'none';
+              document.getElementById('stu-poll-id-wrap').style.display = 'none';
+              setMobMsg('stu-poll-msg', `✅ '${choices.join(', ')}' 투표 완료! (이 기기에서 참여 완료)`, false);
             })
-            .catch(e => { setMobMsg('stu-poll-msg', '투표 실패: ' + e.message, true); });
+            .catch(e => {
+              mobilePollBusy = false;
+              setPollButtonsLocked(false);
+              setMobMsg('stu-poll-msg', '투표 실패: ' + e.message, true);
+            });
         };
+
         p.options.forEach((opt, i) => {
           const btn = document.createElement('button');
           btn.className = 'stu-btn';
           btn.textContent = `${i + 1}. ${opt}`;
           btn.addEventListener('click', () => {
+            if (mobilePollBusy || getVotedPollRecord(pid)) return;
             if (p.multi) {
-              if (mobileMultiSet.has(i)) { mobileMultiSet.delete(i); btn.style.opacity = '1'; }
+              if (mobileMultiSet.has(i)) { mobileMultiSet.delete(i); btn.style.opacity = '1'; btn.style.outline = ''; }
               else { mobileMultiSet.add(i); btn.style.opacity = '0.7'; btn.style.outline = '3px solid #0f172a'; }
             } else {
               submitVote([i], [opt]);
@@ -5854,26 +6142,34 @@
           });
           box.appendChild(btn);
         });
-        document.getElementById('btn-stu-poll-multi-send').onclick = () => {
-          if (!mobileMultiSet.size) return;
-          const idxs = Array.from(mobileMultiSet).sort((a, b) => a - b);
-          submitVote(idxs, idxs.map(i => p.options[i]));
-        };
+
+        if (multiBtn) {
+          multiBtn.onclick = () => {
+            if (mobilePollBusy || getVotedPollRecord(pid) || !mobileMultiSet.size) return;
+            const idxs = Array.from(mobileMultiSet).sort((a, b) => a - b);
+            submitVote(idxs, idxs.map(i => p.options[i]));
+          };
+        }
+
+        if (prevVote) {
+          setPollButtonsLocked(true);
+          const prevTxt = (prevVote.choices && prevVote.choices.length) ? ` ('${prevVote.choices.join(', ')}')` : '';
+          setMobMsg('stu-poll-msg', `✅ 이미 참여한 설문입니다${prevTxt}. 같은 기기에서는 한 번만 참여할 수 있습니다.`, false);
+        } else {
+          setPollButtonsLocked(false);
+          setMobMsg('stu-poll-msg', '', false);
+        }
       }).catch(e => { setMobMsg('stu-poll-msg', '불러오기 실패: ' + e.message, true); });
     };
     document.getElementById('btn-stu-poll-load').addEventListener('click', loadStuPoll);
-    document.getElementById('btn-stu-poll-reset').addEventListener('click', () => {
-      document.getElementById('stu-poll-no').value = '';
-      document.getElementById('stu-poll-name').value = '';
-      mobileMultiSet.clear();
-      setMobMsg('stu-poll-msg', '초기화되었습니다. 다음 친구가 참여해 주세요.', false);
-      document.getElementById('btn-stu-poll-reset').style.display = 'none';
-      if (activeMobilePoll) loadStuPoll();
-    });
     if (mode === 'poll' && GAS_PARAMS.pollId) loadStuPoll();
 
-    let svRec = null, svChunks = [], svBlob = null, svStt = null;
-    document.getElementById('btn-sv-rec').addEventListener('click', async () => {
+    let svRec = null, svChunks = [], svBlob = null, svSending = false;
+    const svRecBtn = document.getElementById('btn-sv-rec');
+    const svStopBtn = document.getElementById('btn-sv-stop');
+    const svSendBtn = document.getElementById('btn-sv-send');
+    svRecBtn.addEventListener('click', async () => {
+      if (svRec && svRec.state === 'recording') return;
       try {
         const st = await navigator.mediaDevices.getUserMedia({ audio: true });
         svChunks = []; svBlob = null;
@@ -5884,47 +6180,65 @@
           const pl = document.getElementById('sv-player');
           pl.src = URL.createObjectURL(svBlob); pl.style.display = 'block';
           st.getTracks().forEach(t => t.stop());
-          if (svStt) { try { svStt.stop(); } catch (_) {} svStt = null; }
-          setMobMsg('sv-msg', '녹음 완료! 아래 텍스트를 1초 확인·수정 후 제출하세요.', false);
+          svRecBtn.disabled = false;
+          svStopBtn.disabled = true;
+          setMobMsg('sv-msg', '✅ 녹음 완료! 위 재생기로 들어본 뒤 [🎙️ 음성 제출하기]를 누르세요.', false);
         };
         svRec.start();
-        svStt = startBrowserSTT(txt => { document.getElementById('sv-memo').value = txt; });
-        setMobMsg('sv-msg', '🔴 녹음 및 받아쓰기 중...', false);
+        svRecBtn.disabled = true;
+        svStopBtn.disabled = false;
+        setMobMsg('sv-msg', '🔴 녹음 중... 다 말하면 [■ 중지]를 누르세요.', false);
       } catch (_) { setMobMsg('sv-msg', '마이크 권한이 필요합니다.', true); }
     });
-    document.getElementById('btn-sv-stop').addEventListener('click', () => {
+    svStopBtn.addEventListener('click', () => {
       if (svRec && svRec.state === 'recording') svRec.stop();
     });
-    document.getElementById('btn-sv-send').addEventListener('click', () => {
+    svSendBtn.addEventListener('click', () => {
+      if (svSending) return;
       const sNo = document.getElementById('sv-no').value.trim();
       const sName = document.getElementById('sv-name').value.trim();
       const grp = document.getElementById('sv-group').value.trim();
-      const memo = document.getElementById('sv-memo').value.trim();
       if (!sNo || !sName) { setMobMsg('sv-msg', '학번과 이름은 필수입니다.', true); return; }
-      if (!svBlob && !memo) { setMobMsg('sv-msg', '녹음하거나 텍스트를 입력해 주세요.', true); return; }
-      const sendPayload = (b64, mime) => {
-        setMobMsg('sv-msg', '전송 중...', false);
+      if (!svBlob) { setMobMsg('sv-msg', '먼저 음성을 녹음해 주세요.', true); return; }
+      svSending = true;
+      svSendBtn.disabled = true;
+      setMobMsg('sv-msg', '전송 중...', false);
+      const fr = new FileReader();
+      fr.onload = () => {
+        const b64 = String(fr.result || '').split(',')[1] || '';
+        const mime = svBlob.type || 'audio/webm';
+        // 학생 기기는 녹음 파일만 제출하며, 전사 API 키는 절대 학생 기기에 두거나 전송하지 않음 (전사는 교사 화면에서 처리)
         apiPost('voice_submit', {
           className: cls, groupName: grp, studentNo: sNo, studentName: sName,
-          transcript: memo, audioBase64: b64 || '', audioMime: mime || 'audio/webm',
-          sttProvider: state.sttProvider || 'none', sttApiKey: state.sttApiKey || ''
+          transcript: '', audioBase64: b64, audioMime: mime
         }).then(() => {
-          setMobMsg('sv-msg', '✅ 음성 제출 완료!', false);
+          setMobMsg('sv-msg', '✅ 음성 제출 완료! 선생님 칠판으로 전달되었습니다.', false);
           document.getElementById('btn-sv-reset').style.display = 'block';
-        }).catch(e => { setMobMsg('sv-msg', '제출 실패: ' + e.message, true); });
+        }).catch(e => {
+          setMobMsg('sv-msg', '제출 실패: ' + e.message, true);
+          svSendBtn.disabled = false;
+        }).finally(() => {
+          svSending = false;
+        });
       };
-      if (svBlob) {
-        const fr = new FileReader();
-        fr.onload = () => sendPayload(String(fr.result || '').split(',')[1] || '', svBlob.type || 'audio/webm');
-        fr.readAsDataURL(svBlob);
-      } else {
-        sendPayload('', '');
-      }
+      fr.onerror = () => {
+        svSending = false;
+        svSendBtn.disabled = false;
+        setMobMsg('sv-msg', '녹음 파일을 읽지 못했습니다. 다시 녹음해 주세요.', true);
+      };
+      fr.readAsDataURL(svBlob);
     });
     document.getElementById('btn-sv-reset').addEventListener('click', () => {
-      ['sv-group', 'sv-no', 'sv-name', 'sv-memo'].forEach(id => { document.getElementById(id).value = ''; });
+      ['sv-group', 'sv-no', 'sv-name'].forEach(id => { document.getElementById(id).value = ''; });
       svBlob = null;
-      document.getElementById('sv-player').style.display = 'none';
+      svSending = false;
+      svRecBtn.disabled = false;
+      svStopBtn.disabled = true;
+      svSendBtn.disabled = false;
+      const pl = document.getElementById('sv-player');
+      pl.pause();
+      pl.removeAttribute('src');
+      pl.style.display = 'none';
       setMobMsg('sv-msg', '초기화되었습니다. 다음 친구/모둠이 입력해 주세요.', false);
       document.getElementById('btn-sv-reset').style.display = 'none';
     });
@@ -6115,10 +6429,10 @@
     const remPendingAcks = new Map();
 
     function fmtSec(sec) {
-      const v = Math.max(0, Number(sec) || 0);
-      const mm = String(Math.floor(v / 60)).padStart(2, '0');
+      const v = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(v / 60);
       const ss = String(v % 60).padStart(2, '0');
-      return `${mm}:${ss}`;
+      return `${m}분 ${ss}초`;
     }
     function setRemControlsEnabled(enabled) {
       if (!remControls) return;
@@ -7235,9 +7549,7 @@
     btn.textContent = '■';
     badge.style.display = 'inline';
     const paint = () => {
-      const mm = String(Math.floor(pollTimerRemain / 60)).padStart(2, '0');
-      const ss = String(pollTimerRemain % 60).padStart(2, '0');
-      badge.textContent = `⏱️${mm}:${ss}`;
+      badge.textContent = `⏱️${formatTimerKorean(pollTimerRemain)}`;
     };
     paint();
     pollTimerInt = setInterval(() => {
