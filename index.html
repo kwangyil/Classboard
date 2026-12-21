@@ -311,6 +311,22 @@
   }
   .stu-chip.mid { background: #dbeafe; border-color: #3b82f6; color: #1e3a8a; }
   .stu-chip.done { background: #dcfce7; border-color: #22c55e; color: #166534; }
+  /* 7. 단계별 통일 색상 (준비 회색 -> 1단계 노랑 -> 2단계 주황 -> 3단계 파랑 -> 완료 초록) */
+  .stage-0 { background: #f1f5f9 !important; border-color: #94a3b8 !important; color: #334155 !important; }
+  .stage-1 { background: #fef9c3 !important; border-color: #eab308 !important; color: #854d0e !important; }
+  .stage-2 { background: #ffedd5 !important; border-color: #f97316 !important; color: #9a3412 !important; }
+  .stage-3 { background: #dbeafe !important; border-color: #3b82f6 !important; color: #1e3a8a !important; }
+  .stage-4 { background: #e0e7ff !important; border-color: #6366f1 !important; color: #312e81 !important; }
+  .stage-5 { background: #f3e8ff !important; border-color: #a855f7 !important; color: #581c87 !important; }
+  .stage-done { background: #dcfce7 !important; border-color: #22c55e !important; color: #166534 !important; }
+  .stage-incomplete { background: #fff1f2 !important; border-color: #fb7185 !important; color: #9f1239 !important; }
+  .group-box.stage-0 { background: #f8fafc !important; border-color: #cbd5e1 !important; }
+  .group-box.stage-1 { background: #fefce8 !important; border-color: #eab308 !important; }
+  .group-box.stage-2 { background: #fff7ed !important; border-color: #f97316 !important; }
+  .group-box.stage-3 { background: #eff6ff !important; border-color: #3b82f6 !important; }
+  .group-box.stage-4 { background: #eef2ff !important; border-color: #6366f1 !important; }
+  .group-box.stage-5 { background: #faf5ff !important; border-color: #a855f7 !important; }
+  .group-box.stage-done { background: #f0fdf4 !important; border-color: #16a34a !important; }
   /* 출결 위젯 */
   .att-grid {
     flex: 1;
@@ -347,6 +363,8 @@
   .att-pill.active-지각 { background: #eab308; color: #0f172a; border-color: #ca8a04; }
   .att-pill.active-조퇴 { background: #f97316; color: #fff; border-color: #ea580c; }
   .att-pill.active-결석 { background: #dc2626; color: #fff; border-color: #b91c1c; }
+  .att-pill.active-자리비움 { background: #7c3aed; color: #fff; border-color: #6d28d9; }
+  .att-card.status-자리비움 { border-color: #a78bfa; background: #f5f3ff; }
   /* 타이머 */
   .timer-box {
     flex: 1;
@@ -732,6 +750,159 @@
 .att-sum-chip.c-지각 { background: #fef9c3; color: #854d0e; }
 .att-sum-chip.c-조퇴 { background: #ffedd5; color: #9a3412; }
 .att-sum-chip.c-결석 { background: #fee2e2; color: #991b1b; }
+.att-sum-chip.c-자리비움 { background: #ede9fe; color: #5b21b6; }
+.att-reason-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.att-reason-chip {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.att-reason-chip.active {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #1d4ed8;
+}
+.att-reason-chip.away-preset {
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  border-color: #c4b5fd;
+  background: #ffffff;
+  color: #5b21b6;
+}
+.att-reason-chip.away-preset.active {
+  background: #7c3aed;
+  color: #ffffff;
+  border-color: #6d28d9;
+}
+/* 1. 판서 현재 펜 색 크게 표시 */
+.cur-color-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  border: 2px solid #475569;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 900;
+  flex: 0 0 auto;
+}
+.cur-color-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 2px solid #0f172a;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.65);
+  display: inline-block;
+  flex: 0 0 auto;
+}
+/* 3 & 8. 모둠/일괄 피드백 큰 프리셋 모달 & 단계별 대상 바 */
+.stage-batch-fb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px 8px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+.stage-batch-btn {
+  border: 1.5px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.stage-batch-btn:active { transform: scale(0.97); }
+.stage-batch-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: grayscale(0.35);
+  pointer-events: none;
+}
+.big-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.big-preset-btn {
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.25;
+}
+.big-preset-btn.praise {
+  background: #f0fdf4;
+  border-color: #22c55e;
+  color: #166534;
+}
+.big-preset-btn.warn {
+  background: #fff7ed;
+  border-color: #f97316;
+  color: #9a3412;
+}
+.big-preset-btn:active { transform: scale(0.97); }
+.batch-stu-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 120px;
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+}
+.batch-stu-chip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #e2e8f0;
+  color: #0f172a;
+}
+.fb-batch-undo-btn {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.fb-batch-undo-btn:hover { background: #fee2e2; border-color: #f87171; color: #991b1b; }
+.group-box-head { cursor: pointer; }
 .att-memo-input {
   width: 100%;
   margin-top: 3px;
@@ -1410,6 +1581,7 @@
       <button class="tool-btn active" data-bwidth="4">4</button>
       <button class="tool-btn" data-bwidth="8">8</button>
       <button class="tool-btn" data-bwidth="16">16</button>
+      <span id="board-cur-color-badge" class="cur-color-badge" title="현재 펜 색"><span id="board-cur-color-swatch" class="cur-color-swatch" style="background:#ffffff;"></span><span id="board-cur-color-name">흰색</span></span>
       <button class="color-dot active" data-color="#ffffff" title="흰색" style="background:#ffffff;"></button>
       <button class="color-dot" data-color="#000000" title="검정" style="background:#000000;"></button>
       <button class="color-dot" data-color="#facc15" title="노랑" style="background:#facc15;"></button>
@@ -1475,10 +1647,14 @@
       </div>
     </div>
     <div class="w-drawer">
-      <select id="stage-count-select" class="tool-btn">
+      <label class="tool-btn" title="개별 활동 단계 수" style="gap:3px;">개별<select id="student-stage-count-select" style="border:none;background:transparent;font-weight:800;outline:none;">
         <option value="2">2단계</option><option value="3" selected>3단계</option>
         <option value="4">4단계</option><option value="5">5단계</option><option value="6">6단계</option>
-      </select>
+      </select></label>
+      <label class="tool-btn" title="모둠 활동 단계 수" style="gap:3px;">모둠<select id="group-stage-count-select" style="border:none;background:transparent;font-weight:800;outline:none;">
+        <option value="2">2단계</option><option value="3" selected>3단계</option>
+        <option value="4">4단계</option><option value="5">5단계</option><option value="6">6단계</option>
+      </select></label>
       <label class="tool-btn" title="모둠당 인원수 직접 입력">모둠인원<input id="group-size-input" type="number" min="1" max="20" value="4" style="width:42px;border:none;outline:none;font-weight:800;text-align:center;background:transparent;" />명</label>
       <button id="btn-auto-groups" class="tool-btn active">🔀 모둠 편성</button>
       <button id="btn-add-group" class="tool-btn" title="빈 모둠 추가">＋모둠</button>
@@ -1490,6 +1666,7 @@
     <div class="widget-body" style="display:flex;flex-direction:column;overflow:hidden;">
       <div id="group-stage-bar" class="group-stage-bar" style="display:none;"></div>
       <div id="roster-grid" class="group-board"></div>
+      <div id="stage-batch-fb-bar" class="stage-batch-fb-bar"></div>
       <div id="fb-preset-bar" class="fb-preset-bar"></div>
       <div class="fb-row">
         <select id="fb-target-select" class="tool-btn fb-target-highlight" style="max-width:130px;" title="피드백 대상 (모둠·학생)"></select>
@@ -1595,7 +1772,7 @@
       <button id="btn-pmode-student" class="tool-btn active">👤 학생</button>
       <button id="btn-pmode-group" class="tool-btn">👥 모둠</button>
       <label class="tool-btn" title="한 번에 뽑을 수">뽑기수<input id="picker-count-input" type="number" min="1" max="10" value="1" style="width:38px;border:none;outline:none;font-weight:800;text-align:center;background:transparent;" /></label>
-      <label class="tool-btn" style="display:inline-flex;align-items:center;gap:4px;"><input id="chk-picker-ex-absent" type="checkbox" checked />결석·조퇴 제외</label>
+      <label class="tool-btn" style="display:inline-flex;align-items:center;gap:4px;"><input id="chk-picker-ex-absent" type="checkbox" checked />결석·조퇴 제외 (자리비움 항상 제외)</label>
       <label class="tool-btn" style="display:inline-flex;align-items:center;gap:4px;"><input id="chk-picker-no-dup" type="checkbox" checked />중복 제외</label>
       <button id="btn-picker-ex-toggle" class="tool-btn">🚫 제외 지정</button>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
@@ -2305,6 +2482,36 @@
     </div>
   </div>
 </div>
+<!-- 모둠 피드백 큰 프리셋 모달 -->
+<div id="group-fb-modal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="modal-head">
+      <span id="gfb-modal-title" style="font-size:22px;font-weight:900;">👥 모둠 피드백</span>
+      <button type="button" class="tool-btn" data-close-modal="group-fb-modal">✕ 닫기</button>
+    </div>
+    <div class="modal-body" style="padding:14px;">
+      <div id="gfb-modal-sub" style="font-size:13px;color:#475569;font-weight:700;margin-bottom:8px;">프리셋을 한 번 누르면 즉시 기록되고 창이 닫힙니다.</div>
+      <div id="gfb-preset-grid" class="big-preset-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 완료·미완성·단계별 일괄 피드백 모달 -->
+<div id="batch-fb-modal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:540px;">
+    <div class="modal-head">
+      <span id="bfb-modal-title" style="font-size:20px;font-weight:900;">🎯 일괄 피드백</span>
+      <button type="button" class="tool-btn" data-close-modal="batch-fb-modal">✕ 닫기</button>
+    </div>
+    <div class="modal-body" style="padding:14px;">
+      <div id="bfb-modal-count" style="font-size:14px;font-weight:900;color:#0f172a;margin-bottom:6px;"></div>
+      <div id="bfb-student-list" class="batch-stu-chips"></div>
+      <div style="font-size:12px;color:#475569;font-weight:700;margin-top:10px;">프리셋을 한 번 누르면 대상 학생 각자에게 기록되고 로그는 한 줄로 접힙니다.</div>
+      <div id="bfb-preset-grid" class="big-preset-grid"></div>
+    </div>
+  </div>
+</div>
+
 <!-- QR 크게 보기 모달 -->
 <div id="qr-big-modal" class="modal-backdrop">
   <div class="modal-box">
@@ -2576,6 +2783,8 @@
     ],
     customNoticeTemplates: [],
     stageCount: 3,
+    studentStageCount: 3,
+    groupStageCount: 3,
     groupSize: 4,
     groupAssignments: {},
     groupStage: {},
@@ -2787,6 +2996,10 @@
         if (!state.rosters[state.selectedClass]) state.selectedClass = Object.keys(state.rosters)[0] || '1-1';
         if (state.widgets && 'w-mask' in state.widgets) delete state.widgets['w-mask'];
         if (!state.attendanceMemo) state.attendanceMemo = {};
+        const legacyStage = Math.max(2, Math.min(6, Number(saved.stageCount || state.stageCount) || 3));
+        state.studentStageCount = Math.max(2, Math.min(6, Number(saved.studentStageCount) || legacyStage));
+        state.groupStageCount = Math.max(2, Math.min(6, Number(saved.groupStageCount) || legacyStage));
+        state.stageCount = state.studentStageCount;
         if (!Array.isArray(state.customNoticeTemplates)) state.customNoticeTemplates = [];
         if (!Array.isArray(state.noticeItems) || !state.noticeItems.length) {
           state.noticeItems = [{ id: 'w-notice', title: '안내 1', html: escHtml(state.noticeText || '').replace(/\n/g, '<br>'), fontSize: 16 }];
@@ -3005,8 +3218,10 @@
   function getRosterList() {
     return state.rosters[state.selectedClass] || Object.values(state.rosters)[0] || DEFAULT_ROSTERS['1-1'];
   }
-  function isStudentExcluded(stu) {
+  function isStudentExcluded(stu, opts) {
     const st = state.attendanceMap[state.selectedClass + '_' + stu] || '출석';
+    if (st === '자리비움') return true;
+    if (opts && opts.includeAbsent) return false;
     return st === '결석' || st === '조퇴';
   }
   function getActiveRosterList() {
@@ -3101,13 +3316,31 @@
   function makeFeedbackSig(f) {
     return `${f.className || ''}|${f.targetType || ''}|${f.targetName || ''}|${f.text || ''}`;
   }
+  function makeFeedbackRecordKey(f) {
+    if (f && f.id) return 'id:' + f.id;
+    return `${f.className || ''}|${f.targetType || ''}|${f.targetName || ''}|${f.text || ''}|${f.time || f.timestamp || ''}`;
+  }
+
+  function getStageColorClass(st, maxSt) {
+    const s = Number(st) || 0;
+    const m = Math.max(1, Number(maxSt) || 3);
+    if (s <= 0) return 'stage-0';
+    if (s >= m) return 'stage-done';
+    if (s === 1) return 'stage-1';
+    if (s === 2) return 'stage-2';
+    if (s === 3) return 'stage-3';
+    if (s === 4) return 'stage-4';
+    return 'stage-5';
+  }
 
   function renderRoster() {
     const grid = document.getElementById('roster-grid');
     const gbar = document.getElementById('group-stage-bar');
     const fbSel = document.getElementById('fb-target-select');
     const list = getActiveRosterList();
-    const maxStage = Math.max(1, Number(state.stageCount) || 3);
+    const stuMaxStage = Math.max(1, Number(state.studentStageCount || state.stageCount) || 3);
+    const grpMaxStage = Math.max(1, Number(state.groupStageCount || state.stageCount) || 3);
+    const maxStage = stuMaxStage;
     grid.innerHTML = '';
 
     let doneCnt = 0;
@@ -3119,7 +3352,7 @@
     list.forEach(stu => {
       const key = state.selectedClass + '_' + stu;
       const st = state.studentStage[key] || 0;
-      if (st >= maxStage) doneCnt++;
+      if (st >= stuMaxStage) doneCnt++;
       const g = Number(state.groupAssignments[key] || 0);
       if (g && byGroup[g]) byGroup[g].push(stu);
       else unassigned.push(stu);
@@ -3129,10 +3362,10 @@
       const key = state.selectedClass + '_' + stu;
       const st = state.studentStage[key] || 0;
       const chip = document.createElement('div');
-      chip.className = 'stu-chip' + (st >= maxStage ? ' done' : st > 0 ? ' mid' : '');
+      chip.className = 'stu-chip ' + getStageColorClass(st, stuMaxStage);
       chip.dataset.stu = stu;
       const lbl = document.createElement('span');
-      lbl.textContent = `${stu} (${st === 0 ? '준비' : st >= maxStage ? '완료' : st + '단계'})`;
+      lbl.textContent = `${stu} (${st === 0 ? '준비' : st >= stuMaxStage ? '완료' : st + '단계'})`;
       chip.appendChild(lbl);
       if (inGroup) {
         const rmBtn = document.createElement('button');
@@ -3234,21 +3467,27 @@
         const isAllDone = members.length > 0 && gDone === members.length;
         const gKey = state.selectedClass + '_G' + g;
         const gst = state.groupStage[gKey] || 0;
+        const gStageCls = getStageColorClass(gst, grpMaxStage);
 
         const box = document.createElement('div');
-        box.className = 'group-box' + (isAllDone ? ' all-done' : '');
+        box.className = 'group-box ' + gStageCls + (isAllDone ? ' all-done' : '');
         box.dataset.dropGroup = String(g);
         box.innerHTML = `
-          <div class="group-box-head">
-            <span>👥 ${g}조 (${gDone}/${members.length} · ${pct}%)${isAllDone ? ' 🎉' : ''}</span>
-            <button class="grp-pill${gst >= maxStage ? ' done' : ''}" data-gstage="${g}" style="padding:1px 6px;font-size:10.5px;">${gst === 0 ? '준비' : gst >= maxStage ? '완료' : gst + '단계'}</button>
+          <div class="group-box-head" title="눌러서 ${g}조 빠른 피드백 열기">
+            <span>👥 ${g}조 (${gDone}/${members.length} · ${pct}%)${isAllDone ? ' 🎉' : ''} 💬</span>
+            <button class="grp-pill ${gStageCls}" data-gstage="${g}" style="padding:1px 6px;font-size:10.5px;">${gst === 0 ? '준비' : gst >= grpMaxStage ? '완료' : gst + '단계'}</button>
           </div>
           <div class="grp-prog-wrap"><div class="grp-prog-fill" style="width:${pct}%;"></div></div>
           <div class="group-members"></div>`;
-        box.querySelector('[data-gstage]').addEventListener('click', () => {
-          state.groupStage[gKey] = (gst + 1) % (maxStage + 1);
+        box.querySelector('[data-gstage]').addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          state.groupStage[gKey] = (gst + 1) % (grpMaxStage + 1);
           persistLocal();
           renderRoster();
+        });
+        box.addEventListener('click', (ev) => {
+          if (ev.target.closest('.stu-chip') || ev.target.closest('[data-gstage]') || ev.target.closest('.stu-unassign-btn')) return;
+          if (typeof openGroupFeedbackModal === 'function') openGroupFeedbackModal(g, members);
         });
         const memWrap = box.querySelector('.group-members');
         if (!members.length) {
@@ -3305,10 +3544,13 @@
         const b = document.createElement('button');
         b.className = 'grp-pill' + (members.length && gDone === members.length ? ' done' : '');
         b.textContent = `${g}조 ${pct}%`;
-        b.title = `${g}조를 피드백 대상으로 바로 선택`;
+        const gKeyPill = state.selectedClass + '_G' + g;
+        const gstPill = state.groupStage[gKeyPill] || 0;
+        b.className = 'grp-pill ' + getStageColorClass(gstPill, grpMaxStage);
+        b.title = `${g}조 빠른 피드백 열기`;
         b.addEventListener('click', () => {
           if (fbSel) fbSel.value = `group:${g}조`;
-          showToast(`🎯 피드백 대상: ${g}조 선택됨`);
+          if (typeof openGroupFeedbackModal === 'function') openGroupFeedbackModal(g, members);
         });
         gbar.appendChild(b);
       });
@@ -3330,28 +3572,87 @@
       if (prev && Array.from(fbSel.options).some(o => o.value === prev)) fbSel.value = prev;
     }
 
-    // 피드백 로그 (항목별 삭제 버튼 포함)
+    // 8. 완료·미완성·단계별 일괄 피드백 대상 버튼 바 (결석·조퇴·자리비움 자동 제외된 list 기준)
+    const batchBar = document.getElementById('stage-batch-fb-bar');
+    if (batchBar) {
+      batchBar.innerHTML = '';
+      const doneStus = list.filter(s => (state.studentStage[state.selectedClass + '_' + s] || 0) >= stuMaxStage);
+      const incStus = list.filter(s => (state.studentStage[state.selectedClass + '_' + s] || 0) < stuMaxStage);
+      const stageGroups = [
+        { label: '완료한 학생', cls: 'stage-done', stus: doneStus, icon: '✅' },
+        { label: '아직 미완성', cls: 'stage-incomplete', stus: incStus, icon: '⏳' },
+        { label: '준비 중', cls: 'stage-0', stus: list.filter(s => (state.studentStage[state.selectedClass + '_' + s] || 0) === 0), icon: '' }
+      ];
+      for (let stIdx = 1; stIdx < stuMaxStage; stIdx++) {
+        stageGroups.push({
+          label: `${stIdx}단계`,
+          cls: getStageColorClass(stIdx, stuMaxStage),
+          stus: list.filter(s => (state.studentStage[state.selectedClass + '_' + s] || 0) === stIdx),
+          icon: ''
+        });
+      }
+      stageGroups.forEach(sg => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'stage-batch-btn ' + sg.cls;
+        const isEmpty = sg.stus.length === 0;
+        btn.disabled = isEmpty;
+        btn.textContent = `${sg.icon ? sg.icon + ' ' : ''}${sg.label} (${sg.stus.length})`;
+        btn.addEventListener('click', () => {
+          if (isEmpty) return;
+          if (typeof openBatchFeedbackModal === 'function') openBatchFeedbackModal(sg.label, sg.stus, sg.cls);
+        });
+        batchBar.appendChild(btn);
+      });
+    }
+
+    // 피드백 로그 (일괄 피드백은 1줄로 접고 일괄 되돌리기 제공, 개별 피드백은 항목별 삭제)
     const fbLog = document.getElementById('fb-log-box');
     if (fbLog) {
-      const recent = (state.feedbacks || [])
-        .filter(f => f.className === state.selectedClass && f.visibility !== 'private')
-        .slice(-10).reverse();
+      const visibleAll = (state.feedbacks || [])
+        .filter(f => f.className === state.selectedClass && f.visibility !== 'private');
+      const entries = [];
+      const seenBatch = new Set();
+      for (let i = visibleAll.length - 1; i >= 0; i--) {
+        const f = visibleAll[i];
+        if (f.batchId) {
+          if (seenBatch.has(f.batchId)) continue;
+          seenBatch.add(f.batchId);
+          const members = visibleAll.filter(x => x.batchId === f.batchId);
+          entries.push({ isBatch: true, batchId: f.batchId, label: f.batchLabel || '일괄', text: f.text, members });
+        } else {
+          entries.push({ isBatch: false, item: f });
+        }
+        if (entries.length >= 10) break;
+      }
       fbLog.innerHTML = '';
-      recent.forEach(f => {
+      entries.forEach(en => {
         const row = document.createElement('div');
         row.className = 'fb-log-item';
-        row.innerHTML = `<span>• <b>${escHtml(f.targetName)}</b>: ${escHtml(f.text)}</span><button class="fb-del-btn" title="피드백 삭제">×</button>`;
-        row.querySelector('.fb-del-btn').addEventListener('click', () => {
-          const idx = state.feedbacks.indexOf(f);
-          if (idx > -1) {
-            state.feedbacks.splice(idx, 1);
-            if (!Array.isArray(state.deletedFeedbackKeys)) state.deletedFeedbackKeys = [];
-            state.deletedFeedbackKeys.push(makeFeedbackSig(f));
-            persistLocal();
-            renderRoster();
-            showToast('🗑️ 피드백 삭제됨');
-          }
-        });
+        if (en.isBatch) {
+          const namesTitle = en.members.map(m => m.targetName).join(', ');
+          row.title = `대상: ${namesTitle}`;
+          row.innerHTML =
+            `<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">• <b>${escHtml(en.label)} (${en.members.length}명)</b>: ${escHtml(en.text)}</span>` +
+            `<button type="button" class="fb-batch-undo-btn" title="이 일괄 피드백 전체 되돌리기">↩️ 되돌리기</button>`;
+          row.querySelector('.fb-batch-undo-btn').addEventListener('click', () => {
+            if (typeof undoFeedbackBatch === 'function') undoFeedbackBatch(en.batchId);
+          });
+        } else {
+          const f = en.item;
+          row.innerHTML = `<span>• <b>${escHtml(f.targetName)}</b>: ${escHtml(f.text)}</span><button class="fb-del-btn" title="피드백 삭제">×</button>`;
+          row.querySelector('.fb-del-btn').addEventListener('click', () => {
+            const idx = state.feedbacks.indexOf(f);
+            if (idx > -1) {
+              state.feedbacks.splice(idx, 1);
+              if (!Array.isArray(state.deletedFeedbackKeys)) state.deletedFeedbackKeys = [];
+              state.deletedFeedbackKeys.push(f.srvKey || makeFeedbackRecordKey(f));
+              persistLocal();
+              renderRoster();
+              showToast('🗑️ 피드백 삭제됨');
+            }
+          });
+        }
         fbLog.appendChild(row);
       });
     }
@@ -3359,33 +3660,40 @@
     document.getElementById('groups-mini-stat').textContent = `${doneCnt}/${list.length}` + (allDoneFlag ? ' 🎉' : '');
     renderFeedbackPresets();
   }
-  // === 4. 출결 현황 (사유 메모 + 현황 요약 + 결석·조퇴 연동) ===
+  // === 4. 출결 현황 (사유 프리셋 + 자리비움 + 현황 요약 + 결석·조퇴·자리비움 연동) ===
+  const ATT_REASON_PRESETS = ['병원', '몸이 아픔', '집안일', '버스·교통', '늦잠', '체험학습', '기타'];
+  const ATT_AWAY_PRESETS = ['보건실', '상담', '동아리·행사', '대회·연습', '행정실·교무실', '기타'];
   function renderAttendance() {
     const grid = document.getElementById('att-grid');
     const sumBar = document.getElementById('att-summary-bar');
     const list = getRosterList();
     if (!state.attendanceMemo) state.attendanceMemo = {};
     grid.innerHTML = '';
-    const counts = { '출석': 0, '지각': 0, '조퇴': 0, '결석': 0 };
+    const counts = { '출석': 0, '지각': 0, '조퇴': 0, '결석': 0, '자리비움': 0 };
     list.forEach(stu => {
       const key = state.selectedClass + '_' + stu;
       const cur = state.attendanceMap[key] || '출석';
       if (counts[cur] != null) counts[cur]++;
       const memoVal = state.attendanceMemo[key] || '';
       const card = document.createElement('div');
-      card.className = 'att-card';
+      card.className = 'att-card' + (cur === '자리비움' ? ' status-자리비움' : '');
       card.innerHTML = `<div>${escHtml(stu)}</div><div class="att-status-row"></div>`;
       const row = card.querySelector('.att-status-row');
-      ['출석', '지각', '조퇴', '결석'].forEach(st => {
+      ['출석', '지각', '조퇴', '결석', '자리비움'].forEach(st => {
         const b = document.createElement('button');
         b.className = 'att-pill' + (cur === st ? ` active-${st}` : '');
         b.textContent = st;
         b.addEventListener('click', () => {
+          const prev = state.attendanceMap[key] || '출석';
           state.attendanceMap[key] = st;
+          if (st === '출석' || prev !== st) {
+            state.attendanceMemo[key] = '';
+          }
           persistLocal();
           renderAttendance();
           renderRoster();
           renderComm();
+          if (typeof renderPickerExcludePanel === 'function') renderPickerExcludePanel();
         });
         row.appendChild(b);
       });
@@ -3403,19 +3711,42 @@
           state.attendanceMemo[key] = memoInp.value;
           persistLocal();
         });
+        if (cur !== '출석') {
+          const presets = cur === '자리비움' ? ATT_AWAY_PRESETS : ATT_REASON_PRESETS;
+          const chipWrap = document.createElement('div');
+          chipWrap.className = 'att-reason-chips';
+          presets.forEach(reason => {
+            const cBtn = document.createElement('button');
+            cBtn.type = 'button';
+            cBtn.className = 'att-reason-chip' + (cur === '자리비움' ? ' away-preset' : '') + (memoVal === reason ? ' active' : '');
+            cBtn.textContent = reason;
+            cBtn.addEventListener('click', () => {
+              state.attendanceMemo[key] = reason;
+              persistLocal();
+              renderAttendance();
+            });
+            chipWrap.appendChild(cBtn);
+          });
+          card.appendChild(chipWrap);
+        }
         card.appendChild(memoInp);
       }
       grid.appendChild(card);
     });
-    const exCnt = counts['조퇴'] + counts['결석'];
-    document.getElementById('att-summary-pill').textContent = `출석 ${counts['출석']}/${list.length}` + (exCnt ? ` (제외 ${exCnt})` : '');
+    const absCnt = counts['조퇴'] + counts['결석'];
+    const awayCnt = counts['자리비움'];
+    const pillExtra = [];
+    if (awayCnt) pillExtra.push(`자리비움 ${awayCnt}`);
+    if (absCnt) pillExtra.push(`결석·조퇴 ${absCnt}`);
+    document.getElementById('att-summary-pill').textContent = `출석 ${counts['출석']}/${list.length}` + (pillExtra.length ? ` (${pillExtra.join(' · ')})` : '');
     if (sumBar) {
       sumBar.innerHTML =
         `<span class="att-sum-chip">전체 ${list.length}</span>` +
         `<span class="att-sum-chip c-출석">출석 ${counts['출석']}</span>` +
         `<span class="att-sum-chip c-지각">지각 ${counts['지각']}</span>` +
         `<span class="att-sum-chip c-조퇴">조퇴 ${counts['조퇴']}</span>` +
-        `<span class="att-sum-chip c-결석">결석 ${counts['결석']}</span>`;
+        `<span class="att-sum-chip c-결석">결석 ${counts['결석']}</span>` +
+        `<span class="att-sum-chip c-자리비움">자리비움 ${counts['자리비움']}</span>`;
     }
   }
   // === 7. 실시간 설문 (방식별 옵션, 큰 결과 그래프, 정답 강조, 설문 타이머, 질문 저장) ===
@@ -4340,8 +4671,48 @@
     const cvInk = document.getElementById('lyInk'), ctxInk = cvInk.getContext('2d');
     const cvLive = document.getElementById('lyLive'), ctxLive = cvLive.getContext('2d');
     let tool = 'pen', color = '#ffffff', penWidth = 4, drawing = false;
+    const PEN_COLOR_NAMES = {
+      '#ffffff': '흰색', '#000000': '검정', '#facc15': '노랑', '#4ade80': '초록',
+      '#38bdf8': '하늘', '#f472b6': '분홍', '#fb923c': '주황', '#ef4444': '빨강'
+    };
+    function syncPenColorUI() {
+      const norm = String(color || '#ffffff').toLowerCase();
+      document.querySelectorAll('.color-dot').forEach(x => x.classList.toggle('active', String(x.dataset.color || '').toLowerCase() === norm));
+      const sw = document.getElementById('board-cur-color-swatch');
+      const nm = document.getElementById('board-cur-color-name');
+      if (sw) sw.style.background = color;
+      if (nm) nm.textContent = PEN_COLOR_NAMES[norm] || color;
+    }
+    function setBoardPenColor(nextColor) {
+      color = nextColor;
+      syncPenColorUI();
+    }
+    function isLightPenColor(hex) {
+      const norm = String(hex || '').toLowerCase().trim();
+      return norm === '#ffffff' || norm === '#fff' || norm === '#f8fafc' || norm === '#fdf8ee';
+    }
+    function isDarkPenColor(hex) {
+      const norm = String(hex || '').toLowerCase().trim();
+      return norm === '#000000' || norm === '#000' || norm === '#111827' || norm === '#0f172a' || norm === '#1e293b';
+    }
+    function autoSwitchPenColorForSurface(reason) {
+      const sc = curScene();
+      const isLightSurface = !!sc.sheet || (((sc.bg || 0) % BOARD_BGS.length) !== 0);
+      if (isLightSurface) {
+        if (isLightPenColor(color)) {
+          setBoardPenColor('#000000');
+          return '#000000';
+        }
+        return null;
+      }
+      if (isDarkPenColor(color)) {
+        setBoardPenColor('#ffffff');
+        return '#ffffff';
+      }
+      return null;
+    }
     let tbFontSize = 18, selectedTbId = null;
-    let currentStroke = null, lastPt = null;
+    let currentStroke = null, lastPt = null, drawPointerId = null;
     const sheetCache = {};
     const pdfCache = {};
     const activePointers = new Map();
@@ -4762,16 +5133,18 @@
     };
     window.__cbSetBoardImage = (dataUrl) => {
       curScene().sheet = { kind: 'img', dataUrl, zoom: 1, rot: 0, ox: 0, oy: 0, page: 1, totalPages: 1 };
+      const autoCol = autoSwitchPenColorForSurface('sheet');
       state.widgets['w-board'].visible = true;
       bringToFront('w-board');
       applyWidgets();
       drawBg();
       persistLocal();
-      showToast('🖼️ 활동지를 화면에 꽉 차게 띄웠습니다. (두 손가락 확대·이동 가능)');
+      showToast(autoCol ? '🖼️ 활동지를 띄웠습니다. 흰 펜을 검정으로 자동 전환했습니다.' : '🖼️ 활동지를 띄웠습니다.');
     };
     sizeLayers();
     updateSceneBadge();
     renderBoardTextBoxes();
+    syncPenColorUI();
     window.addEventListener('resize', sizeLayers);
     document.querySelectorAll('[data-btool]').forEach(b => b.addEventListener('click', () => {
       tool = b.dataset.btool;
@@ -4789,17 +5162,18 @@
       document.querySelectorAll('[data-bwidth]').forEach(x => x.classList.toggle('active', x === b));
     }));
     document.querySelectorAll('.color-dot').forEach(d => d.addEventListener('click', () => {
-      color = d.dataset.color;
+      setBoardPenColor(d.dataset.color);
       if (tool === 'eraser' || tool === 'stroke-eraser') tool = 'pen';
-      document.querySelectorAll('.color-dot').forEach(x => x.classList.toggle('active', x === d));
       document.querySelectorAll('[data-btool]').forEach(x => x.classList.toggle('active', x.dataset.btool === tool));
     }));
     document.getElementById('btn-board-bg').addEventListener('click', () => {
       const sc = curScene();
       sc.bg = ((sc.bg || 0) + 1) % BOARD_BGS.length;
+      const autoCol = autoSwitchPenColorForSurface('bg');
       drawBg();
       persistLocal();
-      showToast('🎨 배경: ' + BOARD_BGS[sc.bg].name);
+      const colTxt = autoCol ? ` · 펜 ${PEN_COLOR_NAMES[autoCol] || autoCol}` : '';
+      showToast('🎨 배경: ' + BOARD_BGS[sc.bg].name + colTxt);
     });
     document.getElementById('btn-board-sheet').addEventListener('click', () => {
       document.getElementById('file-board-sheet').click();
@@ -4813,8 +5187,9 @@
         fr.onload = () => {
           const pdfKey = 'pdf_' + Date.now();
           curScene().sheet = { kind: 'pdf', pdfKey, pdfData: new Uint8Array(fr.result), page: 1, totalPages: 1, zoom: 1, rot: 0, ox: 0, oy: 0 };
+          const autoCol = autoSwitchPenColorForSurface('sheet');
           drawBg();
-          showToast('📄 PDF 활동지를 화면에 꽉 차게 열었습니다. (두 손가락 확대·이동 가능)');
+          showToast(autoCol ? '📄 PDF 활동지를 열었습니다. 흰 펜을 검정으로 자동 전환했습니다.' : '📄 PDF 활동지를 열었습니다.');
         };
         fr.readAsArrayBuffer(file);
       } else {
@@ -4829,7 +5204,7 @@
     document.getElementById('sheetRot').addEventListener('click', () => { const sh = curScene().sheet; if (sh) { sh.rot = ((sh.rot || 0) + 90) % 360; drawBg(); } });
     document.getElementById('sheetPgPrev').addEventListener('click', () => { const sh = curScene().sheet; if (sh && sh.page > 1) { sh.page--; drawBg(); } });
     document.getElementById('sheetPgNext').addEventListener('click', () => { const sh = curScene().sheet; if (sh && sh.page < (sh.totalPages || 1)) { sh.page++; drawBg(); } });
-    document.getElementById('sheetClose').addEventListener('click', () => { curScene().sheet = null; drawBg(); persistLocal(); });
+    document.getElementById('sheetClose').addEventListener('click', () => { curScene().sheet = null; autoSwitchPenColorForSurface('close'); drawBg(); persistLocal(); });
     function saveSceneLayout() {
       const sc = state.scenes[state.sceneIdx]; if (!sc) return;
       sc.widgets = JSON.parse(JSON.stringify(state.widgets));
@@ -5016,15 +5391,17 @@
     let sheetDrag = null;
     const isShapeTool = (t) => t === 'line' || t === 'rect' || t === 'circle';
     cvLive.addEventListener('pointerdown', (e) => {
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      // 두 손가락 핀치 확대 + 드래그 이동 (활동지가 열려 있을 때)
-      if (activePointers.size === 2 && curScene().sheet) {
-        drawing = false; currentStroke = null; lastPt = null; sheetDrag = null;
-        ctxLive.clearRect(0, 0, cvLive.width, cvLive.height);
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType || 'touch' });
+      // 2. 판서 이동/확대 분리: 이동 모드에서는 핀치 확대를 끄고, 그리기 중 두 번째 접촉(손바닥)이 닿아도 획을 취소하지 않으며 임계치(42px) 이상 벌어질 때만 핀치 시작
+      const PINCH_ZOOM_THRESHOLD = 42;
+      if (activePointers.size === 2 && curScene().sheet && tool !== 'move') {
         const pts = Array.from(activePointers.values());
         const sh = curScene().sheet;
         pinchState = {
           initDist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1,
+          zoomBaseDist: null,
+          zoomActive: false,
+          threshold: PINCH_ZOOM_THRESHOLD,
           initMid: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 },
           initZoom: sh.zoom || 1,
           initOx: sh.ox || 0,
@@ -5032,7 +5409,8 @@
         };
         return;
       }
-      if (pinchState) return;
+      if (pinchState && pinchState.zoomActive) return;
+      if (drawing && drawPointerId !== null && e.pointerId !== drawPointerId) return;
       const r = cvLive.getBoundingClientRect();
       const pt = { x: e.clientX - r.left, y: e.clientY - r.top };
       if (tool === 'text') {
@@ -5075,6 +5453,7 @@
       }
       if (tool === 'stroke-eraser') {
         drawing = true;
+        drawPointerId = e.pointerId;
         cvLive.setPointerCapture(e.pointerId);
         const hit = hitTestStroke(pt.x, pt.y);
         if (hit > -1) {
@@ -5102,6 +5481,7 @@
         return;
       }
       drawing = true;
+      drawPointerId = e.pointerId;
       lastPt = pt;
       cvLive.setPointerCapture(e.pointerId);
       if (isShapeTool(tool)) {
@@ -5120,20 +5500,28 @@
     });
     cvLive.addEventListener('pointermove', (e) => {
       if (activePointers.has(e.pointerId)) {
-        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const prevPtr = activePointers.get(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: (prevPtr && prevPtr.type) || e.pointerType || 'touch' });
       }
       if (pinchState && activePointers.size >= 2) {
         const pts = Array.from(activePointers.values());
         const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
-        const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
         const sh = curScene().sheet;
         if (sh) {
-          sh.zoom = Math.max(0.3, Math.min(5, pinchState.initZoom * (dist / pinchState.initDist)));
-          sh.ox = pinchState.initOx + (mid.x - pinchState.initMid.x);
-          sh.oy = pinchState.initOy + (mid.y - pinchState.initMid.y);
-          drawBg();
+          if (!pinchState.zoomActive && Math.abs(dist - pinchState.initDist) >= (pinchState.threshold || 42)) {
+            pinchState.zoomActive = true;
+            pinchState.zoomBaseDist = dist;
+            if (drawing) {
+              drawing = false; currentStroke = null; lastPt = null; drawPointerId = null; sheetDrag = null;
+              ctxLive.clearRect(0, 0, cvLive.width, cvLive.height);
+            }
+          }
+          if (pinchState.zoomActive && pinchState.zoomBaseDist) {
+            sh.zoom = Math.max(0.3, Math.min(5, pinchState.initZoom * (dist / pinchState.zoomBaseDist)));
+            drawBg();
+            return;
+          }
         }
-        return;
       }
       if (sheetDrag) {
         const sh = curScene().sheet;
@@ -5145,6 +5533,7 @@
         return;
       }
       if (!drawing) return;
+      if (drawPointerId !== null && e.pointerId !== drawPointerId) return;
       const r = cvLive.getBoundingClientRect();
       const pt = { x: e.clientX - r.left, y: e.clientY - r.top };
       if (tool === 'stroke-eraser') {
@@ -5189,12 +5578,18 @@
     const finishStroke = (e) => {
       if (e && activePointers.has(e.pointerId)) activePointers.delete(e.pointerId);
       if (pinchState) {
-        if (activePointers.size < 2) { pinchState = null; persistLocal(); }
-        return;
+        if (pinchState.zoomActive) {
+          if (activePointers.size < 2) { pinchState = null; persistLocal(); }
+          return;
+        }
+        if (activePointers.size < 2) pinchState = null;
+        if (e && drawPointerId !== null && e.pointerId !== drawPointerId) return;
       }
       if (sheetDrag) { sheetDrag = null; persistLocal(); return; }
       if (!drawing) return;
+      if (e && drawPointerId !== null && e.pointerId !== drawPointerId) return;
       drawing = false;
+      drawPointerId = null;
       if (currentStroke) {
         const sIdx = state.sceneIdx; const pIdx = state.scenes[sIdx] ? (state.scenes[sIdx].pageIdx || 0) : 0;
         const added = currentStroke;
@@ -7029,7 +7424,10 @@
   }
   document.getElementById('btn-dock-add-notice').addEventListener('click', addNewNoticeWidget);
   syncNoticeWidgetsFromState();
-  document.getElementById('stage-count-select').value = String(state.stageCount || 3);
+  const stuStageSel = document.getElementById('student-stage-count-select');
+  const grpStageSel = document.getElementById('group-stage-count-select');
+  if (stuStageSel) stuStageSel.value = String(state.studentStageCount || state.stageCount || 3);
+  if (grpStageSel) grpStageSel.value = String(state.groupStageCount || state.stageCount || 3);
   document.getElementById('group-size-input').value = String(state.groupSize || 4);
   document.getElementById('chk-picker-ex-absent').checked = state.pickerExAbsent !== false;
   document.getElementById('chk-picker-no-dup').checked = state.pickerNoDup !== false;
@@ -7069,9 +7467,19 @@
   });
   // (안내 위젯 이벤트는 bindNoticeWidgetControls에서 개별 관리)
   // 활동·조 편성 & 피드백 (자동 프리셋 추가, 항목별 삭제, 폰 교사 피드백 자동 동기화)
-  document.getElementById('stage-count-select').addEventListener('change', (e) => {
-    state.stageCount = Number(e.target.value); persistLocal(); renderRoster();
-  });
+  if (document.getElementById('student-stage-count-select')) {
+    document.getElementById('student-stage-count-select').addEventListener('change', (e) => {
+      state.studentStageCount = Number(e.target.value) || 3;
+      state.stageCount = state.studentStageCount;
+      persistLocal(); renderRoster();
+    });
+  }
+  if (document.getElementById('group-stage-count-select')) {
+    document.getElementById('group-stage-count-select').addEventListener('change', (e) => {
+      state.groupStageCount = Number(e.target.value) || 3;
+      persistLocal(); renderRoster();
+    });
+  }
   document.getElementById('group-size-input').addEventListener('input', (e) => {
     const v = Math.max(1, Math.min(20, Number(e.target.value) || 4));
     state.groupSize = v;
@@ -7100,7 +7508,7 @@
     list.forEach((stu, idx) => { state.groupAssignments[state.selectedClass + '_' + stu] = Math.floor(idx / sz) + 1; });
     persistLocal(); renderRoster();
     pushGroupUndo('모둠 편성', __before);
-    showToast(`🔀 ${sz}인 1조 자동 편성 완료 (결석·조퇴 제외)`);
+    showToast(`🔀 ${sz}인 1조 자동 편성 완료 (결석·조퇴·자리비움 제외)`);
   });
   document.getElementById('btn-add-group').addEventListener('click', () => {
     const __before = snapGroupState();
@@ -7163,6 +7571,163 @@
     showToast(`${type === 'warn' ? '⚠️' : '👍'} ${targetName}: ${txt}`);
   }
 
+  const DEFAULT_GROUP_FEEDBACK_PRESETS = [
+    { type: 'praise', text: '협동 우수' },
+    { type: 'praise', text: '역할 분담 좋음' },
+    { type: 'praise', text: '발표 준비 잘함' },
+    { type: 'praise', text: '시간 준수' },
+    { type: 'praise', text: '다른 모둠 의견 경청' },
+    { type: 'warn', text: '참여 독려' },
+    { type: 'warn', text: '소음 주의' },
+    { type: 'warn', text: '마무리 정리 필요' }
+  ];
+
+  function openGroupFeedbackModal(groupNo, members) {
+    const modal = document.getElementById('group-fb-modal');
+    const titleEl = document.getElementById('gfb-modal-title');
+    const subEl = document.getElementById('gfb-modal-sub');
+    const gridEl = document.getElementById('gfb-preset-grid');
+    if (!modal || !gridEl) return;
+    const fbSel = document.getElementById('fb-target-select');
+    if (fbSel) fbSel.value = `group:${groupNo}조`;
+    if (titleEl) titleEl.textContent = `👥 ${groupNo}조`;
+    if (subEl) {
+      const mList = Array.isArray(members) && members.length ? members.join(', ') : '배정된 학생 없음';
+      subEl.textContent = `구성원(${Array.isArray(members) ? members.length : 0}명): ${mList}`;
+    }
+    gridEl.innerHTML = '';
+    DEFAULT_GROUP_FEEDBACK_PRESETS.forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'big-preset-btn ' + (p.type === 'warn' ? 'warn' : 'praise');
+      btn.textContent = `${p.type === 'warn' ? '⚠️' : '👍'} ${p.text}`;
+      btn.addEventListener('click', () => {
+        recordFeedbackItem(p.type, p.text, `group:${groupNo}조`, false);
+        modal.classList.remove('open');
+      });
+      gridEl.appendChild(btn);
+    });
+    modal.classList.add('open');
+  }
+
+  function undoFeedbackBatch(batchId) {
+    if (!batchId) return;
+    const removed = (state.feedbacks || []).filter(f => f.batchId === batchId);
+    if (!removed.length) return;
+    state.feedbacks = (state.feedbacks || []).filter(f => f.batchId !== batchId);
+    if (!Array.isArray(state.deletedFeedbackKeys)) state.deletedFeedbackKeys = [];
+    const batchKey = 'batch:' + batchId;
+    if (!state.deletedFeedbackKeys.includes(batchKey)) state.deletedFeedbackKeys.push(batchKey);
+    removed.forEach(f => {
+      const rk = makeFeedbackRecordKey(f);
+      if (!state.deletedFeedbackKeys.includes(rk)) state.deletedFeedbackKeys.push(rk);
+    });
+    persistLocal();
+    renderRoster();
+    showToast(`↩️ 일괄 피드백 ${removed.length}건 되돌림`);
+  }
+
+  function recordBatchFeedback(label, students, type, txt) {
+    if (!Array.isArray(students) || !students.length || !txt) return;
+    const batchId = 'batch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+    const prefix = type === 'warn' ? '[주의] ' : '[칭찬] ';
+    const nowIso = new Date().toISOString();
+    const createdItems = [];
+    students.forEach((stu, idx) => {
+      const item = {
+        id: 'fb_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+        batchId,
+        batchLabel: label,
+        batchCount: students.length,
+        className: state.selectedClass,
+        targetType: 'student',
+        targetName: stu,
+        type: type || 'praise',
+        visibility: 'public',
+        text: prefix + txt,
+        time: nowIso
+      };
+      state.feedbacks.push(item);
+      createdItems.push(item);
+    });
+    apiPost('teacher_feedback', {
+      className: state.selectedClass,
+      lessonId: state.lessonId,
+      targetType: 'batch',
+      targetName: `${label} (${students.length}명)`,
+      targetStudents: students.slice(),
+      batchId,
+      type: type || 'praise',
+      visibility: 'public',
+      text: prefix + txt,
+      items: createdItems.map(it => ({
+        id: it.id,
+        targetType: it.targetType,
+        targetName: it.targetName,
+        type: it.type,
+        visibility: it.visibility,
+        text: it.text,
+        time: it.time
+      }))
+    }).catch(() => {});
+    if (window.__cbPushUndo) {
+      window.__cbPushUndo({
+        label: `일괄 피드백 (${label} ${students.length}명)`,
+        undo: () => { undoFeedbackBatch(batchId); },
+        redo: () => {
+          const batchKey = 'batch:' + batchId;
+          const removedKeys = new Set([batchKey].concat(createdItems.map(it => makeFeedbackRecordKey(it))));
+          if (Array.isArray(state.deletedFeedbackKeys)) {
+            state.deletedFeedbackKeys = state.deletedFeedbackKeys.filter(k => !removedKeys.has(k));
+          }
+          createdItems.forEach(it => {
+            if (!state.feedbacks.some(x => x.id === it.id)) state.feedbacks.push(it);
+          });
+          persistLocal(); renderRoster();
+        }
+      });
+    }
+    persistLocal();
+    renderRoster();
+    showToast(`${type === 'warn' ? '⚠️' : '👍'} ${label} (${students.length}명): ${txt}`);
+  }
+
+  function openBatchFeedbackModal(label, students, stageCls) {
+    const modal = document.getElementById('batch-fb-modal');
+    const titleEl = document.getElementById('bfb-modal-title');
+    const cntEl = document.getElementById('bfb-modal-count');
+    const listEl = document.getElementById('bfb-student-list');
+    const gridEl = document.getElementById('bfb-preset-grid');
+    if (!modal || !gridEl) return;
+    const stus = Array.isArray(students) ? students.slice() : [];
+    if (titleEl) titleEl.textContent = `🎯 ${label} 일괄 피드백`;
+    if (cntEl) cntEl.textContent = `대상 학생: 총 ${stus.length}명`;
+    if (listEl) {
+      listEl.innerHTML = stus.length
+        ? stus.map(s => `<span class="batch-stu-chip ${stageCls || ''}">${escHtml(s)}</span>`).join('')
+        : '<span style="font-size:12.5px;color:#64748b;">해당하는 학생이 없습니다.</span>';
+    }
+    gridEl.innerHTML = '';
+    const presets = (Array.isArray(state.feedbackPresets) && state.feedbackPresets.length)
+      ? state.feedbackPresets
+      : DEFAULT_GROUP_FEEDBACK_PRESETS;
+    presets.forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'big-preset-btn ' + (p.type === 'warn' ? 'warn' : 'praise');
+      btn.disabled = !stus.length;
+      if (!stus.length) btn.style.opacity = '0.45';
+      btn.textContent = `${p.type === 'warn' ? '⚠️' : '👍'} ${p.text}`;
+      btn.addEventListener('click', () => {
+        if (!stus.length) return;
+        recordBatchFeedback(label, stus, p.type, p.text);
+        modal.classList.remove('open');
+      });
+      gridEl.appendChild(btn);
+    });
+    modal.classList.add('open');
+  }
+
   function renderFeedbackPresets() {
     const bar = document.getElementById('fb-preset-bar');
     if (!bar) return;
@@ -7210,18 +7775,25 @@
       const items = (r && r.items) || [];
       const deleted = new Set(state.deletedFeedbackKeys || []);
       let added = 0;
-      items.forEach(it => {
+      items.forEach((it, idx) => {
+        if (it.batchId && deleted.has('batch:' + it.batchId)) return;
+        const srvTime = it.time || it.timestamp || it.createdAt || '';
+        const srvId = it.id ? String(it.id) : '';
+        const srvKey = srvId ? ('id:' + srvId) : (`srv:${reqClass}|${it.targetType || 'student'}|${it.targetName || ''}|${it.text || ''}|${srvTime}`);
+        if (deleted.has(srvKey)) return;
         const cand = {
-          id: 'fb_srv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          id: srvId || ('fb_srv_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5)),
+          srvKey,
+          batchId: it.batchId || undefined,
           className: reqClass,
           targetType: it.targetType || 'student',
           targetName: it.targetName || '',
           visibility: it.visibility || 'public',
-          text: it.text || ''
+          text: it.text || '',
+          time: srvTime || undefined
         };
-        const sig = makeFeedbackSig(cand);
-        if (deleted.has(sig)) return;
-        if (!state.feedbacks.some(f => makeFeedbackSig(f) === sig)) {
+        const exists = state.feedbacks.some(f => (srvId && f.id === srvId) || (f.srvKey && f.srvKey === srvKey) || (!srvId && !srvTime && makeFeedbackSig(f) === makeFeedbackSig(cand)));
+        if (!exists) {
           state.feedbacks.push(cand);
           added++;
         }
@@ -7241,8 +7813,14 @@
   }, 12000);
   // 출결
   document.getElementById('btn-att-all-present').addEventListener('click', () => {
-    getRosterList().forEach(stu => { state.attendanceMap[state.selectedClass + '_' + stu] = '출석'; });
-    persistLocal(); renderAttendance(); renderRoster(); renderComm(); showToast('전원 출석 처리됨');
+    getRosterList().forEach(stu => {
+      const key = state.selectedClass + '_' + stu;
+      state.attendanceMap[key] = '출석';
+      if (state.attendanceMemo) state.attendanceMemo[key] = '';
+    });
+    persistLocal(); renderAttendance(); renderRoster(); renderComm();
+    if (typeof renderPickerExcludePanel === 'function') renderPickerExcludePanel();
+    showToast('전원 출석 처리됨');
   });
   // 타이머 (자주 쓰는 시간, 직접 입력, 스톱워치 전환, 실행 중 시간 추가, 알림음, 전체화면)
   document.getElementById('btn-tmode-timer').addEventListener('click', () => {
@@ -7380,8 +7958,9 @@
     const chipsBox = document.getElementById('picker-result-chips');
     chipsBox.innerHTML = '';
 
+    const pickerExcludeOpts = { includeAbsent: !state.pickerExAbsent };
     if (state.pickerMode === 'group') {
-      const activeList = state.pickerExAbsent ? getActiveRosterList() : getRosterList();
+      const activeList = getRosterList().filter(stu => !isStudentExcluded(stu, pickerExcludeOpts));
       const grpNums = Array.from(new Set(activeList.map(stu => Number(state.groupAssignments[state.selectedClass + '_' + stu] || 0)).filter(g => g > 0))).sort((a, b) => a - b);
       if (!grpNums.length) { showToast('먼저 [활동] 위젯에서 모둠을 편성해 주세요.'); return; }
       let pool = grpNums.map(g => g + '조');
@@ -7408,8 +7987,7 @@
       return;
     }
 
-    let pool = getRosterList().slice();
-    if (state.pickerExAbsent) pool = pool.filter(stu => !isStudentExcluded(stu));
+    let pool = getRosterList().filter(stu => !isStudentExcluded(stu, pickerExcludeOpts));
     if (state.pickerExcluded) pool = pool.filter(stu => !state.pickerExcluded[state.selectedClass + '_' + stu]);
     if (state.pickerNoDup) pool = pool.filter(stu => !state.pickedList.includes(stu));
     if (!pool.length) { showToast('뽑을 대상이 남아 있지 않습니다. [초기화]를 눌러 주세요.'); return; }
