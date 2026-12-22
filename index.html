@@ -1887,6 +1887,38 @@
   transform: scale(1.1);
 }
 
+
+/* === [4묶음] 자동 저장 · 반+날짜+교시 덮어쓰기 · 동기화 제거 · 교사 코드 연결 === */
+.autosave-badge {
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+.autosave-badge.saving {
+  color: #fde68a;
+  background: rgba(217, 119, 6, 0.22);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+.autosave-badge.err {
+  color: #fecaca;
+  background: rgba(220, 38, 38, 0.28);
+  border-color: rgba(248, 113, 113, 0.55);
+}
+.teacher-code-box {
+  background: #eff6ff;
+  border: 1.5px solid #93c5fd;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.teacher-code-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
 </style>
 </head>
 <body>
@@ -1909,7 +1941,7 @@
     </span>
     <button id="btn-pin-lock" class="info-pill-btn" style="background:#d97706;">🔒 잠금</button>
     <button id="btn-new-lesson" class="info-pill-btn" style="background:#059669;">🆕 새 수업</button>
-    <button id="btn-cloud-sync" class="info-pill-btn" style="background:#0284c7;">☁️ 동기화</button>
+    <button id="btn-teacher-code-open" class="info-pill-btn" style="background:#0f766e;" title="짧은 교사 코드로 설정·명렬 연결">🔑 교사 코드</button>
     <button id="btn-past-sessions" class="info-pill-btn" style="background:#7c3aed;">⏪ 지난 차시</button>
   </div>
 </header>
@@ -2611,6 +2643,23 @@
     </div>
     <div class="modal-body">
       <div class="settings-pane active" id="stab-conn">
+
+      <div class="teacher-code-box">
+        <div style="font-weight:900;font-size:13.5px;color:#1e3a8a;">🔑 교사 코드 연결 (다른 컴퓨터 자동 설정 · 토큰 숨김)</div>
+        <div style="font-size:12px;color:#334155;line-height:1.45;">
+          짧은 교사 코드를 정해 저장해 두면, 다른 교실 컴퓨터에서 코드만 입력해 명렬·시간표·프리셋·연결 정보를 한 번에 내려받을 수 있습니다.
+        </div>
+        <div class="teacher-code-row">
+          <input id="setting-teacher-code" type="password" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric" maxlength="12" class="tool-btn" style="width:140px;text-align:center;" placeholder="교사 코드(4~12자)" />
+          <label class="tool-btn" style="font-size:12px;"><input id="chk-tcode-same-pin" type="checkbox" checked /> 잠금 PIN과 같은 번호</label>
+        </div>
+        <div class="teacher-code-row">
+          <button id="btn-tcode-save-server" type="button" class="tool-btn success-tool">☁️ 현재 설정·명렬 서버 저장</button>
+          <button id="btn-tcode-load-server" type="button" class="tool-btn active">🔗 교사 코드로 불러오기</button>
+        </div>
+        <div id="tcode-settings-msg" style="font-size:12px;font-weight:700;color:#0f766e;"></div>
+      </div>
+
         <div class="info-card" style="display:flex;flex-direction:column;gap:6px;">
           <label style="font-weight:800;font-size:13px;">Google Apps Script 웹앱 URL</label>
           <input id="setting-gas-url" class="code-preview" style="min-height:36px;" placeholder="https://script.google.com/macros/s/.../exec" />
@@ -2752,6 +2801,33 @@
   </div>
 </div>
 <!-- 지난 차시 모달 -->
+
+<!-- [4묶음] 교사 코드 연결 모달 (다른 컴퓨터에서 짧은 코드로 설정·명렬 불러오기) -->
+<div id="modal-teacher-code" class="modal-backdrop">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="modal-header">
+      <span>🔑 교사 코드 연결</span>
+      <button class="tool-btn close-modal" type="button">×</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+      <div style="font-size:13px;color:#334155;line-height:1.5;">
+        다른 컴퓨터에서 짧은 <b>교사 코드</b>를 입력하면 서버에 저장된 설정·명렬이 자동으로 내려옵니다.<br/>
+        (토큰은 코드 뒤에 숨겨져 화면에 드러나지 않습니다.)
+      </div>
+      <input id="tcode-quick-input" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric" maxlength="12" class="pin-input" placeholder="교사 코드 입력" />
+      <label style="font-size:12.5px;font-weight:700;color:#334155;display:flex;align-items:center;gap:6px;">
+        <input id="tcode-quick-link-pin" type="checkbox" checked />
+        잠금 PIN도 같은 번호로 자동 연결
+      </label>
+      <div id="tcode-quick-msg" style="font-size:12.5px;font-weight:700;color:#0f766e;min-height:18px;"></div>
+      <button id="btn-tcode-quick-load" type="button" class="tool-btn active" style="width:100%;justify-content:center;height:42px;font-size:14.5px;">🔗 교사 코드로 설정·명렬 불러오기</button>
+    </div>
+    <div class="modal-footer">
+      <button class="tool-btn close-modal" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
 <div id="modal-past" class="modal-backdrop">
   <div class="modal-box">
     <div class="modal-header">
@@ -3341,6 +3417,138 @@
     widgets: defaultWidgets()
   };
   let saveTimer = null;
+  let serverAutoSaveTimer = null;
+  let serverAutoSaveBusy = false;
+  let serverAutoSaveQueued = false;
+  let lastAutoSaveSig = '';
+
+  function formatNowKstHm() {
+    try {
+      const parts = new Intl.DateTimeFormat('ko-KR', {
+        timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(new Date());
+      const h = (parts.find(p => p.type === 'hour') || {}).value || '00';
+      const m = (parts.find(p => p.type === 'minute') || {}).value || '00';
+      return `${h}:${m}`;
+    } catch (_) {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+  }
+
+  function setAutoSaveBadge(status, detail) {
+    const b = document.getElementById('autosave-badge');
+    if (!b) return;
+    b.classList.remove('saving', 'err');
+    if (status === 'saving') {
+      b.classList.add('saving');
+      b.textContent = '저장 중...';
+      b.title = '기기와 서버에 자동 저장하는 중입니다.';
+    } else if (status === 'ok') {
+      b.textContent = `저장됨 ${detail || formatNowKstHm()}`;
+      b.title = '기기 및 서버 자동 저장 완료 (눌러서 지금 다시 저장)';
+    } else if (status === 'err') {
+      b.classList.add('err');
+      b.textContent = '저장 안 됨';
+      b.title = detail ? (`자동 저장 실패: ${detail} (눌러서 다시 시도)`) : '서버 자동 저장 실패 (눌러서 다시 시도)';
+    }
+  }
+
+  function buildAutoSavePayload() {
+    const dateStr = (typeof getLocalDateYmd === 'function') ? getLocalDateYmd() : new Date().toISOString().slice(0, 10);
+    const periodStr = state.selectedPeriod || '1교시';
+    const clsStr = state.selectedClass || '1-1';
+    const sessionKey = `${clsStr}|${dateStr}|${periodStr}`;
+    const snap = {
+      sessionKey,
+      lessonId: `AUTO_${clsStr}_${dateStr}_${periodStr}`,
+      date: dateStr,
+      className: clsStr,
+      period: periodStr,
+      progress: state.todayProgress || '',
+      noticeText: state.noticeText || '',
+      noticeItems: JSON.parse(JSON.stringify(state.noticeItems || [])),
+      studentStage: JSON.parse(JSON.stringify(state.studentStage || {})),
+      groupAssignments: JSON.parse(JSON.stringify(state.groupAssignments || {})),
+      groupStage: JSON.parse(JSON.stringify(state.groupStage || {})),
+      attendanceMap: JSON.parse(JSON.stringify(state.attendanceMap || {})),
+      attendanceMemo: JSON.parse(JSON.stringify(state.attendanceMemo || {})),
+      widgets: JSON.parse(JSON.stringify(state.widgets || {})),
+      allScenesSnapshot: JSON.parse(JSON.stringify(state.scenes || [])),
+      updatedAt: new Date().toISOString()
+    };
+    return snap;
+  }
+
+  function upsertLocalPastSession(snap) {
+    if (!Array.isArray(state.pastSessions)) state.pastSessions = [];
+    // 반+날짜+교시마다 기록 하나만 두고 덮어쓰기 (기록 누적 방지)
+    state.pastSessions = state.pastSessions.filter(p => !(p.date === snap.date && p.className === snap.className && p.period === snap.period));
+    state.pastSessions.push({
+      lessonId: snap.lessonId,
+      date: snap.date,
+      className: snap.className,
+      period: snap.period,
+      progress: snap.progress,
+      noticeText: snap.noticeText,
+      studentStage: snap.studentStage,
+      groupAssignments: snap.groupAssignments,
+      allScenesSnapshot: snap.allScenesSnapshot,
+      updatedAt: snap.updatedAt
+    });
+  }
+
+  function runServerAutoSave(force) {
+    const stuRoot = document.getElementById('student-mode-root');
+    if (stuRoot && stuRoot.classList.contains('open')) return;
+    if (serverAutoSaveBusy) {
+      serverAutoSaveQueued = true;
+      return;
+    }
+    const snap = buildAutoSavePayload();
+    upsertLocalPastSession(snap);
+    const sig = JSON.stringify({
+      k: snap.sessionKey, p: snap.progress, n: snap.noticeText,
+      st: snap.studentStage, ga: snap.groupAssignments, gs: snap.groupStage,
+      am: snap.attendanceMap, sc: snap.allScenesSnapshot
+    });
+    if (!force && sig === lastAutoSaveSig) return;
+    if (!hasGasServer() && (!state.gasUrl || !state.apiToken)) {
+      setAutoSaveBadge('err', '서버 연결(교사 코드/토큰) 필요');
+      return;
+    }
+    serverAutoSaveBusy = true;
+    serverAutoSaveQueued = false;
+    setAutoSaveBadge('saving');
+    apiPost('autosave_session', {
+      className: snap.className,
+      date: snap.date,
+      period: snap.period,
+      overwrite: true,
+      session: snap
+    }).then(r => {
+      lastAutoSaveSig = sig;
+      if (r && r.fileId) {
+        const hit = (state.pastSessions || []).find(p => p.date === snap.date && p.className === snap.className && p.period === snap.period);
+        if (hit) hit.fileId = r.fileId;
+      }
+      setAutoSaveBadge('ok', formatNowKstHm());
+    }).catch(e => {
+      setAutoSaveBadge('err', (e && e.message) || '네트워크 오류');
+    }).finally(() => {
+      serverAutoSaveBusy = false;
+      if (serverAutoSaveQueued) {
+        serverAutoSaveQueued = false;
+        scheduleServerAutoSave(1500);
+      }
+    });
+  }
+
+  function scheduleServerAutoSave(delayMs) {
+    clearTimeout(serverAutoSaveTimer);
+    serverAutoSaveTimer = setTimeout(() => runServerAutoSave(false), typeof delayMs === 'number' ? delayMs : 3500);
+  }
+
   function persistLocal() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
@@ -3352,9 +3560,8 @@
         delete toSave.sttProvider;
         delete toSave.apiToken;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-        const b = document.getElementById('autosave-badge');
-        if (b) b.textContent = '임시저장됨';
       } catch (_) {}
+      scheduleServerAutoSave(3500);
     }, 150);
   }
   const REMOTE_HOST_STORAGE_KEY = 'cb_v4_remote_host';
@@ -9107,18 +9314,7 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
     if (subMiss) { subMiss.style.display = 'none'; subMiss.innerHTML = ''; }
     if (subPill) subPill.textContent = '0건';
     if (state.widgets['w-submit'] && state.widgets['w-submit'].visible && typeof loadSubmissions === 'function') loadSubmissions(true);
-    // 클라우드에 해당 반 최신 화면이 있으면 안내 (자동 덮어쓰기 방지)
-    apiGet('load_class_state', { className: state.selectedClass }).then(r => {
-      if (r && r.found && r.workspace && r.workspace.scenes && !hadLocal) {
-        const ws = r.workspace;
-        if (ws.noticeText != null) { setPrimaryNoticePlainText(ws.noticeText); }
-        if (ws.todayProgress != null) { state.todayProgress = ws.todayProgress; document.getElementById('today-progress-input').value = ws.todayProgress; }
-        if (Array.isArray(ws.scenes) && ws.scenes.length) { state.scenes = ws.scenes; state.sceneIdx = 0; if (window.__cbRefreshBoard) window.__cbRefreshBoard(); }
-        if (ws.widgets) { state.widgets = Object.assign(defaultWidgets(), ws.widgets); applyWidgets(); }
-        persistLocal();
-        showToast(`☁️ ${state.selectedClass}반 클라우드 화면 자동 복원됨`);
-      }
-    }).catch(() => {});
+    // [4묶음] 자동 복원 비활성화 — 지난 차시 버튼으로만 과거 수업 복원
   });
   document.getElementById('period-select').addEventListener('change', (e) => {
     state.selectedPeriod = e.target.value; persistLocal(); refreshQr();
@@ -10312,18 +10508,7 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
     }
     m.classList.add('open');
   });
-  document.getElementById('btn-cloud-sync').addEventListener('click', () => {
-    apiPost('sync_class_state', {
-      className: state.selectedClass,
-      workspace: {
-        period: state.selectedPeriod, lessonId: state.lessonId,
-        noticeText: state.noticeText, todayProgress: state.todayProgress,
-        studentStage: state.studentStage, groupAssignments: state.groupAssignments,
-        widgets: state.widgets, scenes: state.scenes
-      }
-    }).then(() => showToast('☁️ 반별 수업 화면 동기화 완료'))
-      .catch(e => showToast('동기화 실패: ' + e.message));
-  });
+  // [4묶음] 수동 동기화 버튼 제거됨 (persistLocal -> 자동 저장으로 대체)
   function renderPastList(items) {
     const body = document.getElementById('past-list-body');
     if (!items.length) {
@@ -10354,6 +10539,7 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
     const items = state.pastSessions.filter(p => p.className === state.selectedClass);
     renderPastList(items);
     document.getElementById('modal-past').classList.add('open');
+    if (hasGasServer() || (state.gasUrl && state.apiToken)) { const srvBtn = document.getElementById('btn-past-server-load'); if (srvBtn) srvBtn.click(); }
   });
   document.getElementById('btn-past-server-load').addEventListener('click', () => {
     apiGet('list_past_sessions', { className: state.selectedClass }).then(r => {
@@ -11356,6 +11542,173 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
       refreshRemoteSettingsUI();
       refreshQr();
       showToast('🔐 연결 초기화 완료 — 이전 폰 권한이 끊어졌습니다.');
+    });
+  }
+
+
+  // === [4묶음] 자동 저장 배지 클릭 재시도 · 지난차시 자동 목록 조회 · 교사 코드 연결 ===
+  const autoSaveBadgeEl = document.getElementById('autosave-badge');
+  if (autoSaveBadgeEl) {
+    autoSaveBadgeEl.addEventListener('click', () => {
+      runServerAutoSave(true);
+    });
+  }
+
+  async function saveTeacherProfileWithCode(codeVal, linkPin) {
+    const code = String(codeVal || '').trim();
+    if (code.length < 4) {
+      throw new Error('교사 코드는 4자 이상 입력해 주세요.');
+    }
+    if (linkPin) {
+      state.teacherPin = code;
+      const pinIn = document.getElementById('setting-pin-input');
+      if (pinIn) pinIn.value = code;
+    }
+    const profile = {
+      rosters: state.rosters,
+      schedule: state.schedule,
+      commPresets: state.commPresets,
+      feedbackPresets: state.feedbackPresets,
+      customNoticeTemplates: state.customNoticeTemplates,
+      savedLayouts: state.savedLayouts,
+      savedPollQuestions: state.savedPollQuestions,
+      savedQrUrls: state.savedQrUrls,
+      pinLinked: !!linkPin
+    };
+    const r = await apiPost('save_teacher_profile', {
+      teacherCode: code,
+      pinLinked: !!linkPin,
+      profile
+    });
+    persistLocal();
+    return r;
+  }
+
+  async function loadTeacherProfileWithCode(codeVal, linkPin) {
+    const code = String(codeVal || '').trim();
+    if (code.length < 4) {
+      throw new Error('교사 코드는 4자 이상 입력해 주세요.');
+    }
+    if (!hasGasServer() && !state.gasUrl) {
+      throw new Error('Apps Script 웹앱 주소가 없습니다.');
+    }
+    // 새 컴퓨터에는 apiToken이 없으므로, 교사 코드를 POST 본문으로 보내 서버에서 검증 후 설정·명렬과 숨김 토큰을 내려받는다.
+    let res = null;
+    if (hasGasServer()) {
+      res = await new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler(d => (d && d.ok === false) ? reject(new Error(d.error || '인증 실패')) : resolve(d))
+          .withFailureHandler(e => reject(new Error((e && e.message) || '서버 오류')))
+          .apiBridgePost({ action: 'load_teacher_profile', teacherCode: code });
+      });
+    } else {
+      const r = await fetch(state.gasUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'load_teacher_profile', teacherCode: code })
+      });
+      const txt = await r.text();
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' 오류');
+      res = parseGasJsonText(txt, r.status);
+    }
+    if (!res || !res.ok) throw new Error((res && res.error) || '교사 코드가 일치하지 않습니다.');
+    if (res.token) {
+      state.apiToken = String(res.token).trim();
+      localStorage.setItem('cb_v4_api_token', state.apiToken);
+      const tokEl = document.getElementById('setting-api-token');
+      if (tokEl) tokEl.value = state.apiToken;
+    }
+    const prof = res.profile || {};
+    if (prof.rosters && typeof prof.rosters === 'object' && Object.keys(prof.rosters).length) {
+      state.rosters = prof.rosters;
+      if (!state.rosters[state.selectedClass]) state.selectedClass = Object.keys(state.rosters)[0];
+      rebuildClassSelect();
+    }
+    if (Array.isArray(prof.schedule) && prof.schedule.length) state.schedule = prof.schedule;
+    if (Array.isArray(prof.commPresets) && prof.commPresets.length) state.commPresets = prof.commPresets;
+    if (Array.isArray(prof.feedbackPresets) && prof.feedbackPresets.length) state.feedbackPresets = prof.feedbackPresets;
+    if (Array.isArray(prof.customNoticeTemplates)) state.customNoticeTemplates = prof.customNoticeTemplates;
+    if (Array.isArray(prof.savedLayouts)) state.savedLayouts = prof.savedLayouts;
+    if (Array.isArray(prof.savedPollQuestions)) state.savedPollQuestions = prof.savedPollQuestions;
+    if (Array.isArray(prof.savedQrUrls)) state.savedQrUrls = prof.savedQrUrls;
+    if (linkPin || prof.pinLinked) {
+      state.teacherPin = code;
+      const pinIn = document.getElementById('setting-pin-input');
+      if (pinIn) pinIn.value = code;
+    }
+    persistLocal();
+    renderRoster(); renderAttendance(); renderComm(); renderPickerExcludePanel();
+    refreshVoiceStudentSelect(); refreshQr();
+    if (typeof refreshRemoteSettingsUI === 'function') refreshRemoteSettingsUI();
+    return res;
+  }
+
+  const btnOpenTcode = document.getElementById('btn-teacher-code-open');
+  if (btnOpenTcode) {
+    btnOpenTcode.addEventListener('click', () => {
+      const inp = document.getElementById('tcode-quick-input');
+      const msg = document.getElementById('tcode-quick-msg');
+      if (inp) inp.value = '';
+      if (msg) msg.textContent = '';
+      const modal = document.getElementById('modal-teacher-code');
+      if (modal) modal.classList.add('open');
+      if (inp) inp.focus();
+    });
+  }
+  const btnQuickTcodeLoad = document.getElementById('btn-tcode-quick-load');
+  if (btnQuickTcodeLoad) {
+    btnQuickTcodeLoad.addEventListener('click', async () => {
+      const inp = document.getElementById('tcode-quick-input');
+      const chk = document.getElementById('tcode-quick-link-pin');
+      const msg = document.getElementById('tcode-quick-msg');
+      if (msg) { msg.style.color = '#0369a1'; msg.textContent = '⏳ 서버에서 설정·명렬 불러오는 중...'; }
+      try {
+        await loadTeacherProfileWithCode(inp ? inp.value : '', !!(chk && chk.checked));
+        if (inp) inp.value = '';
+        const modal = document.getElementById('modal-teacher-code');
+        if (modal) modal.classList.remove('open');
+        showToast('🔑 교사 코드 연결 완료! 설정·명렬이 반영되었습니다.');
+      } catch (e) {
+        if (msg) { msg.style.color = '#dc2626'; msg.textContent = '⚠️ ' + ((e && e.message) || e); }
+      }
+    });
+  }
+  const btnTcodeSaveSrv = document.getElementById('btn-tcode-save-server');
+  if (btnTcodeSaveSrv) {
+    btnTcodeSaveSrv.addEventListener('click', async () => {
+      const inp = document.getElementById('setting-teacher-code');
+      const chk = document.getElementById('chk-tcode-same-pin');
+      const msg = document.getElementById('tcode-settings-msg');
+      const code = (inp && inp.value.trim()) || ((chk && chk.checked) ? (document.getElementById('setting-pin-input').value.trim() || state.teacherPin) : '');
+      if (msg) { msg.style.color = '#0369a1'; msg.textContent = '⏳ 서버에 저장 중...'; }
+      try {
+        await saveTeacherProfileWithCode(code, !!(chk && chk.checked));
+        if (inp) inp.value = '';
+        if (msg) { msg.style.color = '#16a34a'; msg.textContent = '✅ 교사 코드로 설정·명렬이 서버에 저장되었습니다.'; }
+        showToast('☁️ 교사 코드 설정·명렬 저장 완료');
+      } catch (e) {
+        if (msg) { msg.style.color = '#dc2626'; msg.textContent = '⚠️ ' + ((e && e.message) || e); }
+      }
+    });
+  }
+  const btnTcodeLoadSrv = document.getElementById('btn-tcode-load-server');
+  if (btnTcodeLoadSrv) {
+    btnTcodeLoadSrv.addEventListener('click', async () => {
+      const inp = document.getElementById('setting-teacher-code');
+      const chk = document.getElementById('chk-tcode-same-pin');
+      const msg = document.getElementById('tcode-settings-msg');
+      if (msg) { msg.style.color = '#0369a1'; msg.textContent = '⏳ 서버에서 불러오는 중...'; }
+      try {
+        await loadTeacherProfileWithCode(inp ? inp.value : '', !!(chk && chk.checked));
+        if (inp) inp.value = '';
+        const rosEl = document.getElementById('setting-rosters-text');
+        if (rosEl) rosEl.value = Object.entries(state.rosters).map(([k, arr]) => `${k}: ${arr.join(', ')}`).join('\n');
+        if (msg) { msg.style.color = '#16a34a'; msg.textContent = '✅ 설정·명렬을 불러왔습니다.'; }
+        showToast('🔑 교사 코드로 설정·명렬 불러오기 완료');
+      } catch (e) {
+        if (msg) { msg.style.color = '#dc2626'; msg.textContent = '⚠️ ' + ((e && e.message) || e); }
+      }
     });
   }
 
