@@ -1428,8 +1428,16 @@
 }
 .live-ticker-item:hover { background: rgba(59, 130, 246, 0.45); }
 .live-ticker-item.src-comm { background: rgba(236, 72, 153, 0.28); }
-.live-ticker-item.src-notice { background: #f59e0b; color: #1c1005; font-size: 19px; font-weight: 900; border: 2px solid #fbbf24; }
-.live-ticker-item.src-notice:hover { background: #fbbf24; }
+.live-ticker-item.src-notice { background: #f97316; color: #ffffff; font-size: 19px; font-weight: 900; border: 2px solid #fdba74; box-shadow: 0 2px 8px rgba(249, 115, 22, 0.45); }
+.live-ticker-item.src-notice:hover { background: #ea580c; }
+.timer-stepper-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 6px; user-select: none; }
+.timer-digit-col { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+.timer-arrow-btn { border: 1px solid #cbd5e1; background: rgba(255,255,255,0.92); color: #0f172a; border-radius: 8px; min-width: 34px; height: 28px; font-size: 13px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; line-height: 1; }
+.timer-arrow-btn:hover { background: #dbeafe; border-color: #2563eb; color: #1d4ed8; }
+.timer-arrow-btn:active { transform: scale(0.95); }
+.timer-digit-val { min-width: 1.15ch; text-align: center; line-height: 1.05; }
+.timer-unit-lbl { font-size: 0.48em; font-weight: 800; margin: 0 4px 0 1px; align-self: center; opacity: 0.9; }
+#w-timer.maximized .timer-arrow-btn { min-width: 54px; height: 44px; font-size: 20px; border-radius: 12px; }
 #live-ticker-clock { flex: 0 0 auto; font-size: 17px; font-weight: 900; color: #f8fafc; white-space: nowrap; padding: 6px 12px; background: rgba(255,255,255,0.10); border-radius: 999px; }
 .live-ticker-item.src-comm:hover { background: rgba(236, 72, 153, 0.5); }
 #btn-ticker-toggle {
@@ -1908,10 +1916,10 @@
     </div>
     <div class="resize-handle"></div>
   </section>
-  <!-- 5. 활동 타이머 (타이머/스톱워치, 자주쓰는 시간/직접입력, 실행중 추가, 알림음, 색변화, 전체화면) -->
-  <section id="w-timer" class="widget hidden" data-wname="활동 타이머">
+  <!-- 5. 알람 (타이머/스톱워치/신호음, 숫자별 화살표 조절, 알림음, 색변화, 전체화면) -->
+  <section id="w-timer" class="widget hidden" data-wname="알람">
     <div class="w-float-bar">
-      <div class="w-pill w-pill-drag"><span>⋮⋮</span><span id="timer-title-lbl">⏱️ 타이머</span></div>
+      <div class="w-pill w-pill-drag"><span>⋮⋮</span><span id="timer-title-lbl">⏰ 알람</span></div>
       <div class="w-pill-group">
         <button class="w-pill w-pill-tools" title="도구 서랍">🎛️ 도구</button>
         <button class="w-act-pill w-menu-btn" title="위젯 메뉴 (순서·잠금·접기·투명도)">⋮</button>
@@ -1936,25 +1944,38 @@
     </div>
     <div class="widget-body">
       <div class="timer-box">
-        <div id="timer-digits" class="timer-digits">3분 00초</div>
+        <div id="timer-digits" class="timer-digits">
+          <div class="timer-stepper-wrap">
+            <div class="timer-digit-col">
+              <button type="button" class="timer-arrow-btn" data-add-sec="600" title="+10분" aria-label="10분 올리기">▲</button>
+              <span id="td-m10" class="timer-digit-val">0</span>
+              <button type="button" class="timer-arrow-btn" data-add-sec="-600" title="-10분" aria-label="10분 내리기">▼</button>
+            </div>
+            <div class="timer-digit-col">
+              <button type="button" class="timer-arrow-btn" data-add-sec="60" title="+1분" aria-label="1분 올리기">▲</button>
+              <span id="td-m1" class="timer-digit-val">3</span>
+              <button type="button" class="timer-arrow-btn" data-add-sec="-60" title="-1분" aria-label="1분 내리기">▼</button>
+            </div>
+            <span class="timer-unit-lbl">분</span>
+            <div class="timer-digit-col">
+              <button type="button" class="timer-arrow-btn" data-add-sec="10" title="+10초" aria-label="10초 올리기">▲</button>
+              <span id="td-s10" class="timer-digit-val">0</span>
+              <button type="button" class="timer-arrow-btn" data-add-sec="-10" title="-10초" aria-label="10초 내리기">▼</button>
+            </div>
+            <div class="timer-digit-col">
+              <button type="button" class="timer-arrow-btn" data-add-sec="1" title="+1초" aria-label="1초 올리기">▲</button>
+              <span id="td-s1" class="timer-digit-val">0</span>
+              <button type="button" class="timer-arrow-btn" data-add-sec="-1" title="-1초" aria-label="1초 내리기">▼</button>
+            </div>
+            <span class="timer-unit-lbl">초</span>
+          </div>
+        </div>
         <div id="timer-preset-row" class="timer-preset-row">
           <button class="tool-btn" data-set-sec="60">1분</button>
           <button class="tool-btn" data-set-sec="180">3분</button>
           <button class="tool-btn" data-set-sec="300">5분</button>
           <button class="tool-btn" data-set-sec="600">10분</button>
           <button class="tool-btn" data-set-sec="900">15분</button>
-        </div>
-        <div id="timer-add-row" class="timer-preset-row">
-          <button class="tool-btn" data-add-sec="30">+30초</button>
-          <button class="tool-btn" data-add-sec="60">+1분</button>
-          <button class="tool-btn" data-add-sec="180">+3분</button>
-          <button class="tool-btn" data-add-sec="300">+5분</button>
-        </div>
-        <div id="timer-sub-row" class="timer-preset-row">
-          <button class="tool-btn" data-add-sec="-30">-30초</button>
-          <button class="tool-btn" data-add-sec="-60">-1분</button>
-          <button class="tool-btn" data-add-sec="-180">-3분</button>
-          <button class="tool-btn" data-add-sec="-300">-5분</button>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
           <button id="btn-timer-toggle" class="tool-btn active">▶ 시작</button>
@@ -2068,6 +2089,7 @@
         <label class="tool-btn" style="height:22px;"><input id="chk-poll-req-name" type="checkbox" />학번·이름</label>
         <button id="btn-poll-remote-create" class="tool-btn success-tool" style="height:22px;">원격 열기</button>
         <button id="btn-poll-remote-fetch" class="tool-btn" style="height:22px;">🔄 집계</button>
+        <button id="btn-poll-allow-once" class="tool-btn warn-tool" style="height:22px;" title="이미 투표한 기기 1대만 한 번 더 투표 허용 (일회용 QR)">🔓 한 번 더 허용</button>
       </span>
       <span class="poll-opt-group">
         <span class="poll-grp-lbl">⏱️</span>
@@ -2083,7 +2105,7 @@
       <div id="poll-remote-badge" style="padding:0 10px 4px;font-size:11.5px;color:#0369a1;display:none;"></div>
       <div id="poll-qr-box" style="display:none;text-align:center;padding:4px 10px;">
         <img id="poll-qr-img" alt="설문 QR" title="눌러서 크게 보기" style="width:120px;height:120px;background:#fff;border-radius:10px;border:1px solid #cbd5e1;cursor:pointer;" />
-        <div style="font-size:11.5px;font-weight:800;color:#0369a1;margin-top:3px;">폰으로 찍어 투표하세요 · <button id="btn-poll-qr-big" type="button" class="tool-btn" style="height:22px;padding:0 6px;font-size:11px;">🔍 크게 보기</button></div>
+        <div style="font-size:11.5px;font-weight:800;color:#0369a1;margin-top:3px;">폰으로 찍어 투표하세요 · <button id="btn-poll-qr-big" type="button" class="tool-btn" style="height:22px;padding:0 6px;font-size:11px;">🔍 크게 보기</button> · <button id="btn-poll-allow-once-inline" type="button" class="tool-btn warn-tool" style="height:22px;padding:0 6px;font-size:11px;" title="이미 투표한 기기 1대만 한 번 더 투표 허용">🔓 한 번 더 허용</button></div>
       </div>
       <div id="poll-touch-grid" class="poll-touch-grid"></div>
       <div id="poll-multi-bar" style="display:none;padding:0 10px 6px;text-align:right;">
@@ -2353,7 +2375,7 @@
     <button class="icon-btn" data-toggle-widget="w-media">🎬<span class="dock-lbl">매체</span></button>
     <button class="icon-btn" data-toggle-widget="w-cam">📷<span class="dock-lbl">화상기</span></button>
     <button class="icon-btn" data-toggle-widget="w-groups">👥<span class="dock-lbl">활동</span></button>
-    <button class="icon-btn" data-toggle-widget="w-timer">⏱️<span class="dock-lbl">타이머</span></button>
+    <button class="icon-btn" data-toggle-widget="w-timer">⏰<span class="dock-lbl">알람</span></button>
     <button class="icon-btn" data-toggle-widget="w-picker">🎯<span class="dock-lbl">뽑기</span></button>
     <button class="icon-btn" data-toggle-widget="w-poll">📊<span class="dock-lbl">설문</span></button>
     <button class="icon-btn" data-toggle-widget="w-comm">💬<span class="dock-lbl">소통</span></button>
@@ -2419,6 +2441,7 @@
               <option value="none">사용 안 함 (원본 보관만)</option>
             </select>
             <input id="setting-stt-key" type="password" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" class="tool-btn" style="flex:1;min-width:160px;text-align:left;" placeholder="전사 API 키" />
+            <button id="btn-stt-key-toggle" type="button" class="tool-btn" title="전사 키 보기/가리기" aria-label="전사 키 보기/가리기">👁️ 보기</button>
           </div>
         </div>
       </div>
@@ -2617,7 +2640,7 @@
 
         <div class="rem-card">
           <div class="rem-card-title">
-            <span>⏱️ 타이머</span>
+            <span>⏰ 알람</span>
             <span id="rem-timer-big" style="color:#0f172a;font-size:14px;font-weight:900;">⏱ 3분 00초</span>
           </div>
           <div class="rem-row">
@@ -2785,7 +2808,7 @@
 <div id="layout-menu-popup">
   <div class="wctx-title">⊞ 수업 형태별 배치</div>
   <button class="wctx-item" data-layout-preset="lecture"><span>📖 강의형 (판서 + 안내)</span></button>
-  <button class="wctx-item" data-layout-preset="group"><span>👥 모둠활동형 (활동 + 타이머 + 안내)</span></button>
+  <button class="wctx-item" data-layout-preset="group"><span>👥 모둠활동형 (활동 + 알람 + 안내)</span></button>
   <button class="wctx-item" data-layout-preset="eval"><span>🎯 발표·평가형 (뽑기 + 설문 + 판서)</span></button>
   <button class="wctx-item" data-layout-preset="actcomm"><span>👥💬 활동+소통형 (활동 + 소통 나란히)</span></button>
   <div id="layout-saved-list"></div>
@@ -4155,6 +4178,7 @@
       const targetTag = v.targetName ? ` · <b>${escHtml(v.targetName)}</b>` : '';
       const groupTag = v.groupName ? ` · ${escHtml(v.groupName)}` : '';
       const fid = v.fileId || extractDriveFileId(v.driveUrl);
+      const hasSttKey = !!(state.sttApiKey && state.sttProvider !== 'none');
       const isUntranscribed = !v.text || v.text.includes('확인필요') || v.text.includes('전사 대기') || v.text === '(음성)' || v.text.endsWith('(음성)');
       const trBtnLabel = v.transcribing ? '⏳ 전사 중...' : (v.transcribeQueued ? '🕒 전사 대기' : (isUntranscribed ? '🤖 전사하기' : '🔄 다시 전사'));
       const displayVoiceText = v.transcribing
@@ -4172,6 +4196,7 @@
         `<div style="flex:1;">` +
         `<div style="font-size:11px;color:#475569;margin-bottom:2px;">[${v.scope === 'private' ? '🔒비공개' : '📢공개'} · ${escHtml(v.ai || 'student')}${groupTag}${targetTag}]</div>` +
         `<div style="font-weight:700;word-break:break-word;">${escHtml(displayVoiceText)}</div>` +
+        (!hasSttKey ? `<div class="voice-no-key-badge" style="font-size:11.5px;font-weight:800;color:#b45309;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px;padding:2px 7px;display:inline-block;margin-top:3px;">⚠️ 전사 키 없음</div>` : '') +
         (v.transcribeErr ? `<div style="font-size:11px;color:#dc2626;margin-top:2px;">⚠️ ${escHtml(v.transcribeErr)}</div>` : '') +
         actionLinks +
         `</div>` +
@@ -4409,16 +4434,19 @@
     return '💬 ' + String(typeof m === 'string' ? m : (m.text || '')).trim();
   }
   function buildLiveTickerItems() {
-    const items = [];
+    const noticeList = [];
     (state.noticeItems || []).forEach((n, nIdx) => {
       const cfg = state.widgets && state.widgets[n.id];
       if (cfg && (cfg.visible === false || cfg.minimized)) return;
+      const domEd = document.querySelector(`#${(typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(n.id) : n.id} .notice-editor`);
+      const rawHtml = (domEd && domEd.innerHTML !== undefined) ? domEd.innerHTML : String(n.html || '');
       const tmp = document.createElement('div');
-      tmp.innerHTML = String(n.html || '').replace(/<br\s*\/?>/gi, ' ');
+      tmp.innerHTML = String(rawHtml || '').replace(/<br\s*\/?>/gi, ' ').replace(/<\/(div|p|li)>/gi, ' ');
       const text = (tmp.textContent || '').replace(/\s+/g, ' ').trim();
       if (!text) return;
-      items.push({ source: 'notice', widgetId: n.id, ts: nIdx, text: '📋 안내: ' + text });
+      noticeList.push({ source: 'notice', widgetId: n.id, ts: nIdx, text: '📋 안내: ' + text });
     });
+    const feedItems = [];
     const seenBatch = new Set();
     (state.feedbacks || []).forEach((f, idx) => {
       if (!f || f.className !== state.selectedClass || f.visibility === 'private') return;
@@ -4426,7 +4454,7 @@
         if (seenBatch.has(f.batchId)) return;
         seenBatch.add(f.batchId);
         const ts = f.time ? Date.parse(f.time) : (1000000 + idx);
-        items.push({
+        feedItems.push({
           source: 'feedback',
           widgetId: 'w-groups',
           ts: isNaN(ts) ? (1000000 + idx) : ts,
@@ -4434,7 +4462,7 @@
         });
       } else {
         const ts = f.time ? Date.parse(f.time) : (1000000 + idx);
-        items.push({
+        feedItems.push({
           source: 'feedback',
           widgetId: 'w-groups',
           ts: isNaN(ts) ? (1000000 + idx) : ts,
@@ -4446,15 +4474,15 @@
       const text = formatTickerCommText(m);
       if (!text) return;
       const ts = (m && typeof m === 'object' && m.time) ? Date.parse(m.time) : (2000000 + idx);
-      items.push({
+      feedItems.push({
         source: 'comm',
         widgetId: 'w-comm',
         ts: isNaN(ts) ? (2000000 + idx) : ts,
         text
       });
     });
-    items.sort((a, b) => a.ts - b.ts);
-    return items.slice(-20);
+    feedItems.sort((a, b) => a.ts - b.ts);
+    return noticeList.concat(feedItems.slice(-20));
   }
   function updateTickerClock() {
     const el = document.getElementById('live-ticker-clock');
@@ -4512,14 +4540,10 @@
       });
     };
     appendPass();
-    if (items.length >= 2) {
-      appendPass();
-      track.classList.remove('static-mode');
-      const dur = Math.max(16, Math.min(60, items.length * 6));
-      track.style.animationDuration = dur + 's';
-    } else {
-      track.classList.add('static-mode');
-    }
+    appendPass();
+    track.classList.remove('static-mode');
+    const dur = Math.max(16, Math.min(60, Math.max(3, items.length) * 6));
+    track.style.animationDuration = dur + 's';
   }
   // === 10. QR 연결 ===
   function getAppBaseUrl() {
@@ -4731,16 +4755,32 @@
     return `${m}분 ${s}초`;
   }
   function renderTimer() {
-    const val = timerMode === 'stopwatch' ? swSec : timerSec;
+    const val = Math.max(0, Math.floor(Number(timerMode === 'stopwatch' ? swSec : timerSec) || 0));
+    const m = Math.floor(val / 60);
+    const s = val % 60;
     const dig = document.getElementById('timer-digits');
-    dig.textContent = formatTimerKorean(val);
+    const elM10 = document.getElementById('td-m10');
+    const elM1 = document.getElementById('td-m1');
+    const elS10 = document.getElementById('td-s10');
+    const elS1 = document.getElementById('td-s1');
+    if (elM10 && elM1 && elS10 && elS1) {
+      elM10.textContent = String(Math.floor(m / 10));
+      elM1.textContent = String(m % 10);
+      elS10.textContent = String(Math.floor(s / 10));
+      elS1.textContent = String(s % 10);
+      dig.querySelectorAll('.timer-arrow-btn').forEach(btn => {
+        btn.style.display = timerMode === 'timer' ? 'inline-flex' : 'none';
+      });
+    } else if (dig) {
+      dig.textContent = formatTimerKorean(val);
+    }
     dig.classList.remove('warn-30', 'warn-10');
     if (timerMode === 'timer') {
       if (timerSec <= 10) dig.classList.add('warn-10');
       else if (timerSec <= 30) dig.classList.add('warn-30');
     }
     const titleLbl = document.getElementById('timer-title-lbl');
-    if (titleLbl) titleLbl.textContent = timerMode === 'stopwatch' ? '⏱️ 스톱워치' : '⏱️ 타이머';
+    if (titleLbl) titleLbl.textContent = timerMode === 'stopwatch' ? '⏰ 알람 · 스톱워치' : '⏰ 알람';
     const bT = document.getElementById('btn-tmode-timer');
     const bS = document.getElementById('btn-tmode-sw');
     if (bT) bT.classList.toggle('active', timerMode === 'timer');
@@ -6336,8 +6376,13 @@
             state.voiceNotes.push(cand);
             added++;
             const needsStt = !rawTr || rawTr.includes('확인필요') || rawTr === '(음성)';
-            if (needsStt && fid && state.sttApiKey && state.sttProvider !== 'none') {
-              toAutoTranscribe.push(cand);
+            if (needsStt && fid) {
+              if (state.sttApiKey && state.sttProvider !== 'none') {
+                toAutoTranscribe.push(cand);
+              } else {
+                const statusEl = document.getElementById('voice-status-text');
+                if (statusEl) statusEl.textContent = '⚠️ 전사 키 없음 — 설정에서 음성 전사 API 키를 입력해 주세요.';
+              }
             }
           }
         });
@@ -7066,6 +7111,8 @@
 
     const POLL_VOTED_STORAGE_KEY = 'cb_v4_voted_polls_v1';
     const POLL_DEVICE_ID_KEY = 'cb_v4_poll_device_id_v1';
+    let pendingAllowOnceCode = String(GAS_PARAMS.allowOnce || '').trim();
+    let verifiedAllowOnceCode = '';
     let fallbackPollDeviceId = '';
     function getPollDeviceId() {
       try {
@@ -7120,11 +7167,14 @@
       mobilePollBusy = false;
       const resetBtn = document.getElementById('btn-stu-poll-reset');
       if (resetBtn) resetBtn.style.display = 'none';
-      apiGet('poll_info', { pollId: pid }).then(r => {
+      const infoParams = pendingAllowOnceCode ? { pollId: pid, allowOnce: pendingAllowOnceCode } : { pollId: pid };
+      apiGet('poll_info', infoParams).then(r => {
         const p = (r && r.poll) || r;
         if (!p || !p.options) { setMobMsg('stu-poll-msg', '설문을 찾지 못했습니다.', true); return; }
         activeMobilePoll = p; mobileMultiSet.clear();
-        const prevVote = getVotedPollRecord(pid);
+        verifiedAllowOnceCode = (pendingAllowOnceCode && r && r.allowValid === true) ? pendingAllowOnceCode : '';
+        const activeAllowOnce = verifiedAllowOnceCode;
+        const prevVote = activeAllowOnce ? null : getVotedPollRecord(pid);
         document.getElementById('stu-poll-q').textContent = (p.question || '설문') + (p.multi ? ' (복수선택 가능)' : '');
         document.getElementById('stu-poll-id-wrap').style.display = (p.requireName && !prevVote) ? 'flex' : 'none';
         const multiBtn = document.getElementById('btn-stu-poll-multi-send');
@@ -7146,17 +7196,34 @@
           }
         };
 
+        const canVoteNow = () => {
+          if (mobilePollBusy) return false;
+          if (verifiedAllowOnceCode) return true;
+          return !getVotedPollRecord(pid);
+        };
         const submitVote = (indices, choices) => {
-          if (mobilePollBusy || getVotedPollRecord(pid)) return;
+          if (!canVoteNow()) return;
           const sNo = document.getElementById('stu-poll-no').value.trim();
           const sName = document.getElementById('stu-poll-name').value.trim();
           if (p.requireName && (!sNo || !sName)) { setMobMsg('stu-poll-msg', '학번과 이름을 입력해 주세요.', true); return; }
+          const usedAllowCode = verifiedAllowOnceCode || '';
+          const votePayload = { className: cls, pollId: pid, question: p.question, indices, choices, studentNo: sNo, studentName: sName, deviceId: getPollDeviceId() };
+          if (usedAllowCode) votePayload.allowOnce = usedAllowCode;
           // 누르는 즉시 버튼 잠금 (연타 중복 전송 방지)
           mobilePollBusy = true;
           setPollButtonsLocked(true);
           setMobMsg('stu-poll-msg', '투표 전송 중...', false);
-          apiPost('poll_vote', { className: cls, pollId: pid, question: p.question, indices, choices, studentNo: sNo, studentName: sName, deviceId: getPollDeviceId() })
+          apiPost('poll_vote', votePayload)
             .then(() => {
+              if (usedAllowCode) {
+                verifiedAllowOnceCode = '';
+                pendingAllowOnceCode = '';
+                try {
+                  const u = new URL(window.location.href);
+                  u.searchParams.delete('allowOnce');
+                  window.history.replaceState({}, '', u.toString());
+                } catch (_) {}
+              }
               markPollVoted(pid, choices);
               setPollButtonsLocked(true);
               if (multiBtn) multiBtn.style.display = 'none';
@@ -7175,7 +7242,7 @@
           btn.className = 'stu-btn';
           btn.textContent = `${i + 1}. ${opt}`;
           btn.addEventListener('click', () => {
-            if (mobilePollBusy || getVotedPollRecord(pid)) return;
+            if (!canVoteNow()) return;
             if (p.multi) {
               if (mobileMultiSet.has(i)) { mobileMultiSet.delete(i); btn.style.opacity = '1'; btn.style.outline = ''; }
               else { mobileMultiSet.add(i); btn.style.opacity = '0.7'; btn.style.outline = '3px solid #0f172a'; }
@@ -7188,7 +7255,7 @@
 
         if (multiBtn) {
           multiBtn.onclick = () => {
-            if (mobilePollBusy || getVotedPollRecord(pid) || !mobileMultiSet.size) return;
+            if (!canVoteNow() || !mobileMultiSet.size) return;
             const idxs = Array.from(mobileMultiSet).sort((a, b) => a - b);
             submitVote(idxs, idxs.map(i => p.options[i]));
           };
@@ -7200,7 +7267,7 @@
           setMobMsg('stu-poll-msg', `✅ 이미 참여한 설문입니다${prevTxt}. 같은 기기에서는 한 번만 참여할 수 있습니다.`, false);
         } else {
           setPollButtonsLocked(false);
-          setMobMsg('stu-poll-msg', '', false);
+          setMobMsg('stu-poll-msg', activeAllowOnce ? '🔓 선생님이 이 기기의 1회 추가 투표를 허용했습니다. 선택해 주세요.' : '', false);
         }
       }).catch(e => { setMobMsg('stu-poll-msg', '불러오기 실패: ' + e.message, true); });
     };
@@ -7886,6 +7953,7 @@
     state.noticeItems[0].html = escHtml(state.noticeText).replace(/\n/g, '<br>');
     const ed = document.querySelector('#w-notice .notice-editor');
     if (ed) ed.innerHTML = state.noticeItems[0].html;
+    if (typeof renderLiveTicker === 'function') renderLiveTicker();
   }
   function populateNoticeTemplateSelect(sel) {
     if (!sel) return;
@@ -7938,6 +8006,8 @@
   function bindNoticeWidgetControls(win, item) {
     if (!win || !item || win.dataset.noticeBound === '1') return;
     win.dataset.noticeBound = '1';
+    const noticeId = win.dataset.noticeId || win.id || item.id;
+    const getLiveItem = () => (state.noticeItems || []).find(x => x.id === noticeId) || item;
     const ed = win.querySelector('.notice-editor');
     const tplSel = win.querySelector('.notice-tpl-select');
     const tplSave = win.querySelector('.notice-tpl-save');
@@ -7953,20 +8023,26 @@
     if (ed) {
       ed.innerHTML = item.html || '';
       ed.style.fontSize = fs + 'px';
-      ed.addEventListener('input', () => {
-        item.html = ed.innerHTML;
+      const onNoticeChange = () => {
+        const cur = getLiveItem();
+        if (cur) cur.html = ed.innerHTML;
         syncPrimaryNoticeText();
         persistLocal();
         if (typeof renderLiveTicker === 'function') renderLiveTicker();
-      });
+      };
+      ed.addEventListener('input', onNoticeChange);
+      ed.addEventListener('keyup', onNoticeChange);
+      ed.addEventListener('blur', onNoticeChange);
     }
     if (fontRange && fontVal) {
       fontRange.value = String(fs);
       fontVal.textContent = fs + 'px';
       fontRange.addEventListener('input', () => {
-        item.fontSize = Number(fontRange.value) || 16;
-        fontVal.textContent = item.fontSize + 'px';
-        if (ed) ed.style.fontSize = item.fontSize + 'px';
+        const cur = getLiveItem();
+        const nextFs = Number(fontRange.value) || 16;
+        if (cur) cur.fontSize = nextFs;
+        fontVal.textContent = nextFs + 'px';
+        if (ed) ed.style.fontSize = nextFs + 'px';
         persistLocal();
       });
     }
@@ -7985,9 +8061,11 @@
         }
         if (nextHtml && ed) {
           ed.innerHTML = nextHtml;
-          item.html = nextHtml;
+          const cur = getLiveItem();
+          if (cur) cur.html = nextHtml;
           syncPrimaryNoticeText();
           persistLocal();
+          if (typeof renderLiveTicker === 'function') renderLiveTicker();
         }
       });
     }
@@ -8027,9 +8105,11 @@
     if (clearBtn && ed) {
       clearBtn.addEventListener('click', () => {
         ed.innerHTML = '';
-        item.html = '';
+        const cur = getLiveItem();
+        if (cur) cur.html = '';
         syncPrimaryNoticeText();
         persistLocal();
+        if (typeof renderLiveTicker === 'function') renderLiveTicker();
       });
     }
   }
@@ -8100,6 +8180,7 @@
       }
     });
     syncPrimaryNoticeText();
+    if (typeof renderLiveTicker === 'function') renderLiveTicker();
   }
   function addNewNoticeWidget() {
     if (!Array.isArray(state.noticeItems)) state.noticeItems = [];
@@ -8982,6 +9063,29 @@
   if (pollQrImgEl) pollQrImgEl.addEventListener('click', openPollQrBigModal);
   const pollQrBigBtn = document.getElementById('btn-poll-qr-big');
   if (pollQrBigBtn) pollQrBigBtn.addEventListener('click', openPollQrBigModal);
+  function openPollAllowOnceQrModal() {
+    if (!state.remotePollId) { showToast('먼저 [원격 열기]로 설문을 열어 주세요.'); return; }
+    showToast('🔓 서버에서 1회 허용권을 발급하는 중...');
+    apiPost('poll_allow_once', { pollId: state.remotePollId, className: state.selectedClass })
+      .then(r => {
+        const allowCode = String((r && r.allowCode) || '').trim();
+        if (!allowCode) throw new Error('1회 허용권 코드를 받지 못했습니다.');
+        const base = getAppBaseUrl(); const sep = base.includes('?') ? '&' : '?';
+        const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
+        const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
+        const allowUrl = `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}&mode=poll&pollId=${encodeURIComponent(state.remotePollId)}&allowOnce=${encodeURIComponent(allowCode)}${gasParam}${tokenParam}`;
+        document.getElementById('qr-big-title').textContent = `🔓 한 번 더 허용 QR (서버 발급 1회권 · ${state.remotePollId})`;
+        document.getElementById('qr-big-url').textContent = formatQrDisplayUrl(allowUrl, false);
+        renderQrLocal('qr-big-img', allowUrl, 340);
+        document.getElementById('qr-big-modal').classList.add('open');
+        showToast('🔓 서버 1회 허용권 QR을 열었습니다. 해당 학생 기기로 스캔해 주세요.');
+      })
+      .catch(e => showToast('1회 허용권 발급 실패: ' + e.message));
+  }
+  const pollAllowOnceBtn = document.getElementById('btn-poll-allow-once');
+  if (pollAllowOnceBtn) pollAllowOnceBtn.addEventListener('click', openPollAllowOnceQrModal);
+  const pollAllowOnceInlineBtn = document.getElementById('btn-poll-allow-once-inline');
+  if (pollAllowOnceInlineBtn) pollAllowOnceInlineBtn.addEventListener('click', openPollAllowOnceQrModal);
   document.getElementById('btn-poll-touch-undo').addEventListener('click', () => { state.pollVotes.pop(); persistLocal(); renderPoll(); });
   document.getElementById('btn-poll-reveal').addEventListener('click', () => { state.pollRevealed = !state.pollRevealed; persistLocal(); renderPoll(); });
   document.getElementById('btn-poll-reset').addEventListener('click', () => { state.pollVotes = []; state.pollRevealed = false; pollMultiSelected.clear(); persistLocal(); renderPoll(); showToast('설문 초기화'); });
@@ -9581,6 +9685,16 @@
     persistLocal();
     showToast('🔓 교사 PIN 해제됨');
   });
+  const sttKeyToggleBtn = document.getElementById('btn-stt-key-toggle');
+  if (sttKeyToggleBtn) {
+    sttKeyToggleBtn.addEventListener('click', () => {
+      const inp = document.getElementById('setting-stt-key');
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      sttKeyToggleBtn.textContent = show ? '🙈 가리기' : '👁️ 보기';
+    });
+  }
   document.getElementById('btn-settings').addEventListener('click', () => {
     if (state.teacherPin) {
       const entered = prompt('🔒 설정에 들어가려면 교사 PIN을 입력하세요:', '');
@@ -9595,7 +9709,10 @@
     document.getElementById('setting-rosters-text').value = Object.entries(state.rosters).map(([k, arr]) => `${k}: ${arr.join(', ')}`).join('\n');
     document.getElementById('setting-pin-input').value = state.teacherPin || '';
     document.getElementById('setting-stt-provider').value = ['gemini','groq','none'].includes(state.sttProvider) ? state.sttProvider : 'gemini';
-    document.getElementById('setting-stt-key').value = state.sttApiKey || '';
+    const sttKeyIn = document.getElementById('setting-stt-key');
+    if (sttKeyIn) { sttKeyIn.value = state.sttApiKey || ''; sttKeyIn.type = 'password'; }
+    const sttToggleBtn = document.getElementById('btn-stt-key-toggle');
+    if (sttToggleBtn) sttToggleBtn.textContent = '👁️ 보기';
     const copySrc = document.getElementById('copy-src-class');
     copySrc.innerHTML = Object.keys(state.rosters).map(k => `<option value="${escHtml(k)}">${escHtml(k)}반</option>`).join('');
     copySrc.value = state.selectedClass;
@@ -9669,6 +9786,7 @@
     state.sttApiKey = document.getElementById('setting-stt-key').value.trim();
     localStorage.setItem('cb_v4_stt_provider', state.sttProvider);
     localStorage.setItem('cb_v4_stt_key', state.sttApiKey);
+    if (typeof renderVoiceNotes === 'function') renderVoiceNotes();
     const lines = document.getElementById('setting-rosters-text').value.split('\n');
     const nextRosters = {};
     lines.forEach(line => {
