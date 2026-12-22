@@ -4155,8 +4155,13 @@
       const targetTag = v.targetName ? ` · <b>${escHtml(v.targetName)}</b>` : '';
       const groupTag = v.groupName ? ` · ${escHtml(v.groupName)}` : '';
       const fid = v.fileId || extractDriveFileId(v.driveUrl);
-      const isUntranscribed = !v.text || v.text.includes('확인필요') || v.text === '(음성)' || v.text.endsWith('(음성)');
-      const trBtnLabel = v.transcribing ? '⏳ 전사 중...' : (isUntranscribed ? '🤖 전사하기' : '🔄 다시 전사');
+      const isUntranscribed = !v.text || v.text.includes('확인필요') || v.text.includes('전사 대기') || v.text === '(음성)' || v.text.endsWith('(음성)');
+      const trBtnLabel = v.transcribing ? '⏳ 전사 중...' : (v.transcribeQueued ? '🕒 전사 대기' : (isUntranscribed ? '🤖 전사하기' : '🔄 다시 전사'));
+      const displayVoiceText = v.transcribing
+        ? '🤖 교사 기기에서 전사 중...'
+        : (v.transcribeQueued
+          ? `${v.category ? '(' + v.category + ') ' : ''}전사 대기`
+          : (v.text || '(음성)'));
       const actionLinks =
         `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;">` +
         (fid ? `<button type="button" class="tool-btn voice-play-btn" style="height:22px;padding:0 7px;font-size:11px;">▶ 듣기</button>` : '') +
@@ -4166,7 +4171,7 @@
       d.innerHTML =
         `<div style="flex:1;">` +
         `<div style="font-size:11px;color:#475569;margin-bottom:2px;">[${v.scope === 'private' ? '🔒비공개' : '📢공개'} · ${escHtml(v.ai || 'student')}${groupTag}${targetTag}]</div>` +
-        `<div style="font-weight:700;word-break:break-word;">${escHtml(v.transcribing ? '🤖 교사 기기에서 전사 중...' : (v.text || '(음성)'))}</div>` +
+        `<div style="font-weight:700;word-break:break-word;">${escHtml(displayVoiceText)}</div>` +
         (v.transcribeErr ? `<div style="font-size:11px;color:#dc2626;margin-top:2px;">⚠️ ${escHtml(v.transcribeErr)}</div>` : '') +
         actionLinks +
         `</div>` +
@@ -6188,8 +6193,59 @@
     }
   }
 
+  const VOICE_STT_CONCURRENCY = 2;
+  const voiceSttQueue = [];
+  let voiceSttActiveCount = 0;
+
+  function enqueueAutoTranscribe(items) {
+    if (!Array.isArray(items) || !items.length) return;
+    let queuedAny = false;
+    items.forEach(item => {
+      if (!item || item.transcribing || item.transcribeQueued || item.transcribed) return;
+      item.transcribeQueued = true;
+      item.transcribeErr = '';
+      voiceSttQueue.push(item);
+      queuedAny = true;
+    });
+    if (queuedAny) {
+      renderVoiceNotes();
+      pumpVoiceSttQueue();
+    }
+  }
+
+  function pumpVoiceSttQueue() {
+    while (voiceSttActiveCount < VOICE_STT_CONCURRENCY && voiceSttQueue.length > 0) {
+      const nextItem = voiceSttQueue.shift();
+      if (!nextItem) continue;
+      nextItem.transcribeQueued = false;
+      if (!Array.isArray(state.voiceNotes) || !state.voiceNotes.includes(nextItem)) {
+        renderVoiceNotes();
+        continue;
+      }
+      if (nextItem.transcribing || nextItem.transcribed) continue;
+      voiceSttActiveCount++;
+      Promise.resolve(transcribeStudentVoiceItem(nextItem, false))
+        .catch(() => {})
+        .finally(() => {
+          voiceSttActiveCount = Math.max(0, voiceSttActiveCount - 1);
+          const statusEl = document.getElementById('voice-status-text');
+          if (statusEl && (voiceSttActiveCount > 0 || voiceSttQueue.length > 0)) {
+            statusEl.textContent = `🤖 학생 음성 차례 전사 중... (진행 ${voiceSttActiveCount}건 · 전사 대기 ${voiceSttQueue.length}건)`;
+          }
+          pumpVoiceSttQueue();
+        });
+    }
+    const statusEl = document.getElementById('voice-status-text');
+    if (statusEl && voiceSttQueue.length > 0) {
+      statusEl.textContent = `🤖 학생 음성 차례 전사 중... (진행 ${voiceSttActiveCount}건 · 전사 대기 ${voiceSttQueue.length}건)`;
+    }
+  }
+
   async function transcribeStudentVoiceItem(note, isManual) {
     if (!note || note.transcribing) return;
+    const qIdx = voiceSttQueue.indexOf(note);
+    if (qIdx >= 0) voiceSttQueue.splice(qIdx, 1);
+    note.transcribeQueued = false;
     const fid = note.fileId || extractDriveFileId(note.driveUrl);
     if (!fid) {
       if (isManual) showToast('전사할 드라이브 음성 파일 ID를 찾지 못했습니다.');
@@ -6291,7 +6347,7 @@
           persistLocal();
           renderVoiceNotes();
           if (!silent) showToast(`🎙️ 학생 음성 ${added}건 자동 수합됨`);
-          toAutoTranscribe.forEach(item => { transcribeStudentVoiceItem(item, false); });
+          enqueueAutoTranscribe(toAutoTranscribe);
         }
       })
       .catch(() => {})
@@ -7009,6 +7065,27 @@
     });
 
     const POLL_VOTED_STORAGE_KEY = 'cb_v4_voted_polls_v1';
+    const POLL_DEVICE_ID_KEY = 'cb_v4_poll_device_id_v1';
+    let fallbackPollDeviceId = '';
+    function getPollDeviceId() {
+      try {
+        let id = localStorage.getItem(POLL_DEVICE_ID_KEY);
+        if (!id) {
+          if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+            id = 'dev_' + crypto.randomUUID();
+          } else {
+            id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+          }
+          localStorage.setItem(POLL_DEVICE_ID_KEY, id);
+        }
+        return id;
+      } catch (_) {
+        if (!fallbackPollDeviceId) {
+          fallbackPollDeviceId = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+        }
+        return fallbackPollDeviceId;
+      }
+    }
     function getVotedPollsMap() {
       try {
         const raw = localStorage.getItem(POLL_VOTED_STORAGE_KEY);
@@ -7078,7 +7155,7 @@
           mobilePollBusy = true;
           setPollButtonsLocked(true);
           setMobMsg('stu-poll-msg', '투표 전송 중...', false);
-          apiPost('poll_vote', { className: cls, pollId: pid, question: p.question, indices, choices, studentNo: sNo, studentName: sName })
+          apiPost('poll_vote', { className: cls, pollId: pid, question: p.question, indices, choices, studentNo: sNo, studentName: sName, deviceId: getPollDeviceId() })
             .then(() => {
               markPollVoted(pid, choices);
               setPollButtonsLocked(true);
