@@ -1825,6 +1825,68 @@
   font-size: calc(10px * var(--card-font-scale, 1));
 }
 
+
+/* === [3묶음] QR 정리 · 음성 위젯 QR · 교사 리모컨 판서 · 화상기/음성 자동 위젯 === */
+.voice-qr-box {
+  display: none;
+  text-align: center;
+  padding: 8px 10px;
+  background: #f0f9ff;
+  border-bottom: 1px solid #bae6fd;
+}
+.voice-qr-box.open { display: block; }
+#voice-qr-img {
+  width: 132px;
+  height: 132px;
+  background: #fff;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  cursor: pointer;
+}
+.rem-draw-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #1e293b;
+  border: 2px solid #334155;
+  border-radius: 10px;
+  overflow: hidden;
+  touch-action: none;
+}
+#rem-draw-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+.rem-draw-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.rem-draw-tools .tool-btn {
+  min-height: 36px;
+  height: 36px;
+  padding: 0 9px;
+  font-size: 13px;
+}
+.rem-color-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(15, 23, 42, 0.35);
+  cursor: pointer;
+  padding: 0;
+  flex: 0 0 auto;
+}
+.rem-color-dot.active {
+  outline: 2.5px solid #2563eb;
+  outline-offset: 1px;
+  transform: scale(1.1);
+}
+
 </style>
 </head>
 <body>
@@ -2260,8 +2322,19 @@
         <select id="voice-student-select" class="tool-btn" style="max-width:130px;" title="대상 학생 연결"></select>
         <input id="voice-memo-input" class="tool-btn" style="flex:1;min-width:110px;text-align:left;" placeholder="직접 메모 입력..." />
         <button id="btn-voice-save-memo" class="tool-btn active">저장</button>
+        <button id="btn-voice-qr-toggle" type="button" class="tool-btn">📱 음성 QR</button>
       </div>
       <div id="voice-status-text" style="padding:4px 10px;font-size:11.5px;color:#475569;background:#f8fafc;border-bottom:1px solid #e2e8f0;">녹음 버튼을 누르면 시작, 다시 누르면 종료 후 Gemini로 자동 전사됩니다.</div>
+
+      <div id="voice-qr-box" class="voice-qr-box">
+        <img id="voice-qr-img" alt="학생 음성 제출 QR" title="눌러서 크게 보기" />
+        <div style="font-size:11.5px;font-weight:800;color:#0369a1;margin-top:4px;">
+          폰으로 찍어 음성을 제출하세요 ·
+          <button id="btn-voice-qr-big" type="button" class="tool-btn" style="min-height:28px;height:28px;padding:0 8px;font-size:12px;">🔍 크게 보기</button> ·
+          <button id="btn-voice-qr-close" type="button" class="tool-btn" style="min-height:28px;height:28px;padding:0 8px;font-size:12px;">닫기</button>
+        </div>
+      </div>
+
       <audio id="voice-audio-player" controls style="width:100%;display:none;flex:0 0 auto;"></audio>
       <div id="voice-items-box" class="pane-scroll" style="flex:1;"></div>
     </div>
@@ -2308,9 +2381,7 @@
     </div>
     <div class="w-drawer">
       <button id="btn-qr-mode-normal" class="tool-btn active">수업 접속</button>
-      <button id="btn-qr-mode-poll" class="tool-btn">📊 설문</button>
-      <button id="btn-qr-mode-voice" class="tool-btn">🎙️ 음성</button>
-      <button id="btn-qr-mode-teacher" class="tool-btn">🧑‍🏫 교사</button>
+      <button id="btn-qr-mode-teacher" class="tool-btn">📱 교사 리모컨</button>
       <button id="btn-qr-mode-custom" class="tool-btn">🌐 웹주소</button>
       <div id="qr-custom-row" style="display:flex;gap:4px;align-items:center;width:100%;flex-wrap:wrap;">
         <input id="qr-custom-url-input" class="tool-btn" style="flex:1;min-width:130px;text-align:left;" placeholder="https://... 아무 웹 주소 입력" />
@@ -2740,6 +2811,42 @@
 
       <div id="rem-controls" style="display:flex;flex-direction:column;gap:10px;">
         <div id="rem-ack-line" class="rem-ack-line"></div>
+
+      <div class="rem-card">
+        <div class="rem-card-title">
+          <span>✏️ 리모컨 판서 (칠판에 즉시 반영)</span>
+          <button type="button" id="btn-rem-board-clear" class="tool-btn danger-tool" style="min-height:32px;height:32px;padding:0 9px;font-size:12px;">🗑️ 비우기</button>
+        </div>
+        <div class="rem-draw-tools">
+          <button type="button" class="tool-btn active" data-rem-dtool="pen">🖊️ 펜</button>
+          <button type="button" class="tool-btn" data-rem-dtool="highlighter">🖍️ 형광</button>
+          <button type="button" class="tool-btn" data-rem-dtool="eraser">🧹 지우개</button>
+          <button type="button" class="tool-btn active" data-rem-dwidth="4">보통</button>
+          <button type="button" class="tool-btn" data-rem-dwidth="9">굵게</button>
+          <button type="button" id="btn-rem-board-undo" class="tool-btn">↩️ 취소</button>
+        </div>
+        <div class="rem-draw-tools">
+          <button type="button" class="rem-color-dot active" data-rem-color="#ffffff" title="흰색" style="background:#ffffff;"></button>
+          <button type="button" class="rem-color-dot" data-rem-color="#facc15" title="노랑" style="background:#facc15;"></button>
+          <button type="button" class="rem-color-dot" data-rem-color="#4ade80" title="초록" style="background:#4ade80;"></button>
+          <button type="button" class="rem-color-dot" data-rem-color="#38bdf8" title="하늘" style="background:#38bdf8;"></button>
+          <button type="button" class="rem-color-dot" data-rem-color="#ef4444" title="빨강" style="background:#ef4444;"></button>
+          <button type="button" class="rem-color-dot" data-rem-color="#000000" title="검정" style="background:#000000;"></button>
+        </div>
+        <div class="rem-draw-wrap">
+          <canvas id="rem-draw-canvas"></canvas>
+        </div>
+      </div>
+
+      <div class="rem-card">
+        <div class="rem-card-title"><span>📡 화상기 · 🎙️ 음성 빠른 실행</span></div>
+        <div class="rem-row">
+          <button type="button" id="btn-rem-open-cam" class="rem-btn success" data-rem-cmd="open_cam" disabled>📡 화상기 실행</button>
+          <button type="button" id="btn-rem-voice-rec" class="rem-btn warn" disabled>🎙️ 음성 녹음·전송</button>
+        </div>
+        <div id="rem-voice-status" style="font-size:12px;font-weight:700;color:#475569;">화상기 실행 또는 음성 전송 시 칠판에 해당 위젯이 자동으로 뜹니다.</div>
+      </div>
+
 
         <div class="rem-card">
           <div class="rem-card-title"><span>🖥️ 수업 화면 · 판서 페이지</span></div>
@@ -4742,8 +4849,29 @@
     sel.innerHTML = opts;
     if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
   }
+  function buildVoiceQrUrl() {
+    const base = getAppBaseUrl();
+    const sep = base.includes('?') ? '&' : '?';
+    const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
+    const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
+    // 학생용 음성 QR에는 전사 키(sttApiKey)나 리모컨 키(rpair/tauth)를 절대 포함하지 않는다.
+    return `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}&mode=voice${gasParam}${tokenParam}`;
+  }
+  function renderVoiceQr() {
+    const box = document.getElementById('voice-qr-box');
+    const img = document.getElementById('voice-qr-img');
+    if (!box || !img) return;
+    const url = buildVoiceQrUrl();
+    img.dataset.rawUrl = url;
+    if (box.classList.contains('open')) {
+      renderQrLocal('voice-qr-img', url, 170);
+    }
+  }
   function refreshQr() {
     refreshSavedQrSelect();
+    if (!['normal', 'teacher', 'custom'].includes(state.qrMode)) {
+      state.qrMode = 'normal';
+    }
     let title = '📱 모바일 수업 접속 QR';
     let url = '';
     if (state.qrMode === 'custom') {
@@ -4752,24 +4880,14 @@
       title = '🌐 웹 주소 QR';
       url = raw || 'https://';
     } else if (state.qrMode === 'teacher') {
-      title = '🧑‍🏫 교사 통합 QR (리모컨·피드백·전사)';
-      url = buildTeacherUnifiedQrUrl('teacher', typeof remoteHostCfg !== 'undefined' ? remoteHostCfg : null);
+      title = '📱 교사 리모컨 연결 QR (리모컨·피드백·전사)';
+      url = buildTeacherUnifiedQrUrl('remote', typeof remoteHostCfg !== 'undefined' ? remoteHostCfg : null);
     } else {
       const base = getAppBaseUrl();
       const sep = base.includes('?') ? '&' : '?';
-      let modeParam = '&mode=student';
-      if (state.qrMode === 'voice') {
-        modeParam = '&mode=voice';
-        title = '🎙️ 모둠·학생 음성 제출 QR (?mode=voice)';
-      } else if (state.qrMode === 'poll') {
-        modeParam = '&mode=poll' + (state.remotePollId ? '&pollId=' + encodeURIComponent(state.remotePollId) : '');
-        title = state.remotePollId
-          ? `📊 실시간 원격 설문 QR (${state.remotePollId})`
-          : '📊 원격 설문 QR (먼저 설문에서 [원격 열기]를 누르세요)';
-      }
       const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
       const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
-      url = `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}${modeParam}${gasParam}${tokenParam}`;
+      url = `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}&mode=student${gasParam}${tokenParam}`;
     }
     document.getElementById('qr-title-label').textContent = title;
     const qrUrlEl = document.getElementById('qr-url-text');
@@ -4780,6 +4898,7 @@
         ? '🔒 접속 주소 (인증 토큰 숨김 — QR 촬영 또는 [주소 복사] 사용)'
         : url);
     renderQrLocal('qr-img', url, 176);
+    renderVoiceQr();
   }
   // === 5. 타이머 (타이머/스톱워치 전환, 알림음, 임박 색 변화, 실행 중 시간 추가, 전체화면) ===
   let timerMode = 'timer', timerSec = 180, swSec = 0, timerRunning = false, timerInterval = null;
@@ -6228,6 +6347,100 @@
         if (sc.pageIdx >= sc.pages.length - 1) { showToast('마지막 판서 쪽입니다.'); return { ok: false, message: '마지막 판서 쪽입니다.' }; }
         document.getElementById('btn-board-page-next').click();
         return { ok: true, message: `판서 ${sc.pageIdx + 1}/${sc.pages.length}` };
+      },
+      liveStroke: (payload) => {
+        if (!payload || !Array.isArray(payload.points) || !payload.points.length) return { ok: false, message: '좌표 없음' };
+        const bCfg = state.widgets && state.widgets['w-board'];
+        if (bCfg && (!bCfg.visible || bCfg.minimized)) {
+          bCfg.visible = true;
+          bCfg.minimized = false;
+          bringToFront('w-board');
+          applyWidgets();
+        }
+        sizeLayers();
+        const w = Math.max(1, cvLive.width), h = Math.max(1, cvLive.height);
+        const pts = payload.points.map(p => ({ x: Math.max(0, Math.min(1, Number(p.x) || 0)) * w, y: Math.max(0, Math.min(1, Number(p.y) || 0)) * h }));
+        const st = {
+          tool: ['pen', 'highlighter', 'eraser'].includes(payload.tool) ? payload.tool : 'pen',
+          color: String(payload.color || '#ffffff'),
+          width: Math.max(2, Math.min(36, Number(payload.width) || 4)),
+          points: pts
+        };
+        ctxLive.clearRect(0, 0, w, h);
+        if (st.tool === 'eraser') {
+          for (let i = 1; i < pts.length; i++) eraseTo(pts[i - 1], pts[i]);
+        } else {
+          paintStroke(ctxLive, st);
+        }
+        return { ok: true, message: '판서 중' };
+      },
+      commitStroke: (payload) => {
+        if (!payload || !Array.isArray(payload.points) || !payload.points.length) return { ok: false, message: '좌표 없음' };
+        const bCfg = state.widgets && state.widgets['w-board'];
+        if (bCfg && (!bCfg.visible || bCfg.minimized)) {
+          bCfg.visible = true;
+          bCfg.minimized = false;
+          bringToFront('w-board');
+          applyWidgets();
+        }
+        sizeLayers();
+        const w = Math.max(1, cvLive.width), h = Math.max(1, cvLive.height);
+        const pts = payload.points.map(p => ({ x: Math.max(0, Math.min(1, Number(p.x) || 0)) * w, y: Math.max(0, Math.min(1, Number(p.y) || 0)) * h }));
+        const stTool = ['pen', 'highlighter', 'eraser'].includes(payload.tool) ? payload.tool : 'pen';
+        const added = {
+          tool: stTool,
+          color: String(payload.color || '#ffffff'),
+          width: stTool === 'eraser' ? 24 : Math.max(2, Math.min(36, Number(payload.width) || 4)),
+          points: pts
+        };
+        const sIdx = state.sceneIdx;
+        const pIdx = state.scenes[sIdx] ? (state.scenes[sIdx].pageIdx || 0) : 0;
+        curStrokes().push(added);
+        paintStroke(ctxInk, added);
+        ctxLive.clearRect(0, 0, w, h);
+        if (window.__cbPushUndo) {
+          window.__cbPushUndo({
+            label: '리모컨 판서',
+            undo: () => {
+              const targetSc = state.scenes[sIdx] ? ensurePages(state.scenes[sIdx])[pIdx] : null;
+              if (state.scenes[sIdx]) state.scenes[sIdx].pageIdx = pIdx;
+              if (targetSc) {
+                const pos = targetSc.strokes.lastIndexOf(added);
+                if (pos > -1) targetSc.strokes.splice(pos, 1);
+                state.sceneIdx = sIdx;
+                window.__cbRefreshBoard();
+              }
+            },
+            redo: () => {
+              const targetSc = state.scenes[sIdx] ? ensurePages(state.scenes[sIdx])[pIdx] : null;
+              if (state.scenes[sIdx]) state.scenes[sIdx].pageIdx = pIdx;
+              if (targetSc) {
+                targetSc.strokes.push(added);
+                state.sceneIdx = sIdx;
+                window.__cbRefreshBoard();
+              }
+            }
+          });
+        }
+        persistLocal();
+        return { ok: true, message: '리모컨 판서 반영됨' };
+      },
+      clearBoard: () => {
+        const bCfg = state.widgets && state.widgets['w-board'];
+        if (bCfg && (!bCfg.visible || bCfg.minimized)) {
+          bCfg.visible = true;
+          bCfg.minimized = false;
+          bringToFront('w-board');
+          applyWidgets();
+        }
+        const clearBtn = document.getElementById('btn-board-clear');
+        if (clearBtn) clearBtn.click();
+        return { ok: true, message: '판서 비우기 완료' };
+      },
+      undoBoard: () => {
+        const undoBtn = document.getElementById('btn-global-undo');
+        if (undoBtn) undoBtn.click();
+        return { ok: true, message: '실행취소 완료' };
       }
     };
     document.getElementById('btn-scene-del').addEventListener('click', () => {
@@ -7124,6 +7337,7 @@
         camPeerUrl = `${base}${sep}mode=cam&peer=${encodeURIComponent(id)}&cls=${encodeURIComponent(state.selectedClass)}${gasParam}${tokenParam}`;
         statusEl.textContent = '📡 무선 대기 중 — 휴대폰으로 아래 QR을 찍어 연결하세요.';
         renderQrLocal('cam-peer-qr', camPeerUrl, 120);
+          if (activeRemoteConn && activeRemoteConn.open) { try { activeRemoteConn.send({ type: 'cam_ready', camPeerId: id }); } catch (_) {} }
       });
       peerHost.on('disconnected', () => {
         if (peerHost && !peerHost.destroyed) { try { peerHost.reconnect(); } catch (_) {} }
@@ -7169,7 +7383,8 @@
               clearInterval(camBlackPoll); camBlackPoll = null;
               if (hintEl) hintEl.classList.remove('show');
               statusEl.textContent = '✅ 무선 실물화상기 송출 중!';
-              setCamConnectedUI(true);
+if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets['w-cam'].minimized)) { state.widgets['w-cam'].visible = true; state.widgets['w-cam'].minimized = false; bringToFront('w-cam'); applyWidgets(); }
+                            setCamConnectedUI(true);
               showToast('📡 무선 실물화상기 송출 중');
             }
           };
@@ -7392,6 +7607,12 @@
     const teacherTabBtn = document.querySelector('#stu-tabs button[data-smode="teacher"]');
     if (remoteTabBtn) remoteTabBtn.style.display = isTeacherMode ? '' : 'none';
     if (teacherTabBtn) teacherTabBtn.style.display = isTeacherMode ? '' : 'none';
+    // [3묶음] 교사 리모컨 화면에서는 학생용 제출·설문 탭 숨김 (판서·화상기·음성·수업 제어 중심)
+    const studentTabBtn = document.querySelector('#stu-tabs button[data-smode="student"]');
+    const pollTabBtn = document.querySelector('#stu-tabs button[data-smode="poll"]');
+    if (studentTabBtn) studentTabBtn.style.display = isTeacherMode ? 'none' : '';
+    if (pollTabBtn) pollTabBtn.style.display = isTeacherMode ? 'none' : '';
+
 
     function switchTab(m) {
       if ((m === 'teacher' || m === 'remote') && !isTeacherMode) m = 'student';
@@ -7696,6 +7917,7 @@
           transcript: '', audioBase64: b64, audioMime: mime
         }).then(() => {
           setMobMsg('sv-msg', '✅ 음성 제출 완료! 선생님 칠판으로 전달되었습니다.', false);
+          if (typeof window.__cbNotifyRemoteOpenVoice === 'function') window.__cbNotifyRemoteOpenVoice();
           document.getElementById('btn-sv-reset').style.display = 'block';
         }).catch(e => {
           setMobMsg('sv-msg', '제출 실패: ' + e.message, true);
@@ -7976,6 +8198,7 @@
     function setRemControlsEnabled(enabled) {
       if (!remControls) return;
       remControls.querySelectorAll('[data-rem-cmd]').forEach(b => { b.disabled = !enabled; });
+      const rvBtn = document.getElementById('btn-rem-voice-rec'); if (rvBtn) rvBtn.disabled = !enabled;
     }
     function showRemError(msg) {
       if (!remErrBox) return;
@@ -8127,6 +8350,15 @@
               applyRemBoardState(msg.state);
               return;
             }
+
+          if (msg.type === 'cam_ready' && msg.camPeerId) {
+            const camIn = document.getElementById('scam-peer-id');
+            if (camIn) camIn.value = msg.camPeerId;
+            switchTab('cam');
+            setMobMsg('scam-msg', '📡 칠판 화상기가 열렸습니다! [실시간 송출 시작]을 누르세요.', false);
+            return;
+          }
+
             if (msg.type === 'ack') {
               const reqId = String(msg.reqId || '');
               if (remPendingAcks.has(reqId)) {
@@ -8134,6 +8366,13 @@
                 remPendingAcks.delete(reqId);
               }
               if (msg.state) applyRemBoardState(msg.state);
+            if (msg.camPeerId) {
+              const camIn = document.getElementById('scam-peer-id');
+              if (camIn) camIn.value = msg.camPeerId;
+              switchTab('cam');
+              setMobMsg('scam-msg', '📡 칠판 화상기가 열렸습니다! [실시간 송출 시작]을 누르세요.', false);
+            }
+
               if (remAckLine) {
                 if (msg.ok) remAckLine.textContent = `✓ ${msg.message || '완료'}`;
                 else if (msg.locked) remAckLine.textContent = `🔒 ${msg.error || '칠판이 잠겨 있습니다.'}`;
@@ -8209,6 +8448,210 @@
         showRemError('연결이 끊겨 명령을 보내지 못했습니다. [재연결]을 눌러 주세요.');
       }
     }
+
+
+    // [3묶음] 리모컨 판서 캔버스 + 음성 녹음·전송 + 화상기 자동 연결
+    const remCanvas = document.getElementById('rem-draw-canvas');
+    const remVoiceRecBtn = document.getElementById('btn-rem-voice-rec');
+    const remVoiceStatus = document.getElementById('rem-voice-status');
+    let remDrawTool = 'pen', remDrawColor = '#ffffff', remDrawWidth = 4;
+    let remDrawing = false, remStrokePts = [], remLastLiveSent = 0;
+
+    function syncRemCanvasSize() {
+      if (!remCanvas) return;
+      const rect = remCanvas.getBoundingClientRect();
+      const nw = Math.max(240, Math.round(rect.width || 320));
+      const nh = Math.max(150, Math.round(rect.height || 200));
+      if (remCanvas.width !== nw || remCanvas.height !== nh) {
+        remCanvas.width = nw;
+        remCanvas.height = nh;
+      }
+    }
+    function paintRemLocal(ctx, pts, dTool, dColor, dWidth) {
+      if (!ctx || !pts.length) return;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (dTool === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 20;
+      } else if (dTool === 'highlighter') {
+        ctx.globalAlpha = 0.35;
+        ctx.strokeStyle = dColor;
+        ctx.lineWidth = dWidth * 2.5;
+      } else {
+        ctx.strokeStyle = dColor;
+        ctx.lineWidth = dWidth;
+      }
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x * remCanvas.width, pts[0].y * remCanvas.height);
+      if (pts.length === 1) {
+        ctx.lineTo(pts[0].x * remCanvas.width + 0.2, pts[0].y * remCanvas.height + 0.2);
+      } else {
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x * remCanvas.width, pts[i].y * remCanvas.height);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    function sendRemBoardPacket(cmd, payload) {
+      if (!remConnected || !remConn || !remConn.open) return;
+      try {
+        remConn.send({
+          type: 'cmd',
+          reqId: 'rb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          cmd,
+          payload
+        });
+      } catch (_) {}
+    }
+
+    document.querySelectorAll('[data-rem-dtool]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        remDrawTool = btn.dataset.remDtool || 'pen';
+        document.querySelectorAll('[data-rem-dtool]').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('[data-rem-dwidth]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        remDrawWidth = Number(btn.dataset.remDwidth) || 4;
+        document.querySelectorAll('[data-rem-dwidth]').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('.rem-color-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        remDrawColor = dot.dataset.remColor || '#ffffff';
+        document.querySelectorAll('.rem-color-dot').forEach(d => d.classList.toggle('active', d === dot));
+        if (remDrawTool === 'eraser') {
+          remDrawTool = 'pen';
+          document.querySelectorAll('[data-rem-dtool]').forEach(b => b.classList.toggle('active', b.dataset.remDtool === 'pen'));
+        }
+      });
+    });
+    const btnRemBoardClear = document.getElementById('btn-rem-board-clear');
+    if (btnRemBoardClear) {
+      btnRemBoardClear.addEventListener('click', () => {
+        if (remCanvas) {
+          const ctx = remCanvas.getContext('2d');
+          ctx.clearRect(0, 0, remCanvas.width, remCanvas.height);
+        }
+        sendRemCommand('board_clear', 0);
+      });
+    }
+    const btnRemBoardUndo = document.getElementById('btn-rem-board-undo');
+    if (btnRemBoardUndo) {
+      btnRemBoardUndo.addEventListener('click', () => {
+        sendRemCommand('board_undo', 0);
+      });
+    }
+
+    if (remCanvas) {
+      syncRemCanvasSize();
+      window.addEventListener('resize', syncRemCanvasSize);
+      const getNormPt = (ev) => {
+        const r = remCanvas.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width))),
+          y: Math.max(0, Math.min(1, (ev.clientY - r.top) / Math.max(1, r.height)))
+        };
+      };
+      remCanvas.addEventListener('pointerdown', (e) => {
+        if (!remConnected || !remConn || !remConn.open) {
+          showRemError('칠판에 연결된 뒤 리모컨 판서를 사용할 수 있습니다.');
+          return;
+        }
+        e.preventDefault();
+        syncRemCanvasSize();
+        remDrawing = true;
+        const pt = getNormPt(e);
+        remStrokePts = [pt];
+        try { remCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+        paintRemLocal(remCanvas.getContext('2d'), [pt], remDrawTool, remDrawColor, remDrawWidth);
+        remLastLiveSent = Date.now();
+        sendRemBoardPacket('board_stroke_live', { tool: remDrawTool, color: remDrawColor, width: remDrawWidth, points: remStrokePts });
+      });
+      remCanvas.addEventListener('pointermove', (e) => {
+        if (!remDrawing) return;
+        e.preventDefault();
+        const pt = getNormPt(e);
+        const prev = remStrokePts[remStrokePts.length - 1];
+        if (prev && Math.hypot(pt.x - prev.x, pt.y - prev.y) < 0.003) return;
+        remStrokePts.push(pt);
+        paintRemLocal(remCanvas.getContext('2d'), [prev || pt, pt], remDrawTool, remDrawColor, remDrawWidth);
+        const now = Date.now();
+        if (now - remLastLiveSent >= 45) {
+          remLastLiveSent = now;
+          sendRemBoardPacket('board_stroke_live', { tool: remDrawTool, color: remDrawColor, width: remDrawWidth, points: remStrokePts });
+        }
+      });
+      const finishRemDraw = () => {
+        if (!remDrawing) return;
+        remDrawing = false;
+        if (remStrokePts.length) {
+          sendRemBoardPacket('board_stroke_commit', { tool: remDrawTool, color: remDrawColor, width: remDrawWidth, points: remStrokePts });
+          if (remAckLine) remAckLine.textContent = '✓ 칠판 판서에 반영됨';
+        }
+        remStrokePts = [];
+      };
+      remCanvas.addEventListener('pointerup', finishRemDraw);
+      remCanvas.addEventListener('pointercancel', finishRemDraw);
+    }
+
+    // 리모컨에서 바로 음성 녹음 후 칠판 음성 위젯으로 전송
+    let remVoiceRec = null, remVoiceChunks = [];
+    if (remVoiceRecBtn) {
+      remVoiceRecBtn.addEventListener('click', async () => {
+        if (!remConnected || !remConn || !remConn.open) {
+          showRemError('칠판과 연결되어 있지 않습니다. [재연결]을 눌러 주세요.');
+          return;
+        }
+        if (remVoiceRec && remVoiceRec.state === 'recording') {
+          remVoiceRec.stop();
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          remVoiceChunks = [];
+          remVoiceRec = new MediaRecorder(stream);
+          remVoiceRec.ondataavailable = (ev) => { if (ev.data.size) remVoiceChunks.push(ev.data); };
+          remVoiceRec.onstop = () => {
+            remVoiceRecBtn.textContent = '🎙️ 음성 녹음·전송';
+            remVoiceRecBtn.classList.remove('danger');
+            remVoiceRecBtn.classList.add('warn');
+            const mime = remVoiceRec.mimeType || 'audio/webm';
+            const blob = new Blob(remVoiceChunks, { type: mime });
+            stream.getTracks().forEach(t => t.stop());
+            if (remVoiceStatus) remVoiceStatus.textContent = '📤 칠판 음성 위젯으로 전송 중...';
+            const fr = new FileReader();
+            fr.onloadend = () => {
+              const b64 = String(fr.result || '').split(',')[1] || '';
+              if (!b64) {
+                if (remVoiceStatus) remVoiceStatus.textContent = '⚠️ 녹음 데이터가 비어 있습니다.';
+                return;
+              }
+              sendRemBoardPacket('remote_voice_send', { audioBase64: b64, audioMime: mime, text: '' });
+              if (remVoiceStatus) remVoiceStatus.textContent = '✅ 칠판 음성 위젯에 전송 완료!';
+              if (remAckLine) remAckLine.textContent = '✓ 칠판 음성 위젯 자동 열림 · 전송됨';
+            };
+            fr.readAsDataURL(blob);
+          };
+          remVoiceRec.start();
+          remVoiceRecBtn.textContent = '■ 중지 후 칠판 전송';
+          remVoiceRecBtn.classList.remove('warn');
+          remVoiceRecBtn.classList.add('danger');
+          if (remVoiceStatus) remVoiceStatus.textContent = '🔴 녹음 중... 다 말하면 버튼을 다시 누르세요.';
+        } catch (_) {
+          if (remVoiceStatus) remVoiceStatus.textContent = '⚠️ 마이크 권한을 허용해 주세요.';
+        }
+      });
+    }
+    window.__cbNotifyRemoteOpenVoice = () => {
+      if (remConnected && remConn && remConn.open) {
+        sendRemBoardPacket('open_voice', {});
+      }
+    };
 
     if (remControls) {
       remControls.querySelectorAll('[data-rem-cmd]').forEach(btn => {
@@ -9592,19 +10035,53 @@
   }, 15000);
   // QR 모드 전환 (수업/음성/설문/교사 + 임의 웹주소 + 자주 쓰는 주소 저장 + 크게 보기)
   const setQrMode = (m) => {
-    state.qrMode = m;
-    document.getElementById('btn-qr-mode-normal').classList.toggle('active', m === 'normal');
-    document.getElementById('btn-qr-mode-poll').classList.toggle('active', m === 'poll');
-    document.getElementById('btn-qr-mode-voice').classList.toggle('active', m === 'voice');
-    document.getElementById('btn-qr-mode-teacher').classList.toggle('active', m === 'teacher');
-    document.getElementById('btn-qr-mode-custom').classList.toggle('active', m === 'custom');
+    state.qrMode = ['normal', 'teacher', 'custom'].includes(m) ? m : 'normal';
+    const bNorm = document.getElementById('btn-qr-mode-normal');
+    const bTeach = document.getElementById('btn-qr-mode-teacher');
+    const bCust = document.getElementById('btn-qr-mode-custom');
+    if (bNorm) bNorm.classList.toggle('active', state.qrMode === 'normal');
+    if (bTeach) bTeach.classList.toggle('active', state.qrMode === 'teacher');
+    if (bCust) bCust.classList.toggle('active', state.qrMode === 'custom');
     refreshQr();
   };
-  document.getElementById('btn-qr-mode-normal').addEventListener('click', () => setQrMode('normal'));
-  document.getElementById('btn-qr-mode-poll').addEventListener('click', () => setQrMode('poll'));
-  document.getElementById('btn-qr-mode-voice').addEventListener('click', () => setQrMode('voice'));
-  document.getElementById('btn-qr-mode-teacher').addEventListener('click', () => setQrMode('teacher'));
-  document.getElementById('btn-qr-mode-custom').addEventListener('click', () => setQrMode('custom'));
+  const qrBtnNorm = document.getElementById('btn-qr-mode-normal');
+  const qrBtnTeach = document.getElementById('btn-qr-mode-teacher');
+  const qrBtnCust = document.getElementById('btn-qr-mode-custom');
+  if (qrBtnNorm) qrBtnNorm.addEventListener('click', () => setQrMode('normal'));
+  if (qrBtnTeach) qrBtnTeach.addEventListener('click', () => setQrMode('teacher'));
+  if (qrBtnCust) qrBtnCust.addEventListener('click', () => setQrMode('custom'));
+
+  // 음성 위젯 내부 학생 음성 제출 QR 토글 및 크게 보기
+  function openVoiceQrBigModal() {
+    const img = document.getElementById('voice-qr-img');
+    const url = (img && img.dataset.rawUrl) || buildVoiceQrUrl();
+    document.getElementById('qr-big-title').textContent = `🎙️ 학생 음성 제출 QR (${state.selectedClass}반)`;
+    document.getElementById('qr-big-url').textContent = formatQrDisplayUrl(url, false);
+    renderQrLocal('qr-big-img', url, 340);
+    document.getElementById('qr-big-modal').classList.add('open');
+  }
+  const voiceQrToggleBtn = document.getElementById('btn-voice-qr-toggle');
+  if (voiceQrToggleBtn) {
+    voiceQrToggleBtn.addEventListener('click', () => {
+      const box = document.getElementById('voice-qr-box');
+      if (!box) return;
+      const open = box.classList.toggle('open');
+      voiceQrToggleBtn.classList.toggle('active', open);
+      if (open) renderVoiceQr();
+    });
+  }
+  const voiceQrImgEl = document.getElementById('voice-qr-img');
+  if (voiceQrImgEl) voiceQrImgEl.addEventListener('click', openVoiceQrBigModal);
+  const voiceQrBigBtn = document.getElementById('btn-voice-qr-big');
+  if (voiceQrBigBtn) voiceQrBigBtn.addEventListener('click', openVoiceQrBigModal);
+  const voiceQrCloseBtn = document.getElementById('btn-voice-qr-close');
+  if (voiceQrCloseBtn) {
+    voiceQrCloseBtn.addEventListener('click', () => {
+      const box = document.getElementById('voice-qr-box');
+      if (box) box.classList.remove('open');
+      if (voiceQrToggleBtn) voiceQrToggleBtn.classList.remove('active');
+    });
+  }
   document.getElementById('btn-qr-custom-apply').addEventListener('click', () => {
     let u = (document.getElementById('qr-custom-url-input').value || '').trim();
     if (!u) { showToast('웹 주소를 입력해 주세요.'); return; }
@@ -10347,7 +10824,9 @@
   // === 14. 교사 폰 원격 제어 (1단계: 독립 PeerJS 호스트 · 1회 연결 · 화이트리스트 · 잠금 보호) ===
   const REMOTE_CMD_WHITELIST = new Set([
     'scene_prev', 'scene_next', 'page_prev', 'page_next',
-    'timer_toggle', 'timer_add', 'timer_set', 'timer_full', 'timer_reset', 'state_req'
+    'timer_toggle', 'timer_add', 'timer_set', 'timer_full', 'timer_reset', 'state_req',
+    'board_stroke_live', 'board_stroke_commit', 'board_clear', 'board_undo',
+    'open_cam', 'open_voice', 'remote_voice_send'
   ]);
   function isMobileAppMode() {
     const m = String(GAS_PARAMS.mode || '').toLowerCase();
@@ -10468,7 +10947,8 @@
 
     const now = Date.now();
     const sig = cmd + ':' + sec;
-    if ((reqId && remoteSeenReqIds.has(reqId)) || (sig === remoteLastCmdSig && (now - remoteLastCmdAt) < 500)) {
+    const isStreamCmd = (cmd === 'board_stroke_live' || cmd === 'board_stroke_commit');
+    if ((reqId && remoteSeenReqIds.has(reqId)) || (!isStreamCmd && sig === remoteLastCmdSig && (now - remoteLastCmdAt) < 500)) {
       return { ok: false, cmd, reqId, duplicate: true, message: '중복 신호 무시됨', state: buildRemoteState() };
     }
     remoteLastCmdSig = sig;
@@ -10543,6 +11023,111 @@
       document.getElementById('btn-timer-reset').click();
       return { ok: true, cmd, reqId, message: '타이머 초기화', state: buildRemoteState() };
     }
+
+    if (cmd === 'board_stroke_live') {
+      const r = (window.__cbRemoteBoard && window.__cbRemoteBoard.liveStroke)
+        ? window.__cbRemoteBoard.liveStroke(msg.payload)
+        : { ok: false, message: '판서 준비 전' };
+      return { ok: r.ok, cmd, reqId, message: r.message, state: buildRemoteState() };
+    }
+    if (cmd === 'board_stroke_commit') {
+      const r = (window.__cbRemoteBoard && window.__cbRemoteBoard.commitStroke)
+        ? window.__cbRemoteBoard.commitStroke(msg.payload)
+        : { ok: false, message: '판서 준비 전' };
+      return { ok: r.ok, cmd, reqId, message: r.message, state: buildRemoteState() };
+    }
+    if (cmd === 'board_clear') {
+      const r = (window.__cbRemoteBoard && window.__cbRemoteBoard.clearBoard)
+        ? window.__cbRemoteBoard.clearBoard()
+        : { ok: false, message: '판서 준비 전' };
+      return { ok: r.ok, cmd, reqId, message: r.message, state: buildRemoteState() };
+    }
+    if (cmd === 'board_undo') {
+      const r = (window.__cbRemoteBoard && window.__cbRemoteBoard.undoBoard)
+        ? window.__cbRemoteBoard.undoBoard()
+        : { ok: false, message: '판서 준비 전' };
+      return { ok: r.ok, cmd, reqId, message: r.message, state: buildRemoteState() };
+    }
+    if (cmd === 'open_cam') {
+      const cCfg = state.widgets['w-cam'];
+      if (cCfg) {
+        cCfg.visible = true;
+        cCfg.minimized = false;
+        bringToFront('w-cam');
+        persistLocal();
+        applyWidgets();
+      }
+      const peerBtn = document.getElementById('btn-cam-peer');
+      if (peerBtn) peerBtn.click();
+      const readyId = (peerHost && !peerHost.destroyed && peerHost.id) ? peerHost.id : '';
+      showToast('📡 리모컨 요청으로 실물화상기 위젯이 열렸습니다.');
+      return { ok: true, cmd, reqId, camPeerId: readyId, message: '칠판 화상기 실행됨', state: buildRemoteState() };
+    }
+    if (cmd === 'open_voice') {
+      const vCfg = state.widgets['w-voice'];
+      if (vCfg) {
+        vCfg.visible = true;
+        vCfg.minimized = false;
+        bringToFront('w-voice');
+        persistLocal();
+        applyWidgets();
+      }
+      if (typeof syncRemoteVoices === 'function') syncRemoteVoices(false);
+      showToast('🎙️ 리모컨 요청으로 음성 위젯이 열렸습니다.');
+      return { ok: true, cmd, reqId, message: '칠판 음성 위젯 열림', state: buildRemoteState() };
+    }
+    if (cmd === 'remote_voice_send') {
+      const vCfg = state.widgets['w-voice'];
+      if (vCfg) {
+        vCfg.visible = true;
+        vCfg.minimized = false;
+        bringToFront('w-voice');
+        persistLocal();
+        applyWidgets();
+      }
+      const p = msg.payload || {};
+      const b64 = String(p.audioBase64 || '');
+      const mime = String(p.audioMime || 'audio/webm');
+      const rawTxt = String(p.text || '').trim();
+      const note = {
+        scope: 'public',
+        ai: 'remote',
+        targetName: '교사 리모컨',
+        text: rawTxt || (b64 ? '🤖 교사 리모컨 음성 전사 중...' : '(빈 음성)'),
+        driveUrl: ''
+      };
+      state.voiceNotes.push(note);
+      persistLocal();
+      renderVoiceNotes();
+      showToast('🎙️ 리모컨 음성이 칠판에 도착했습니다.');
+      if (b64) {
+        const player = document.getElementById('voice-audio-player');
+        if (player) {
+          player.src = 'data:' + mime + ';base64,' + b64;
+          player.style.display = 'block';
+        }
+        if (state.sttApiKey && state.sttProvider !== 'none' && typeof transcribeAudioOnTeacher === 'function') {
+          transcribeAudioOnTeacher(b64, mime).then(res => {
+            if (res && res.text) {
+              note.text = res.text;
+              note.ai = res.provider || state.sttProvider || 'gemini';
+              note.transcribed = true;
+            } else {
+              note.text = rawTxt || '[리모컨 음성 녹음됨]';
+              note.transcribeErr = (res && res.error) || '';
+            }
+            persistLocal();
+            renderVoiceNotes();
+          }).catch(() => {});
+        } else {
+          note.text = rawTxt || '[리모컨 음성 녹음됨]';
+          persistLocal();
+          renderVoiceNotes();
+        }
+      }
+      return { ok: true, cmd, reqId, message: '칠판 음성 위젯에 반영됨', state: buildRemoteState() };
+    }
+
     return { ok: false, cmd, reqId, error: '허용되지 않은 명령입니다.', state: buildRemoteState() };
   }
 
