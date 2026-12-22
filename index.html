@@ -1710,6 +1710,121 @@
 .rem-btn:active { transform: scale(0.98); opacity: 0.92; }
 .rem-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .rem-ack-line { min-height: 20px; font-size: 12.5px; font-weight: 800; color: #0f766e; text-align: center; }
+
+/* === [2묶음] 칠판 조작: 아래 잡기 바 · 8방향 크기 조절 · 크기 프리셋 · 활동/소통 글씨 크기 === */
+.w-bottom-grab-bar {
+  order: 3;
+  flex: 0 0 auto;
+  height: 30px;
+  min-height: 30px;
+  background: rgba(15, 23, 42, 0.88);
+  color: #e2e8f0;
+  border-top: 1px solid rgba(148, 163, 184, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  padding: 0 36px;
+}
+.w-bottom-grab-bar:active { cursor: grabbing; background: rgba(30, 41, 59, 0.96); }
+.w-bottom-grab-pill {
+  width: 44px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(226, 232, 240, 0.72);
+  display: inline-block;
+}
+.widget.pinned .w-bottom-grab-bar,
+.widget.maximized .w-bottom-grab-bar { cursor: default; opacity: 0.78; }
+.widget.minimized .w-bottom-grab-bar,
+.widget.minimized .w-resize-edge { display: none !important; }
+
+/* 8방향 크기 조절 히트 영역 (기존 오른쪽 아래 .resize-handle은 se로 유지) */
+.resize-handle { z-index: 76; }
+.w-resize-edge {
+  position: absolute;
+  z-index: 72;
+  touch-action: none;
+  background: transparent;
+}
+.w-resize-edge.edge-n { top: 0; left: 20px; right: 20px; height: 7px; cursor: ns-resize; }
+.w-resize-edge.edge-s { bottom: 0; left: 22px; right: 34px; height: 10px; cursor: ns-resize; }
+.w-resize-edge.edge-w { left: 0; top: 48px; bottom: 22px; width: 10px; cursor: ew-resize; }
+.w-resize-edge.edge-e { right: 0; top: 48px; bottom: 34px; width: 10px; cursor: ew-resize; }
+.w-resize-edge.edge-nw { top: 0; left: 0; width: 18px; height: 18px; cursor: nwse-resize; z-index: 75; }
+.w-resize-edge.edge-ne { top: 0; right: 0; width: 14px; height: 14px; cursor: nesw-resize; z-index: 75; }
+.w-resize-edge.edge-sw { bottom: 0; left: 0; width: 22px; height: 22px; cursor: nesw-resize; z-index: 75; }
+.widget.pinned .w-resize-edge { pointer-events: none; }
+
+/* 아래쪽 도구 바(.w-drawer) 크기 프리셋 & 글씨 크기 조절 그룹 */
+.w-size-preset-group,
+.w-font-ctrl-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 9px;
+  background: #e2e8f0;
+  border: 1px solid #cbd5e1;
+}
+.w-ctrl-lbl {
+  font-size: 12px;
+  font-weight: 800;
+  color: #334155;
+  padding: 0 2px;
+}
+.w-size-btn,
+.w-font-btn {
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 10px !important;
+  font-size: 13.5px !important;
+}
+.w-font-val {
+  min-width: 42px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+/* 활동(#w-groups) · 소통(#w-comm) 이름 카드 비례 + 수동 글씨 크기 */
+#w-groups,
+#w-comm { --card-font-scale: 1; }
+#w-groups .group-board {
+  grid-template-columns: repeat(auto-fill, minmax(calc(140px * var(--card-font-scale, 1)), 1fr));
+}
+#w-groups .group-box-head {
+  font-size: calc(12px * var(--card-font-scale, 1));
+}
+#w-groups .stu-chip {
+  font-size: calc(12.5px * var(--card-font-scale, 1));
+  padding: calc(5px * var(--card-font-scale, 1)) calc(8px * var(--card-font-scale, 1));
+  border-radius: calc(6px * var(--card-font-scale, 1));
+}
+#w-comm .comm-grid {
+  grid-template-columns: repeat(auto-fill, minmax(calc(118px * var(--card-font-scale, 1)), 1fr));
+}
+#w-comm .comm-card {
+  font-size: calc(13px * var(--card-font-scale, 1));
+  min-height: calc(36px * var(--card-font-scale, 1));
+  padding: calc(6px * var(--card-font-scale, 1)) calc(7px * var(--card-font-scale, 1));
+}
+#w-comm .comm-heart-badge {
+  font-size: calc(10px * var(--card-font-scale, 1));
+}
+#w-comm .comm-low-badge {
+  font-size: calc(10px * var(--card-font-scale, 1));
+}
+
 </style>
 </head>
 <body>
@@ -3540,6 +3655,23 @@
     const baseW = BASE_WIDGET_W[id] || (id.startsWith('w-notice') ? 290 : 320);
     const curW = cfg.maximized ? (W - 12) : (cfg.w || baseW);
     el.style.setProperty('--w-scale', String(Math.max(0.78, Math.min(1.85, curW / baseW)).toFixed(2)));
+
+    if (id === 'w-groups' || id === 'w-comm') {
+      const baseH = 260;
+      const curH = cfg.maximized ? (H - 12) : (cfg.h || baseH);
+      const autoScale = Math.max(0.8, Math.min(1.85, Math.sqrt((curW / baseW) * (curH / baseH))));
+      const userScale = Math.max(0.7, Math.min(2.0, Number(cfg.fontScale) || 1));
+      const finalScale = Math.max(0.65, Math.min(2.6, autoScale * userScale));
+      el.style.setProperty('--card-font-scale', finalScale.toFixed(3));
+      const fVal = el.querySelector('.w-font-val');
+      if (fVal) fVal.textContent = Math.round(userScale * 100) + '%';
+    }
+    const szBtns = el.querySelectorAll('.w-size-btn');
+    if (szBtns.length) {
+      szBtns.forEach(b => {
+        b.classList.toggle('active', b.dataset.sizePreset === 'full' && !!cfg.maximized);
+      });
+    }
   }
   let rafId = 0, rafWidgetId = null;
   function queueGeom(id) {
@@ -4893,11 +5025,252 @@
     menu.style.top = y + 'px';
   }
 
+
+  // === [2묶음] 칠판 조작: 아래 잡기 바 · 8방향 크기 조절 · 크기 프리셋 · 활동/소통 글씨 크기 ===
+  function applyWidgetSizePreset(id, preset) {
+    const cfg = state.widgets[id];
+    if (!cfg || cfg.pinned) return;
+    const ws = document.getElementById('workspace');
+    const W = Math.max(320, (ws && ws.clientWidth) || window.innerWidth || 1280);
+    const H = Math.max(260, (ws && ws.clientHeight) || ((window.innerHeight || 800) - 100));
+    const prev = { x: cfg.x, y: cfg.y, w: cfg.w, h: cfg.h, maximized: !!cfg.maximized, minimized: !!cfg.minimized };
+    cfg.minimized = false;
+    if (preset === 'full') {
+      cfg.maximized = true;
+    } else {
+      cfg.maximized = false;
+      let nw = cfg.w || 360;
+      let nh = cfg.h || 280;
+      if (preset === 'sm') {
+        nw = Math.max(260, Math.min(380, Math.round(W * 0.28)));
+        nh = Math.max(190, Math.min(320, Math.round(H * 0.34)));
+      } else if (preset === 'md') {
+        nw = Math.max(340, Math.min(640, Math.round(W * 0.44)));
+        nh = Math.max(260, Math.min(540, Math.round(H * 0.52)));
+      } else if (preset === 'lg') {
+        nw = Math.max(480, Math.min(W - 24, Math.round(W * 0.68)));
+        nh = Math.max(340, Math.min(H - 24, Math.round(H * 0.76)));
+      }
+      cfg.w = Math.min(nw, Math.max(240, W - 8));
+      cfg.h = Math.min(nh, Math.max(160, H - 8));
+      cfg.x = Math.max(4, Math.min(cfg.x || 10, Math.max(4, W - cfg.w - 4)));
+      cfg.y = Math.max(4, Math.min(cfg.y || 10, Math.max(4, H - cfg.h - 4)));
+    }
+    const next = { x: cfg.x, y: cfg.y, w: cfg.w, h: cfg.h, maximized: !!cfg.maximized, minimized: !!cfg.minimized };
+    if (window.__cbPushUndo) {
+      window.__cbPushUndo({
+        label: '위젯 크기 프리셋',
+        undo: () => {
+          if (!state.widgets[id]) return;
+          Object.assign(state.widgets[id], prev);
+          applyWidgetGeom(id);
+          if (id === 'w-board' && window.__cbResizeBoard) window.__cbResizeBoard();
+        },
+        redo: () => {
+          if (!state.widgets[id]) return;
+          Object.assign(state.widgets[id], next);
+          applyWidgetGeom(id);
+          if (id === 'w-board' && window.__cbResizeBoard) window.__cbResizeBoard();
+        }
+      });
+    }
+    bringToFront(id);
+    applyWidgetGeom(id);
+    if (id === 'w-board' && window.__cbResizeBoard) window.__cbResizeBoard();
+    persistLocal();
+  }
+
+  function adjustWidgetFontScale(id, delta, reset) {
+    const cfg = state.widgets[id];
+    if (!cfg) return;
+    const cur = Number(cfg.fontScale) || 1;
+    const next = reset ? 1 : Math.round(Math.max(0.7, Math.min(2.0, cur + delta)) * 10) / 10;
+    cfg.fontScale = next;
+    applyWidgetGeom(id);
+    persistLocal();
+  }
+
+  function setupWidgetBundle2Controls(win, id) {
+    if (!win || win.dataset.b2Bound === '1') return;
+    win.dataset.b2Bound = '1';
+
+    // 1. 위젯 아래쪽 잡기 바 (전자칠판 하단 이동용, 기존 제목 바 드래그 유지)
+    if (!win.querySelector('.w-bottom-grab-bar')) {
+      const grabBar = document.createElement('div');
+      grabBar.className = 'w-bottom-grab-bar';
+      grabBar.title = '아래 잡기 바를 끌어 위젯 이동';
+      grabBar.innerHTML = '<span class="w-bottom-grab-pill"></span><span>이동</span><span class="w-bottom-grab-pill"></span>';
+      grabBar.addEventListener('pointerdown', (e) => {
+        if (e.button === 2) return;
+        const cfg = state.widgets[id];
+        if (!cfg || cfg.maximized || cfg.pinned) return;
+        e.preventDefault();
+        e.stopPropagation();
+        bringToFront(id);
+        const sx = e.clientX, sy = e.clientY, ox = cfg.x, oy = cfg.y;
+        try { grabBar.setPointerCapture(e.pointerId); } catch (_) {}
+        const onM = (ev) => {
+          const cur = state.widgets[id];
+          if (!cur) return;
+          cur.x = ox + (ev.clientX - sx);
+          cur.y = oy + (ev.clientY - sy);
+          queueGeom(id);
+        };
+        const onU = () => {
+          grabBar.removeEventListener('pointermove', onM);
+          grabBar.removeEventListener('pointerup', onU);
+          grabBar.removeEventListener('pointercancel', onU);
+          const cur = state.widgets[id];
+          if (cur && (Math.abs(cur.x - ox) > 2 || Math.abs(cur.y - oy) > 2) && window.__cbPushUndo) {
+            const nx = cur.x, ny = cur.y;
+            window.__cbPushUndo({
+              label: '위젯 이동',
+              undo: () => { if (state.widgets[id]) { state.widgets[id].x = ox; state.widgets[id].y = oy; applyWidgetGeom(id); } },
+              redo: () => { if (state.widgets[id]) { state.widgets[id].x = nx; state.widgets[id].y = ny; applyWidgetGeom(id); } }
+            });
+          }
+          persistLocal();
+        };
+        grabBar.addEventListener('pointermove', onM);
+        grabBar.addEventListener('pointerup', onU);
+        grabBar.addEventListener('pointercancel', onU);
+      });
+      win.appendChild(grabBar);
+    }
+
+    // 2. 네 변·모서리 전체 크기 조절 (기존 se .resize-handle 유지 + n/s/e/w/nw/ne/sw 7방향 추가)
+    const dirs = ['n', 's', 'e', 'w', 'nw', 'ne', 'sw'];
+    dirs.forEach((dir) => {
+      if (win.querySelector('.w-resize-edge.edge-' + dir)) return;
+      const edge = document.createElement('div');
+      edge.className = 'w-resize-edge edge-' + dir;
+      edge.dataset.rdir = dir;
+      edge.addEventListener('pointerdown', (e) => {
+        if (e.button === 2) return;
+        const cfg = state.widgets[id];
+        if (!cfg || cfg.pinned || cfg.minimized) return;
+        e.preventDefault();
+        e.stopPropagation();
+        bringToFront(id);
+        const ws = document.getElementById('workspace');
+        const W = Math.max(300, (ws && ws.clientWidth) || window.innerWidth);
+        const H = Math.max(240, (ws && ws.clientHeight) || (window.innerHeight - 100));
+        if (cfg.maximized) {
+          cfg.x = 6;
+          cfg.y = 6;
+          cfg.w = Math.max(240, W - 12);
+          cfg.h = Math.max(160, H - 12);
+          cfg.maximized = false;
+          applyWidgetGeom(id);
+        }
+        const sx = e.clientX, sy = e.clientY;
+        const ox = cfg.x, oy = cfg.y, ow = cfg.w, oh = cfg.h;
+        const minW = 240, minH = 160;
+        try { edge.setPointerCapture(e.pointerId); } catch (_) {}
+        const onM = (ev) => {
+          const cur = state.widgets[id];
+          if (!cur) return;
+          const dx = ev.clientX - sx;
+          const dy = ev.clientY - sy;
+          if (dir.includes('e')) {
+            cur.w = Math.max(minW, Math.min(ow + dx, W - 4 - ox));
+          }
+          if (dir.includes('s')) {
+            cur.h = Math.max(minH, Math.min(oh + dy, H - 4 - oy));
+          }
+          if (dir.includes('w')) {
+            const rightEdge = ox + ow;
+            const nextX = Math.max(4, Math.min(ox + dx, rightEdge - minW));
+            cur.x = nextX;
+            cur.w = rightEdge - nextX;
+          }
+          if (dir.includes('n')) {
+            const bottomEdge = oy + oh;
+            const nextY = Math.max(4, Math.min(oy + dy, bottomEdge - minH));
+            cur.y = nextY;
+            cur.h = bottomEdge - nextY;
+          }
+          queueGeom(id);
+        };
+        const onU = () => {
+          edge.removeEventListener('pointermove', onM);
+          edge.removeEventListener('pointerup', onU);
+          edge.removeEventListener('pointercancel', onU);
+          const cur = state.widgets[id];
+          if (cur && (Math.abs(cur.x - ox) > 2 || Math.abs(cur.y - oy) > 2 || Math.abs(cur.w - ow) > 2 || Math.abs(cur.h - oh) > 2) && window.__cbPushUndo) {
+            const nx = cur.x, ny = cur.y, nw = cur.w, nh = cur.h;
+            window.__cbPushUndo({
+              label: '위젯 크기 조절',
+              undo: () => {
+                if (state.widgets[id]) {
+                  state.widgets[id].x = ox; state.widgets[id].y = oy;
+                  state.widgets[id].w = ow; state.widgets[id].h = oh;
+                  applyWidgetGeom(id);
+                  if (id === 'w-board' && window.__cbResizeBoard) window.__cbResizeBoard();
+                }
+              },
+              redo: () => {
+                if (state.widgets[id]) {
+                  state.widgets[id].x = nx; state.widgets[id].y = ny;
+                  state.widgets[id].w = nw; state.widgets[id].h = nh;
+                  applyWidgetGeom(id);
+                  if (id === 'w-board' && window.__cbResizeBoard) window.__cbResizeBoard();
+                }
+              }
+            });
+          }
+          persistLocal();
+        };
+        edge.addEventListener('pointermove', onM);
+        edge.addEventListener('pointerup', onU);
+        edge.addEventListener('pointercancel', onU);
+      });
+      win.appendChild(edge);
+    });
+
+    // 3. 아래쪽 도구 바(.w-drawer)에 크기 프리셋(작게/보통/크게/전체) 추가
+    const drawer = win.querySelector('.w-drawer');
+    if (drawer && !drawer.querySelector('.w-size-preset-group')) {
+      const szGroup = document.createElement('span');
+      szGroup.className = 'w-size-preset-group';
+      szGroup.innerHTML =
+        '<span class="w-ctrl-lbl">크기</span>' +
+        '<button type="button" class="tool-btn w-size-btn" data-size-preset="sm">작게</button>' +
+        '<button type="button" class="tool-btn w-size-btn" data-size-preset="md">보통</button>' +
+        '<button type="button" class="tool-btn w-size-btn" data-size-preset="lg">크게</button>' +
+        '<button type="button" class="tool-btn w-size-btn" data-size-preset="full">전체</button>';
+      szGroup.querySelectorAll('.w-size-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyWidgetSizePreset(id, btn.dataset.sizePreset));
+      });
+      drawer.appendChild(szGroup);
+    }
+
+    // 4. 활동(#w-groups)·소통(#w-comm) 아래쪽 도구 바에 글씨 －/＋ 수동 조절 추가 (위젯별 저장)
+    if (drawer && (id === 'w-groups' || id === 'w-comm') && !drawer.querySelector('.w-font-ctrl-group')) {
+      const fGroup = document.createElement('span');
+      fGroup.className = 'w-font-ctrl-group';
+      fGroup.innerHTML =
+        '<span class="w-ctrl-lbl">글씨</span>' +
+        '<button type="button" class="tool-btn w-font-btn" data-fdelta="-0.1" title="글씨 작게">－</button>' +
+        '<span class="w-font-val" title="눌러서 기본 크기(100%)로 복원">100%</span>' +
+        '<button type="button" class="tool-btn w-font-btn" data-fdelta="0.1" title="글씨 크게">＋</button>';
+      fGroup.querySelectorAll('.w-font-btn').forEach((btn) => {
+        btn.addEventListener('click', () => adjustWidgetFontScale(id, Number(btn.dataset.fdelta), false));
+      });
+      const fVal = fGroup.querySelector('.w-font-val');
+      if (fVal) {
+        fVal.addEventListener('click', () => adjustWidgetFontScale(id, 0, true));
+      }
+      drawer.appendChild(fGroup);
+    }
+  }
+
   function bindSingleWidget(win) {
     if (!win || win.dataset.bound === '1') return;
     win.dataset.bound = '1';
     const id = win.id;
     win.addEventListener('pointerdown', () => bringToFront(id));
+    setupWidgetBundle2Controls(win, id);
     const dragEl = win.querySelector('.w-float-bar') || win.querySelector('.w-pill-drag');
     if (dragEl) {
       dragEl.addEventListener('pointerdown', (e) => {
