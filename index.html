@@ -2041,7 +2041,9 @@
 #w-comm .comm-grid { grid-template-columns:repeat(auto-fill,minmax(calc(180px*var(--card-font-scale,1)),1fr)) !important; }
 #w-comm .comm-card { font-size:calc(18px*var(--card-font-scale,1)) !important; min-height:calc(52px*var(--card-font-scale,1)) !important; }
 #comm-list-box { max-height:22% !important; }
-.att-grid { grid-template-columns:repeat(auto-fill,minmax(calc(170px*var(--card-font-scale,1)),1fr)) !important; }
+.att-grid { grid-template-columns:repeat(auto-fill,minmax(calc(170px*var(--card-font-scale,1)),1fr)) !important; align-content:stretch !important; grid-auto-rows:1fr; }
+.att-card { height:100%; justify-content:center; }
+.att-card.expanded { justify-content:flex-start; overflow-y:auto; }
 .att-card { font-size:calc(21px*var(--card-font-scale,1)) !important; cursor:pointer; }
 .att-card .att-name { font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 /* 출결: 현재 상태 하나만 크게, 카드 누르면 선택 펼침 */
@@ -4660,7 +4662,8 @@
       card.className = 'att-card' + (cur === '자리비움' ? ' status-자리비움' : '') + (cur !== '출석' ? ' status-nonpresent' : '');
       card.innerHTML = `<div class="att-name">${escHtml(stu)}</div><div class="att-status-row"></div>`;
       card.addEventListener('click', (ev) => {
-        if (ev.target.closest('button, input, .att-reason-chip')) return;
+        if (ev.target.closest('input, .att-reason-chip')) return;
+        if (ev.target.closest('.att-pill') && card.classList.contains('expanded')) return;
         const was = card.classList.contains('expanded');
         grid.querySelectorAll('.att-card.expanded').forEach(c => c.classList.remove('expanded'));
         if (!was) card.classList.add('expanded');
@@ -4671,6 +4674,7 @@
         b.className = 'att-pill' + (cur === st ? ` active-${st}` : '');
         b.textContent = st;
         b.addEventListener('click', () => {
+          if (!card.classList.contains('expanded')) return;
           const prev = state.attendanceMap[key] || '출석';
           state.attendanceMap[key] = st;
           if (st === '출석' || prev !== st) {
