@@ -1971,6 +1971,44 @@
   border-color: #60a5fa;
 }
 
+
+/* === [2026-12-23] 위젯 조작 재설계: 상·하단 바 제거, 길게 누르면 이동 모드, 도구는 아래쪽 === */
+.w-bottom-grab-bar { display: none !important; }
+.widget-body { padding-top: 6px !important; order: 1; }
+.widget.tools-open .widget-body { padding-top: 6px !important; }
+.w-drawer {
+  order: 2; flex: 0 0 auto; max-height: 44%; overflow-y: auto;
+  padding: 6px 8px !important; border-bottom: none !important; border-top: 1px solid #cbd5e1;
+}
+.w-float-bar {
+  top: auto !important; bottom: 6px; left: 6px; right: 6px;
+  display: none !important; z-index: 80;
+}
+.widget.move-mode .w-float-bar,
+.widget.minimized .w-float-bar { display: flex !important; }
+.widget.minimized .w-float-bar { bottom: auto; top: 6px; }
+.widget.move-mode { outline: 3px dashed #2563eb; outline-offset: -3px; cursor: move; }
+.widget.move-mode .widget-body { pointer-events: none; }
+.w-pill, .w-act-pill {
+  height: max(26px, calc(28px * var(--w-scale, 1)));
+  font-size: max(10.5px, calc(12px * var(--w-scale, 1)));
+  padding: 0 calc(8px * var(--w-scale, 1));
+}
+.w-act-pill { width: max(26px, calc(28px * var(--w-scale, 1))); padding: 0; }
+.w-move-done-btn { background: #16a34a !important; }
+.tool-btn {
+  height: max(26px, calc(28px * var(--w-scale, 1)));
+  min-height: max(26px, calc(28px * var(--w-scale, 1)));
+  font-size: max(10px, calc(11.5px * var(--w-scale, 1)));
+  padding: 0 calc(8px * var(--w-scale, 1));
+}
+.w-size-btn, .w-font-btn {
+  min-height: max(30px, calc(36px * var(--w-scale, 1))) !important;
+  height: max(30px, calc(36px * var(--w-scale, 1))) !important;
+  font-size: max(11px, calc(13.5px * var(--w-scale, 1))) !important;
+}
+.w-resize-edge.edge-w { top: 8px !important; }
+.w-resize-edge.edge-e { top: 8px !important; }
 </style>
 </head>
 <body>
@@ -4071,13 +4109,16 @@
     el.classList.toggle('always-on-top', !!cfg.alwaysOnTop);
     el.style.zIndex = (cfg.alwaysOnTop ? 5000 : 0) + (cfg.z || 10);
     const baseW = BASE_WIDGET_W[id] || (id.startsWith('w-notice') ? 290 : 320);
+    const BASE_WIDGET_H = { 'w-board': 420, 'w-notice': 260, 'w-groups': 300, 'w-attendance': 265, 'w-timer': 210, 'w-picker': 225, 'w-poll': 295, 'w-voice': 280, 'w-submit': 260, 'w-qr': 480, 'w-cam': 300, 'w-media': 255, 'w-comm': 260 };
+    const baseH0 = BASE_WIDGET_H[id] || 260;
     const curW = cfg.maximized ? (W - 12) : (cfg.w || baseW);
-    el.style.setProperty('--w-scale', String(Math.max(0.78, Math.min(1.85, curW / baseW)).toFixed(2)));
+    const curH0 = cfg.maximized ? (H - 12) : (cfg.h || baseH0);
+    el.style.setProperty('--w-scale', String(Math.max(0.6, Math.min(2.2, Math.sqrt((curW / baseW) * (curH0 / baseH0)))).toFixed(3)));
 
     if (id === 'w-groups' || id === 'w-comm') {
       const baseH = 260;
       const curH = cfg.maximized ? (H - 12) : (cfg.h || baseH);
-      const autoScale = Math.max(0.8, Math.min(1.85, Math.sqrt((curW / baseW) * (curH / baseH))));
+      const autoScale = Math.max(0.6, Math.min(2.2, Math.sqrt((curW / baseW) * (curH / baseH))));
       const userScale = Math.max(0.7, Math.min(2.0, Number(cfg.fontScale) || 1));
       const finalScale = Math.max(0.65, Math.min(2.6, autoScale * userScale));
       el.style.setProperty('--card-font-scale', finalScale.toFixed(3));
@@ -5291,6 +5332,14 @@
         }
         playNote(0.95, 523.25, 0.35, 'sawtooth', 0.5);
         playNote(0.95, 783.99, 0.35, 'triangle', 0.5);
+      } else if (kind === 'picker') {
+        [0, 0.07, 0.14, 0.21].forEach((t, i) => playNote(t, 660 + i * 110, 0.07, 'triangle', 0.55));
+        playNote(0.30, 1046.5, 0.28, 'sine', 0.8);
+        playNote(0.30, 1318.5, 0.28, 'sine', 0.45);
+      } else if (kind === 'praise') {
+        [[0,659.25,0.13],[0.11,783.99,0.13],[0.22,1046.5,0.30]].forEach(([t,f,d]) => playNote(t, f, d, 'sine', 0.75));
+      } else if (kind === 'warn') {
+        [[0,392,0.18],[0.20,311.1,0.30]].forEach(([t,f,d]) => playNote(t, f, d, 'triangle', 0.7));
       } else if (kind === 'clap') {
         const bufSize = Math.floor(ctx.sampleRate * 0.08);
         const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
@@ -5525,50 +5574,6 @@
     if (!win || win.dataset.b2Bound === '1') return;
     win.dataset.b2Bound = '1';
 
-    // 1. 위젯 아래쪽 잡기 바 (전자칠판 하단 이동용, 기존 제목 바 드래그 유지)
-    if (!win.querySelector('.w-bottom-grab-bar')) {
-      const grabBar = document.createElement('div');
-      grabBar.className = 'w-bottom-grab-bar';
-      grabBar.title = '아래 잡기 바를 끌어 위젯 이동';
-      grabBar.innerHTML = '<span class="w-bottom-grab-pill"></span><span>이동</span><span class="w-bottom-grab-pill"></span>';
-      grabBar.addEventListener('pointerdown', (e) => {
-        if (e.button === 2) return;
-        const cfg = state.widgets[id];
-        if (!cfg || cfg.maximized || cfg.pinned) return;
-        e.preventDefault();
-        e.stopPropagation();
-        bringToFront(id);
-        const sx = e.clientX, sy = e.clientY, ox = cfg.x, oy = cfg.y;
-        try { grabBar.setPointerCapture(e.pointerId); } catch (_) {}
-        const onM = (ev) => {
-          const cur = state.widgets[id];
-          if (!cur) return;
-          cur.x = ox + (ev.clientX - sx);
-          cur.y = oy + (ev.clientY - sy);
-          queueGeom(id);
-        };
-        const onU = () => {
-          grabBar.removeEventListener('pointermove', onM);
-          grabBar.removeEventListener('pointerup', onU);
-          grabBar.removeEventListener('pointercancel', onU);
-          const cur = state.widgets[id];
-          if (cur && (Math.abs(cur.x - ox) > 2 || Math.abs(cur.y - oy) > 2) && window.__cbPushUndo) {
-            const nx = cur.x, ny = cur.y;
-            window.__cbPushUndo({
-              label: '위젯 이동',
-              undo: () => { if (state.widgets[id]) { state.widgets[id].x = ox; state.widgets[id].y = oy; applyWidgetGeom(id); } },
-              redo: () => { if (state.widgets[id]) { state.widgets[id].x = nx; state.widgets[id].y = ny; applyWidgetGeom(id); } }
-            });
-          }
-          persistLocal();
-        };
-        grabBar.addEventListener('pointermove', onM);
-        grabBar.addEventListener('pointerup', onU);
-        grabBar.addEventListener('pointercancel', onU);
-      });
-      win.appendChild(grabBar);
-    }
-
     // 2. 네 변·모서리 전체 크기 조절 (기존 se .resize-handle 유지 + n/s/e/w/nw/ne/sw 7방향 추가)
     const dirs = ['n', 's', 'e', 'w', 'nw', 'ne', 'sw'];
     dirs.forEach((dir) => {
@@ -5702,6 +5707,70 @@
     const id = win.id;
     win.addEventListener('pointerdown', () => bringToFront(id));
     setupWidgetBundle2Controls(win, id);
+    // 길게 누르면 이동 모드: 어디를 잡아도 끌기, 도구는 아래쪽 버튼 줄
+    const __pg = win.querySelector('.w-pill-group');
+    if (__pg && !__pg.querySelector('.w-move-done-btn')) {
+      const doneBtn = document.createElement('button');
+      doneBtn.type = 'button';
+      doneBtn.className = 'w-pill w-move-done-btn';
+      doneBtn.textContent = '✓ 완료';
+      doneBtn.title = '이동 모드 종료';
+      doneBtn.addEventListener('click', (ev) => { ev.stopPropagation(); win.classList.remove('move-mode'); });
+      __pg.insertBefore(doneBtn, __pg.firstChild);
+    }
+    document.addEventListener('pointerdown', (ev) => {
+      if (win.classList.contains('move-mode') && !win.contains(ev.target)) win.classList.remove('move-mode');
+    });
+    let __lpTimer = null, __lpSx = 0, __lpSy = 0;
+    const __startMoveDrag = (e) => {
+      const cfg = state.widgets[id];
+      if (!cfg || cfg.maximized || cfg.pinned) { if (cfg && cfg.pinned) showToast('📌 위치 고정 중이라 옮길 수 없어요'); return; }
+      e.preventDefault(); e.stopPropagation();
+      bringToFront(id);
+      const sx = e.clientX, sy = e.clientY, ox = cfg.x, oy = cfg.y;
+      try { win.setPointerCapture(e.pointerId); } catch (_) {}
+      const onM = (ev) => { const cur = state.widgets[id]; if (!cur) return; cur.x = ox + (ev.clientX - sx); cur.y = oy + (ev.clientY - sy); queueGeom(id); };
+      const onU = () => {
+        win.removeEventListener('pointermove', onM);
+        win.removeEventListener('pointerup', onU);
+        win.removeEventListener('pointercancel', onU);
+        const cur = state.widgets[id];
+        if (cur && (Math.abs(cur.x - ox) > 2 || Math.abs(cur.y - oy) > 2) && window.__cbPushUndo) {
+          const nx = cur.x, ny = cur.y;
+          window.__cbPushUndo({ label: '위젯 이동',
+            undo: () => { if (state.widgets[id]) { state.widgets[id].x = ox; state.widgets[id].y = oy; applyWidgetGeom(id); } },
+            redo: () => { if (state.widgets[id]) { state.widgets[id].x = nx; state.widgets[id].y = ny; applyWidgetGeom(id); } } });
+        }
+        persistLocal();
+      };
+      win.addEventListener('pointermove', onM);
+      win.addEventListener('pointerup', onU);
+      win.addEventListener('pointercancel', onU);
+    };
+    win.addEventListener('pointerdown', (e) => {
+      if (e.button === 2) return;
+      const interactive = e.target && e.target.closest && e.target.closest('button, input, select, textarea, a, .w-drawer, .w-resize-edge, .resize-handle');
+      if (win.classList.contains('move-mode')) {
+        if (!interactive) __startMoveDrag(e);
+        return;
+      }
+      if (interactive) return;
+      __lpSx = e.clientX; __lpSy = e.clientY;
+      clearTimeout(__lpTimer);
+      __lpTimer = setTimeout(() => {
+        document.querySelectorAll('.widget.move-mode').forEach(x => x.classList.remove('move-mode'));
+        win.classList.add('move-mode');
+        bringToFront(id);
+        showToast('이동 모드 — 위젯을 끌어서 옮기고 ✓ 완료를 누르세요');
+        try { if (navigator.vibrate) navigator.vibrate(30); } catch (_) {}
+      }, 500);
+    }, true);
+    win.addEventListener('pointermove', (e) => {
+      if (__lpTimer && Math.hypot(e.clientX - __lpSx, e.clientY - __lpSy) > 10) { clearTimeout(__lpTimer); __lpTimer = null; }
+    }, true);
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(evName => {
+      win.addEventListener(evName, () => { clearTimeout(__lpTimer); __lpTimer = null; }, true);
+    });
     const dragEl = win.querySelector('.w-float-bar') || win.querySelector('.w-pill-drag');
     if (dragEl) {
       dragEl.addEventListener('pointerdown', (e) => {
@@ -9738,6 +9807,7 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
       }
     }
     persistLocal(); renderRoster();
+    if (typeof playClassroomSfx === 'function') playClassroomSfx(type === 'warn' ? 'warn' : 'praise');
     apiPost('teacher_feedback', {
       className: state.selectedClass, lessonId: state.lessonId,
       targetType: item.targetType, targetName, type: item.type, visibility: 'public', text: item.text
@@ -9824,6 +9894,7 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
       state.feedbacks.push(item);
       createdItems.push(item);
     });
+    if (typeof playClassroomSfx === 'function') playClassroomSfx(type === 'warn' ? 'warn' : 'praise');
     apiPost('teacher_feedback', {
       className: state.selectedClass,
       lessonId: state.lessonId,
@@ -10182,6 +10253,7 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
       });
       setPickerFbTarget('group:' + picks[0], picks[0] + ' (모둠)');
       document.getElementById('picker-history').textContent = '뽑힌 모둠: ' + pickedGroupHistory.join(', ');
+      if (typeof playClassroomSfx === 'function') playClassroomSfx('picker');
       return;
     }
 
@@ -10207,6 +10279,7 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
     });
     setPickerFbTarget('student:' + picks[0], picks[0]);
     document.getElementById('picker-history').textContent = '뽑힘: ' + state.pickedList.join(', ');
+    if (typeof playClassroomSfx === 'function') playClassroomSfx('picker');
     persistLocal();
   });
   document.getElementById('btn-picker-clear').addEventListener('click', () => {
