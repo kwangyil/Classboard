@@ -2069,6 +2069,61 @@
 .modal-box,.modal-card{width:min(740px,calc(100vw - 28px)) !important;max-width:calc(100vw - 28px) !important;margin:auto !important;box-sizing:border-box !important}
 #notice-launcher-modal .modal-box{width:min(440px,calc(100vw - 28px)) !important;padding:14px !important}
 #notice-launcher-modal .notice-restore-item{max-width:100% !important;box-sizing:border-box !important}
+
+/* === [2026-12-23 디자인 통일] 하나의 기준: 도구 36px · 글씨 13px · 카드 반경 10px · 간격 6px === */
+:root{--cb-tool-h:36px;--cb-tool-fs:13px;--cb-radius:10px;--cb-gap:6px;--cb-border:#cbd5e1}
+/* 도크 순서: HTML 원래 순서대로 (CSS order 제거) */
+#bottombar [data-toggle-widget]{order:0 !important}
+/* 도크 버튼 통일 */
+#bottombar{padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));gap:8px}
+#bottombar .dock-group{gap:4px}
+#bottombar .icon-btn{width:56px !important;min-width:56px !important;height:52px !important;padding:4px 2px !important;border-radius:var(--cb-radius) !important;border:1px solid #475569 !important;background:#1e293b !important;color:#f8fafc !important;font-size:19px !important;line-height:1 !important;gap:3px;justify-content:center}
+#bottombar .icon-btn .dock-lbl{font-size:11.5px !important;font-weight:700;line-height:1;margin:0 !important;color:#cbd5e1}
+#bottombar .icon-btn.active{background:#2563eb !important;border-color:#93c5fd !important}
+#bottombar .icon-btn.active .dock-lbl{color:#fff}
+#bottombar .icon-btn.save-icon{background:#16a34a !important;border-color:#4ade80 !important}
+#bottombar .icon-btn.save-icon .dock-lbl{color:#fff}
+#scene-nav{gap:4px !important}
+#scene-nav-label{font-size:12px !important;min-width:36px !important}
+/* 상단 통일 */
+#topbar .brand-mini,#topbar .lesson-badge,#topbar .autosave-badge,#topbar .top-select,#topbar .top-input,#topbar .info-pill-btn{height:32px !important;display:inline-flex;align-items:center;box-sizing:border-box;border-radius:8px !important;font-size:12.5px !important;padding:0 10px !important}
+#topbar .top-input{width:180px}
+/* 도구 버튼 통일 (위젯 안팎) */
+.tool-btn,.widget .tool-btn,#board-bottom-tools .tool-btn,#board-bottom-tools button{height:var(--cb-tool-h) !important;min-height:var(--cb-tool-h) !important;font-size:var(--cb-tool-fs) !important;padding:0 10px !important;border-radius:8px !important;align-items:center;justify-content:center;line-height:1}
+.widget .w-pill,.widget .w-act-pill{height:32px !important;font-size:12.5px !important;border-radius:999px}
+.widget .w-act-pill{width:32px !important}
+.w-font-btn{height:32px !important;min-height:32px !important;width:32px;padding:0 !important;font-size:15px !important}
+.w-font-ctrl-group,.w-opacity-wrap{height:36px;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;font-size:12.5px !important}
+.w-opacity-wrap input[type="range"]{width:64px !important}
+/* 서랍 안 순서 통일: 투명도·글씨는 항상 맨 뒤 */
+.widget .w-drawer{align-items:center;gap:var(--cb-gap) !important;padding:6px 8px !important}
+.widget .w-drawer .w-opacity-wrap{order:90}
+.widget .w-drawer .w-font-ctrl-group{order:91}
+/* 카드·프리셋 비율 */
+.stu-chip,.comm-card,.att-card,.group-box,.info-card{border-radius:var(--cb-radius) !important}
+.fb-preset-chip,.stu-preset-chip,.stage-batch-btn{height:30px;display:inline-flex;align-items:center;font-size:12.5px !important;padding:0 10px !important;border-radius:999px}
+#w-groups .stu-chip{font-size:calc(15px*var(--card-font-scale,1)) !important}
+#w-comm .comm-card{font-size:calc(16px*var(--card-font-scale,1)) !important;min-height:calc(48px*var(--card-font-scale,1)) !important}
+.att-card{font-size:calc(19px*var(--card-font-scale,1)) !important}
+/* 판서 색 원형 고정 */
+.color-dot,.rem-color-dot{width:26px !important;height:26px !important;min-width:26px;flex:0 0 26px !important;border-radius:50% !important;padding:0 !important;align-self:center}
+.cur-color-swatch{width:20px !important;height:20px !important;flex:0 0 20px !important;border-radius:50% !important}
+#board-bottom-tools{align-items:center !important}
+#board-bottom-tools>*{flex:0 0 auto}
+/* 삼각 음영 제거 (크기 조절 영역은 유지, 투명) */
+.resize-handle{background:transparent !important;width:22px !important;height:22px !important}
+/* 모달: 내용 너비 존중, 강제 740px 제거 */
+.modal-box,.modal-card{width:auto !important;max-width:min(740px,calc(100vw - 28px)) !important;margin:auto !important;box-sizing:border-box !important;border-radius:14px !important}
+#modal-settings-pin .modal-box{width:min(340px,calc(100vw - 28px)) !important;padding:20px !important;text-align:center}
+#modal-settings-pin .tool-btn{height:42px !important;min-height:42px !important;align-items:center;justify-content:center}
+.pin-input{box-sizing:border-box}
+#notice-launcher-modal .modal-box{width:min(440px,calc(100vw - 28px)) !important;padding:16px !important}
+/* 티커 통일 */
+#live-ticker-bar{height:48px}
+.live-ticker-item{font-size:16px !important;padding:6px 14px !important}
+.live-ticker-item.src-notice{font-size:16px !important}
+#live-ticker-clock{font-size:15px;padding:5px 11px}
+.live-ticker-badge{font-size:13px;padding:5px 11px}
 </style>
 </head>
 <body>
@@ -5207,8 +5262,8 @@
       });
     };
     appendPass();
-    appendPass();
-    track.classList.remove('static-mode');
+    if (items.length > 1) { appendPass(); track.classList.remove('static-mode'); }
+    else { track.classList.add('static-mode'); track.style.animationDuration = ''; }
     const dur = Math.max(16, Math.min(60, Math.max(3, items.length) * 6));
     track.style.animationDuration = dur + 's';
   }
@@ -6782,7 +6837,7 @@
     });
     document.getElementById('btn-scene-next').addEventListener('click', () => {
       if (state.sceneIdx >= state.scenes.length - 1) {
-        showToast('마지막 수업 화면입니다. 🗂️ 목록에서 새 화면을 추가하세요.');
+        document.getElementById('btn-screen-add').click();
         return;
       }
       saveSceneLayout(); state.sceneIdx++; loadSceneLayout();
