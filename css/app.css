@@ -2381,3 +2381,9 @@
 .widget .w-drawer{display:none}
 .widget.tools-open .w-drawer{display:flex!important;position:absolute;right:8px;bottom:48px;z-index:80;width:min(440px,92%);max-height:55%;overflow:auto;flex-wrap:wrap;gap:6px;padding:10px;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.25)}
 .resize-handle{width:34px!important;height:34px!important;right:0;bottom:0;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(100,116,139,.55) 6px 8px)!important;border-radius:0 0 12px 0;cursor:nwse-resize}
+/* 클래스로그 2차: 핵심 4위젯 */
+#w-attendance .att-card{background:#f0fdf4;border-color:#bbf7d0}
+#w-attendance .att-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+#w-groups .group-grid,#w-groups .groups-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+#board-bottom-tools{flex-wrap:nowrap;overflow-x:auto}
+#sheetbar{z-index:56}
