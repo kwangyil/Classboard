@@ -8846,9 +8846,15 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
       if (btnGateRefresh) btnGateRefresh.addEventListener('click', () => pollStudentGate(true));
       applyStudentGateUI({});
       pollStudentGate(false);
-      setInterval(() => {
-        if (document.visibilityState === 'visible') pollStudentGate(false);
-      }, 5000);
+      const stuGateJitterBase = 9000 + Math.floor(Math.random() * 3000);
+      function scheduleNextStudentGatePoll() {
+        const delay = stuGateJitterBase + Math.floor(Math.random() * 1000);
+        setTimeout(() => {
+          if (document.visibilityState === 'visible') pollStudentGate(false);
+          scheduleNextStudentGatePoll();
+        }, delay);
+      }
+      scheduleNextStudentGatePoll();
     }
 
     // === 교사 폰 원격 제어 클라이언트 (1단계: 1회 저장 · 자동 재연결 · 오류 구분 · ack 완료 표시) ===
@@ -12314,6 +12320,15 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
   // === [5묶음] 교사 쪽: 학생 개설 상태 동기화 · 활동지 배포 · 학생 소통/질문 자동 수합 ===
   let lastStudentGateSig = '';
   let sharedWorksheetMeta = null;
+  let teacherCodeMismatchNotified = false;
+
+  function notifyTeacherCodeMismatchOnce(err) {
+    const msg = String((err && err.message) || err || '');
+    if (/교사\s*코드/.test(msg) && !teacherCodeMismatchNotified) {
+      teacherCodeMismatchNotified = true;
+      showToast('교사 코드와 PIN이 달라 학생 화면을 열지 못함 — 설정에서 다시 저장');
+    }
+  }
 
   function syncStudentGateToServer(force) {
     const stuRoot = document.getElementById('student-mode-root');
@@ -12330,8 +12345,16 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
     };
     const sig = state.selectedClass + '|' + JSON.stringify(gate);
     if (!force && sig === lastStudentGateSig) return;
-    lastStudentGateSig = sig;
-    apiPost('student_gate_set', { className: state.selectedClass, gate, teacherCode: state.teacherPin || '' }).catch(() => {});
+    apiPost('student_gate_set', { className: state.selectedClass, gate, teacherCode: state.teacherPin || '' }).then(r => {
+      if (r && r.ok === false) {
+        notifyTeacherCodeMismatchOnce(r.error);
+        return;
+      }
+      lastStudentGateSig = sig;
+      teacherCodeMismatchNotified = false;
+    }).catch(err => {
+      notifyTeacherCodeMismatchOnce(err);
+    });
   }
   window.__cbSyncStudentGate = syncStudentGateToServer;
 
@@ -12386,6 +12409,10 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
     const reqClass = state.selectedClass;
     apiPost('student_comm_list', { className: reqClass, teacherCode: state.teacherPin || '' }).then(r => {
       if (state.selectedClass !== reqClass) return;
+      if (r && r.ok === false) {
+        notifyTeacherCodeMismatchOnce(r.error);
+        return;
+      }
       const items = (r && r.items) || [];
       let added = 0;
       items.forEach(it => {
@@ -12407,16 +12434,22 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
         });
         added++;
       });
+      teacherCodeMismatchNotified = false;
       if (added > 0) {
         persistLocal();
         renderComm();
         showToast(`💬 학생 소통·질문 ${added}건 도착!`);
       }
-    }).catch(() => {}).finally(() => { stuCommSyncBusy = false; });
+    }).catch(err => {
+      notifyTeacherCodeMismatchOnce(err);
+    }).finally(() => { stuCommSyncBusy = false; });
   }
   setTimeout(() => { syncStudentGateToServer(true); syncStudentCommAndQuestions(); }, 3000);
   setInterval(() => {
-    if (document.visibilityState === 'visible') syncStudentCommAndQuestions();
+    if (document.visibilityState === 'visible') {
+      syncStudentGateToServer(false);
+      syncStudentCommAndQuestions();
+    }
   }, 10000);
 
   bindWidgetInteractions();
