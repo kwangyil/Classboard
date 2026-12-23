@@ -1987,6 +1987,8 @@
 .widget.move-mode .w-float-bar,
 .widget.minimized .w-float-bar { display: flex !important; }
 .widget.minimized .w-float-bar { bottom: auto; top: 6px; }
+/* 이동 모드 조작 줄은 아래 도구를 가리지 않게 위젯 아래 전용 공간을 확보해 그 안에 띄운다 */
+.widget.move-mode:not(.minimized) { padding-bottom: calc(max(26px, calc(28px * var(--w-scale, 1))) + 14px); }
 .widget.move-mode { outline: 3px dashed #2563eb; outline-offset: -3px; cursor: move; }
 .widget.move-mode .widget-body { pointer-events: none; }
 .w-pill, .w-act-pill {
@@ -5732,6 +5734,16 @@
     }
     document.addEventListener('pointerdown', (ev) => {
       if (win.classList.contains('move-mode') && !win.contains(ev.target)) win.classList.remove('move-mode');
+    });
+    // 컴퓨터: 마우스 오른쪽 버튼으로 이동 모드·도구 줄 열기 (전자칠판은 길게 누르기 유지)
+    win.addEventListener('contextmenu', (e) => {
+      if (e.target && e.target.closest && e.target.closest('input, textarea, select')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      document.querySelectorAll('.widget.move-mode').forEach(x => { if (x !== win) x.classList.remove('move-mode'); });
+      win.classList.add('move-mode');
+      bringToFront(id);
+      showToast('이동 모드 — 위젯을 끌어서 옮기고 ✓ 완료를 누르세요');
     });
     let __lpTimer = null, __lpSx = 0, __lpSy = 0;
     const __startMoveDrag = (e) => {
@@ -11999,6 +12011,8 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
       savedLayouts: state.savedLayouts,
       savedPollQuestions: state.savedPollQuestions,
       savedQrUrls: state.savedQrUrls,
+      sttProvider: state.sttProvider || 'gemini',
+      sttApiKey: state.sttApiKey || '',
       pinLinked: !!linkPin
     };
     const r = await apiPost('save_teacher_profile', {
@@ -12058,6 +12072,16 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
     if (Array.isArray(prof.savedLayouts)) state.savedLayouts = prof.savedLayouts;
     if (Array.isArray(prof.savedPollQuestions)) state.savedPollQuestions = prof.savedPollQuestions;
     if (Array.isArray(prof.savedQrUrls)) state.savedQrUrls = prof.savedQrUrls;
+    if (typeof prof.sttApiKey === 'string' && prof.sttApiKey.trim()) {
+      state.sttApiKey = prof.sttApiKey.trim();
+      state.sttProvider = ['gemini', 'groq', 'none'].includes(prof.sttProvider) ? prof.sttProvider : 'gemini';
+      localStorage.setItem('cb_v4_stt_key', state.sttApiKey);
+      localStorage.setItem('cb_v4_stt_provider', state.sttProvider);
+      const sttKeyEl = document.getElementById('setting-stt-key');
+      if (sttKeyEl) { sttKeyEl.value = state.sttApiKey; sttKeyEl.type = 'password'; }
+      const sttProvEl = document.getElementById('setting-stt-provider');
+      if (sttProvEl) sttProvEl.value = state.sttProvider;
+    }
     if (linkPin || prof.pinLinked) {
       state.teacherPin = code;
       const pinIn = document.getElementById('setting-pin-input');
