@@ -2120,7 +2120,7 @@
 #live-ticker-clock{font-size:15px;padding:5px 11px}
 .live-ticker-badge{font-size:13px;padding:5px 11px}
 
-/* === [v2 패치 시작 2026-12-23 UI/UX 통합] === */
+/* === 클래스로그(ClassLog) 정식 레이아웃 === */
 /* 1. 상단바 다이어트 & 색감 통일 */
 #lesson-id-badge { display: none !important; }
 #topbar { background: rgba(15, 23, 42, 0.98) !important; border-bottom: 1px solid #334155 !important; }
@@ -2362,9 +2362,7 @@
 .att-modal-reason-btn.active { background: #2563eb; color: #ffffff; border-color: #1d4ed8; }
 
 
-/* === [v2 패치 끝] === */
 
-/* === 클래스로그(ClassLog) 개편 1차 정식 스타일 === */
 #lesson-id-badge{display:none!important}
 #topbar{align-items:center}
 #autosave-badge{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;text-align:center}
