@@ -12095,6 +12095,25 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
     return res;
   }
 
+  // 전사 키가 교사 코드 프로필에 없던 시절 저장된 경우, 키가 있는 교사 기기에서 한 번만 자동 재저장
+  (function autoSyncSttKeyToProfile(){
+    try{
+      const stuRoot=document.getElementById('student-mode-root');
+      if(stuRoot && stuRoot.classList.contains('open')) return;
+      if(!state.sttApiKey || !state.teacherPin || String(state.teacherPin).length<4) return;
+      if(!state.apiToken || !state.gasUrl) return;
+      let h=0; const k=String(state.sttApiKey);
+      for(let i=0;i<k.length;i++) h=((h<<5)-h+k.charCodeAt(i))|0;
+      const marker=(state.sttProvider||'gemini')+':'+k.length+':'+h;
+      if(localStorage.getItem('cb_v4_stt_profile_synced')===marker) return;
+      setTimeout(()=>{
+        saveTeacherProfileWithCode(state.teacherPin,true)
+          .then(()=>localStorage.setItem('cb_v4_stt_profile_synced',marker))
+          .catch(()=>{});
+      },2500);
+    }catch(_){}
+  })();
+
   const btnOpenTcode = document.getElementById('btn-teacher-code-open');
   if (btnOpenTcode) {
     btnOpenTcode.addEventListener('click', () => {
