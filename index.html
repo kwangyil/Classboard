@@ -155,8 +155,8 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    min-width: 220px;
-    min-height: 150px;
+    min-width: 160px;
+    min-height: 120px;
   }
   .widget.hidden { display: none !important; }
   .widget.maximized {
@@ -2004,10 +2004,14 @@
   font-size: max(10px, calc(11.5px * var(--w-scale, 1)));
   padding: 0 calc(8px * var(--w-scale, 1));
 }
+.widget .tool-btn, .widget .w-pill, .widget .w-act-pill { height: max(20px, calc(28px * var(--w-scale, 1))); min-height: max(20px, calc(28px * var(--w-scale, 1))); font-size: max(9px, calc(11.5px * var(--w-scale, 1))); }
+.widget .w-drawer { max-height: 38%; }
+.widget .comm-card, .widget .stu-chip, .widget .att-card { font-size: calc(12.5px * var(--card-font-scale, var(--w-scale, 1))); }
+#board-bottom-tools .tool-btn, #board-bottom-tools button { height: max(20px, calc(28px * var(--w-scale, 1))); font-size: max(9px, calc(11.5px * var(--w-scale, 1))); }
 .w-size-btn, .w-font-btn {
-  min-height: max(30px, calc(36px * var(--w-scale, 1))) !important;
-  height: max(30px, calc(36px * var(--w-scale, 1))) !important;
-  font-size: max(11px, calc(13.5px * var(--w-scale, 1))) !important;
+  min-height: max(22px, calc(36px * var(--w-scale, 1))) !important;
+  height: max(22px, calc(36px * var(--w-scale, 1))) !important;
+  font-size: max(9.5px, calc(13.5px * var(--w-scale, 1))) !important;
 }
 .w-resize-edge.edge-w { top: 8px !important; }
 .w-resize-edge.edge-e { top: 8px !important; }
@@ -4105,8 +4109,8 @@
     const opRange = el.querySelector('.w-op-range');
     if (opRange) opRange.value = String(cfg.opacity == null ? 100 : cfg.opacity);
     if (!cfg.maximized && !cfg.minimized) {
-      cfg.w = Math.min(Math.max(240, cfg.w || 300), Math.max(240, W - 8));
-      cfg.h = Math.min(Math.max(160, cfg.h || 200), Math.max(160, H - 8));
+      cfg.w = Math.min(Math.max(160, cfg.w || 300), Math.max(160, W - 8));
+      cfg.h = Math.min(Math.max(120, cfg.h || 200), Math.max(120, H - 8));
       const maxX = Math.max(4, W - cfg.w - 4);
       const maxY = Math.max(4, H - cfg.h - 4);
       cfg.x = Math.max(4, Math.min(cfg.x || 10, maxX));
@@ -4127,18 +4131,16 @@
     const baseH0 = BASE_WIDGET_H[id] || 260;
     const curW = cfg.maximized ? (W - 12) : (cfg.w || baseW);
     const curH0 = cfg.maximized ? (H - 12) : (cfg.h || baseH0);
-    el.style.setProperty('--w-scale', String(Math.max(0.6, Math.min(2.2, Math.sqrt((curW / baseW) * (curH0 / baseH0)))).toFixed(3)));
-
-    if (id === 'w-groups' || id === 'w-comm') {
-      const baseH = 260;
-      const curH = cfg.maximized ? (H - 12) : (cfg.h || baseH);
-      const autoScale = Math.max(0.6, Math.min(2.2, Math.sqrt((curW / baseW) * (curH / baseH))));
-      const userScale = Math.max(0.7, Math.min(2.0, Number(cfg.fontScale) || 1));
-      const finalScale = Math.max(0.65, Math.min(2.6, autoScale * userScale));
-      el.style.setProperty('--card-font-scale', finalScale.toFixed(3));
-      const fVal = el.querySelector('.w-font-val');
-      if (fVal) fVal.textContent = Math.round(userScale * 100) + '%';
-    }
+    // 창 크기와 내용 배율을 하나로 묶음: 너비·높이 중 작은 쪽 비율을 써야
+    // 한쪽만 줄여도 내용이 창을 넘치지 않고, 절반으로 줄이면 글씨·카드도 절반이 된다.
+    // 글씨 －/＋ 수동 배율(fontScale)은 이 배율에 곱해진다.
+    const userScale = Math.max(0.7, Math.min(2.0, Number(cfg.fontScale) || 1));
+    const autoScale = Math.min(curW / baseW, curH0 / baseH0);
+    const finalScale = Math.max(0.35, Math.min(2.6, autoScale * userScale));
+    el.style.setProperty('--w-scale', finalScale.toFixed(3));
+    el.style.setProperty('--card-font-scale', finalScale.toFixed(3));
+    const fVal = el.querySelector('.w-font-val');
+    if (fVal) fVal.textContent = Math.round(userScale * 100) + '%';
     const szBtns = el.querySelectorAll('.w-size-btn');
     if (szBtns.length) {
       szBtns.forEach(b => {
@@ -5615,7 +5617,7 @@
         }
         const sx = e.clientX, sy = e.clientY;
         const ox = cfg.x, oy = cfg.y, ow = cfg.w, oh = cfg.h;
-        const minW = 240, minH = 160;
+        const minW = 160, minH = 120;
         try { edge.setPointerCapture(e.pointerId); } catch (_) {}
         const onM = (ev) => {
           const cur = state.widgets[id];
@@ -5853,7 +5855,7 @@
         const onM = (ev) => {
           const cur = state.widgets[id];
           if (!cur) return;
-          cur.w = Math.max(220, ow + (ev.clientX - sx)); cur.h = Math.max(150, oh + (ev.clientY - sy)); queueGeom(id);
+          cur.w = Math.max(160, ow + (ev.clientX - sx)); cur.h = Math.max(120, oh + (ev.clientY - sy)); queueGeom(id);
         };
         const onU = () => {
           rz.removeEventListener('pointermove', onM);
