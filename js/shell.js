@@ -618,6 +618,7 @@
         e.stopPropagation();
         const w = menuBtn.closest('.widget');
         if (w) {
+          if (state.widgets[w.id]) { state.widgets[w.id].toolsOpen = !state.widgets[w.id].toolsOpen; persistLocal(); applyWidgetGeom(w.id); }
           const menuEl = document.getElementById('widget-ctx-menu');
           if (ctxTargetWidgetId === w.id && menuEl && menuEl.classList.contains('open')) {
             closeWidgetCtxMenu();

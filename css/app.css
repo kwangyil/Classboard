@@ -2363,3 +2363,23 @@
 
 
 /* === [v2 패치 끝] === */
+
+/* === 클래스로그(ClassLog) 개편 1차 정식 스타일 === */
+#lesson-id-badge{display:none!important}
+#topbar{align-items:center}
+#autosave-badge{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;text-align:center}
+.brand-mini{font-weight:900;white-space:nowrap}
+#live-ticker-bar{height:36px;border-radius:10px;overflow:hidden}
+.live-ticker-viewport{overflow:hidden;flex:1}
+.live-ticker-track{white-space:nowrap}
+#bottombar .dock-group{gap:4px}
+#bottombar .dock-group+.dock-group{border-left:1px solid #475569;padding-left:8px;margin-left:4px}
+.dock-svg{width:20px;height:20px;display:block;margin:0 auto}
+.w-pill-tools,.w-font-ctrl-group{display:none!important}
+.w-opacity-wrap{display:none!important}
+.w-opacity-wrap:has(#board-tb-size),.w-opacity-wrap:has(.notice-font-range),.w-opacity-wrap:has(#cam-zoom-range){display:inline-flex!important}
+.widget .w-float-bar{height:40px!important;min-height:40px!important}
+.widget{border:1px solid #cbd5e1;border-radius:12px}
+.widget .w-drawer{display:none}
+.widget.tools-open .w-drawer{display:flex!important;position:absolute;right:8px;bottom:48px;z-index:80;width:min(440px,92%);max-height:55%;overflow:auto;flex-wrap:wrap;gap:6px;padding:10px;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.25)}
+.resize-handle{width:34px!important;height:34px!important;right:0;bottom:0;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(100,116,139,.55) 6px 8px)!important;border-radius:0 0 12px 0;cursor:nwse-resize}

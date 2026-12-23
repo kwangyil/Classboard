@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>ClassBoard v4.1 (원본 v4 기능 전면 복원 + 성능 최적화)</title>
+<title>클래스로그(ClassLog)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
-<link rel="stylesheet" href="css/app.css?v=20261223-2">
+<link rel="stylesheet" href="css/app.css?v=20261223-3">
 </head>
 <body>
 <header id="topbar">
   <div class="top-group">
-    <span class="brand-mini">CB v4.1</span>
+    <span class="brand-mini">클래스로그 ClassLog</span>
     <span id="lesson-id-badge" class="lesson-badge">수업ID</span>
     <span id="autosave-badge" class="autosave-badge">작업대 자동저장</span>
     <select id="class-select" class="top-select"></select>
@@ -674,19 +674,19 @@
 </main>
 <footer id="bottombar">
   <div class="dock-group">
-    <button class="icon-btn" data-toggle-widget="w-attendance">📋<span class="dock-lbl">출결</span></button>
-    <button class="icon-btn" data-toggle-widget="w-qr">📱<span class="dock-lbl">QR</span></button>
-    <button id="btn-dock-add-notice" class="icon-btn" title="꺼 둔 안내 다시 살리기 / 새 안내 만들기">📝<span class="dock-lbl">안내+</span></button>
-    <button class="icon-btn" data-toggle-widget="w-board">✏️<span class="dock-lbl">판서</span></button>
-    <button class="icon-btn" data-toggle-widget="w-media">🎬<span class="dock-lbl">매체</span></button>
-    <button class="icon-btn" data-toggle-widget="w-cam">📷<span class="dock-lbl">화상기</span></button>
-    <button class="icon-btn" data-toggle-widget="w-groups">👥<span class="dock-lbl">활동</span></button>
-    <button class="icon-btn" data-toggle-widget="w-timer">⏰<span class="dock-lbl">알람</span></button>
-    <button class="icon-btn" data-toggle-widget="w-picker">🎯<span class="dock-lbl">뽑기</span></button>
-    <button class="icon-btn" data-toggle-widget="w-poll">📊<span class="dock-lbl">설문</span></button>
+    <button class="icon-btn" data-toggle-widget="w-attendance"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="dock-lbl">출결</span></button>
+    <button class="icon-btn" data-toggle-widget="w-qr"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 20h.01"/></svg><span class="dock-lbl">QR</span></button>
+    <button id="btn-dock-add-notice" class="icon-btn" title="꺼 둔 안내 다시 살리기 / 새 안내 만들기"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span class="dock-lbl">안내+</span></button>
+    <button class="icon-btn" data-toggle-widget="w-board"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg><span class="dock-lbl">판서</span></button>
+    <button class="icon-btn" data-toggle-widget="w-media"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5zM10 9l5 3-5 3z"/></svg><span class="dock-lbl">매체</span></button>
+    <button class="icon-btn" data-toggle-widget="w-cam"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h12v8H4zM16 11l5-3v8l-5-3"/></svg><span class="dock-lbl">화상기</span></button>
+    <button class="icon-btn" data-toggle-widget="w-groups"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20c0-3 2-5 5-5s5 2 5 5M16 5a3 3 0 0 1 0 6M21 20c0-3-2-4-4-5"/></svg><span class="dock-lbl">활동</span></button>
+    <button class="icon-btn" data-toggle-widget="w-timer"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2"/></svg><span class="dock-lbl">알람</span></button>
+    <button class="icon-btn" data-toggle-widget="w-picker"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg><span class="dock-lbl">뽑기</span></button>
+    <button class="icon-btn" data-toggle-widget="w-poll"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="dock-lbl">설문</span></button>
     <button class="icon-btn" data-toggle-widget="w-comm">💬<span class="dock-lbl">소통</span></button>
-    <button class="icon-btn" data-toggle-widget="w-voice">🎙️<span class="dock-lbl">음성</span></button>
-    <button class="icon-btn" data-toggle-widget="w-submit">📥<span class="dock-lbl">제출</span></button>
+    <button class="icon-btn" data-toggle-widget="w-voice"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="dock-lbl">음성</span></button>
+    <button class="icon-btn" data-toggle-widget="w-submit"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><span class="dock-lbl">제출</span></button>
   </div>
   <div class="dock-group">
     <div id="scene-nav" style="display:flex;align-items:center;gap:4px;">
@@ -695,12 +695,12 @@
           <button id="btn-scene-next" class="icon-btn" title="다음 수업 화면">›</button>
           <button id="btn-scene-del" class="icon-btn" title="이 수업 화면 없애기">🗑️</button>
         </div>
-    <button id="btn-global-undo" class="icon-btn disabled-dim" title="실행취소 (Ctrl+Z)">↩️<span class="dock-lbl">취소</span></button>
-    <button id="btn-global-redo" class="icon-btn disabled-dim" title="다시실행 (Ctrl+Y)">↪️<span class="dock-lbl">다시</span></button>
-    <button id="btn-dock-ticker" class="icon-btn active" title="피드백·소통 한 줄 띠 켜기/끄기">📢<span class="dock-lbl">띠</span></button>
-    <button id="btn-reset-layout" class="icon-btn">⊞<span class="dock-lbl">배치</span></button>
-    <button id="btn-settings" class="icon-btn">⚙️<span class="dock-lbl">설정</span></button>
-    <button id="btn-save-lesson" class="icon-btn save-icon">💾<span class="dock-lbl">저장</span></button>
+    <button id="btn-global-undo" class="icon-btn disabled-dim" title="실행취소 (Ctrl+Z)"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="dock-lbl">취소</span></button>
+    <button id="btn-global-redo" class="icon-btn disabled-dim" title="다시실행 (Ctrl+Y)"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg><span class="dock-lbl">다시</span></button>
+    <button id="btn-dock-ticker" class="icon-btn active" title="피드백·소통 한 줄 띠 켜기/끄기"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M4 16h16"/></svg><span class="dock-lbl">띠</span></button>
+    <button id="btn-reset-layout" class="icon-btn"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span class="dock-lbl">배치</span></button>
+    <button id="btn-settings" class="icon-btn"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/></svg><span class="dock-lbl">설정</span></button>
+    <button id="btn-save-lesson" class="icon-btn save-icon"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h12l4 4v14H5zM8 3v5h8V3M8 21v-7h8v7"/></svg><span class="dock-lbl">저장</span></button>
   </div>
 </footer>
 <!-- 9. 안내 다시 살리기 / 새 안내 만들기 모달 -->
@@ -958,7 +958,7 @@
 <div id="student-mode-root">
   <div class="stu-shell">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <div style="font-weight:900;font-size:17px;">📱 ClassBoard 모바일</div>
+      <div style="font-weight:900;font-size:17px;">📱 클래스로그(ClassLog) 모바일</div>
       <span id="stu-class-badge" class="lesson-badge">1-1반</span>
     </div>
     <div class="stu-tabs" id="stu-tabs">
@@ -1288,21 +1288,21 @@
 </div>
 <div id="toast"></div>
 <script>window.__GAS_PARAMS__ = window.__GAS_PARAMS__ || {};</script>
-<script src="js/core.js?v=20261223-2"></script>
-<script src="js/widgets/groups.js?v=20261223-2"></script>
-<script src="js/widgets/attendance.js?v=20261223-2"></script>
-<script src="js/widgets/poll.js?v=20261223-2"></script>
-<script src="js/widgets/comm.js?v=20261223-2"></script>
-<script src="js/widgets/qr.js?v=20261223-2"></script>
-<script src="js/widgets/timer.js?v=20261223-2"></script>
-<script src="js/shell.js?v=20261223-2"></script>
-<script src="js/widgets/board.js?v=20261223-2"></script>
-<script src="js/widgets/voice.js?v=20261223-2"></script>
-<script src="js/widgets/camera.js?v=20261223-2"></script>
-<script src="js/widgets/screens.js?v=20261223-2"></script>
-<script src="js/widgets/student.js?v=20261223-2"></script>
-<script src="js/boot.js?v=20261223-2"></script>
-<script src="js/v2-patch.js?v=20261223-2"></script>
+<script src="js/core.js?v=20261223-3"></script>
+<script src="js/widgets/groups.js?v=20261223-3"></script>
+<script src="js/widgets/attendance.js?v=20261223-3"></script>
+<script src="js/widgets/poll.js?v=20261223-3"></script>
+<script src="js/widgets/comm.js?v=20261223-3"></script>
+<script src="js/widgets/qr.js?v=20261223-3"></script>
+<script src="js/widgets/timer.js?v=20261223-3"></script>
+<script src="js/shell.js?v=20261223-3"></script>
+<script src="js/widgets/board.js?v=20261223-3"></script>
+<script src="js/widgets/voice.js?v=20261223-3"></script>
+<script src="js/widgets/camera.js?v=20261223-3"></script>
+<script src="js/widgets/screens.js?v=20261223-3"></script>
+<script src="js/widgets/student.js?v=20261223-3"></script>
+<script src="js/boot.js?v=20261223-3"></script>
+<script src="js/v2-patch.js?v=20261223-3"></script>
 
 </body>
 </html>

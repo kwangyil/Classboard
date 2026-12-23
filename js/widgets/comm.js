@@ -398,7 +398,7 @@
       });
     };
     appendPass();
-    if (items.length > 1) { appendPass(); track.classList.remove('static-mode'); }
+    if (items.length > 1 || (items[0] && items[0].text.length > 40)) { appendPass(); track.classList.remove('static-mode'); }
     else { track.classList.add('static-mode'); track.style.animationDuration = ''; }
     const dur = Math.max(16, Math.min(60, Math.max(3, items.length) * 6));
     track.style.animationDuration = dur + 's';
