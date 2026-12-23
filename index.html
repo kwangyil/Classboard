@@ -2718,6 +2718,18 @@
     <button id="btn-notice-create-new" class="tool-btn active" type="button" style="width:100%;justify-content:center;">➕ 새 안내 만들기</button>
   </div>
 </div>
+<!-- 설정 진입 PIN 확인 모달 (password 가림 입력) -->
+<div id="modal-settings-pin" class="modal-backdrop">
+  <div class="modal-box" style="max-width:340px;text-align:center;">
+    <div style="font-size:28px;">🔒</div>
+    <div style="font-weight:900;font-size:16px;margin-top:4px;">설정에 들어가려면 교사 PIN을 입력하세요</div>
+    <input id="settings-pin-input" class="pin-input" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric" maxlength="12" placeholder="PIN" style="width:100%;margin:14px 0 10px;" />
+    <div style="display:flex;gap:8px;">
+      <button id="btn-settings-pin-cancel" class="tool-btn" style="flex:1;height:42px;">취소</button>
+      <button id="btn-settings-pin-ok" class="tool-btn active" style="flex:1;height:42px;">확인</button>
+    </div>
+  </div>
+</div>
 <!-- 설정 모달 (구분 탭 정리 + PIN 확인/복구 안내 + Groq 전사 키) -->
 <div id="modal-settings" class="modal-backdrop">
   <div class="modal-box">
@@ -2798,7 +2810,7 @@
         <div class="info-card" style="display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <label style="font-weight:800;font-size:13px;">🔒 교사 잠금 PIN (화면 잠금·설정 보호)</label>
-            <input id="setting-pin-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric" maxlength="8" class="tool-btn" style="-webkit-text-security: disc; width:120px;" placeholder="미설정" />
+            <input id="setting-pin-input" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric" maxlength="8" class="tool-btn" style="-webkit-text-security: disc; width:120px;" placeholder="미설정" />
             <button id="btn-pin-clear" class="tool-btn" title="PIN 해제">PIN 삭제</button>
           </div>
           <div class="pin-warn-box">
@@ -2940,7 +2952,7 @@
     <div style="font-size:28px;">🔒</div>
     <div style="font-weight:900;font-size:16px;margin-top:4px;">교사 화면 잠금 중</div>
     <div style="font-size:12px;color:#64748b;margin-top:2px;">PIN 번호를 입력해 잠금을 해제하세요.</div>
-    <input id="pin-unlock-input" class="pin-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric" maxlength="8" style="-webkit-text-security: disc;" placeholder="PIN" />
+    <input id="pin-unlock-input" class="pin-input" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric" maxlength="8" style="-webkit-text-security: disc;" placeholder="PIN" />
     <button id="btn-pin-unlock" class="tool-btn active" style="width:100%;height:40px;font-size:14px;">🔓 잠금 해제</button>
   </div>
 </div>
@@ -11121,15 +11133,7 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
       sttKeyToggleBtn.textContent = show ? '🙈 가리기' : '👁️ 보기';
     });
   }
-  document.getElementById('btn-settings').addEventListener('click', () => {
-    if (state.teacherPin) {
-      const entered = prompt('🔒 설정에 들어가려면 교사 PIN을 입력하세요:', '');
-      if (entered === null) return;
-      if (entered.trim() !== state.teacherPin) {
-        showToast('PIN 번호가 일치하지 않습니다.');
-        return;
-      }
-    }
+  const openSettingsModal = () => {
     document.getElementById('setting-gas-url').value = state.gasUrl || '';
     document.getElementById('setting-api-token').value = state.apiToken || '';
     document.getElementById('setting-rosters-text').value = Object.entries(state.rosters).map(([k, arr]) => `${k}: ${arr.join(', ')}`).join('\n');
@@ -11154,6 +11158,38 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
     });
     if (typeof refreshRemoteSettingsUI === 'function') refreshRemoteSettingsUI();
     document.getElementById('modal-settings').classList.add('open');
+  };
+  document.getElementById('btn-settings').addEventListener('click', () => {
+    if (!state.teacherPin) { openSettingsModal(); return; }
+    const inp = document.getElementById('settings-pin-input');
+    if (inp) inp.value = '';
+    document.getElementById('modal-settings-pin').classList.add('open');
+    setTimeout(() => { if (inp) inp.focus(); }, 50);
+  });
+  const closeSettingsPin = () => {
+    document.getElementById('modal-settings-pin').classList.remove('open');
+    const inp = document.getElementById('settings-pin-input');
+    if (inp) inp.value = '';
+  };
+  const submitSettingsPin = () => {
+    const inp = document.getElementById('settings-pin-input');
+    const entered = inp ? inp.value.trim() : '';
+    if (entered !== state.teacherPin) {
+      showToast('PIN 번호가 일치하지 않습니다.');
+      if (inp) { inp.value = ''; inp.focus(); }
+      return;
+    }
+    closeSettingsPin();
+    openSettingsModal();
+  };
+  document.getElementById('btn-settings-pin-ok').addEventListener('click', submitSettingsPin);
+  document.getElementById('btn-settings-pin-cancel').addEventListener('click', closeSettingsPin);
+  document.getElementById('settings-pin-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); submitSettingsPin(); }
+    if (e.key === 'Escape') closeSettingsPin();
+  });
+  document.getElementById('modal-settings-pin').addEventListener('pointerdown', (e) => {
+    if (e.target && e.target.id === 'modal-settings-pin') closeSettingsPin();
   });
   document.getElementById('btn-copy-class').addEventListener('click', () => {
     const src = document.getElementById('copy-src-class').value;
