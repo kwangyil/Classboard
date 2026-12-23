@@ -1,0 +1,1329 @@
+  // === 학생·모드 전용 화면 초기화 (?mode=student / poll / voice / cam) ===
+  function initStudentMode(mode) {
+    const root = document.getElementById('student-mode-root');
+    root.classList.add('open');
+    const cls = GAS_PARAMS.cls || state.selectedClass || '1-1';
+    document.getElementById('stu-class-badge').textContent = cls + '반';
+
+    // 4. 학생용 화면에서는 칠판제어·교사피드백 탭을 숨김 (?mode=teacher 또는 ?mode=remote만 표시)
+    const isTeacherMode = mode === 'teacher' || mode === 'remote';
+    const remoteTabBtn = document.querySelector('#stu-tabs button[data-smode="remote"]');
+    const teacherTabBtn = document.querySelector('#stu-tabs button[data-smode="teacher"]');
+    if (remoteTabBtn) remoteTabBtn.style.display = isTeacherMode ? '' : 'none';
+    if (teacherTabBtn) teacherTabBtn.style.display = isTeacherMode ? '' : 'none';
+    // [3묶음] 교사 리모컨 화면에서는 학생용 제출·설문 탭 숨김 (판서·화상기·음성·수업 제어 중심)
+    const studentTabBtn = document.querySelector('#stu-tabs button[data-smode="student"]');
+    const pollTabBtn = document.querySelector('#stu-tabs button[data-smode="poll"]');
+    if (studentTabBtn) studentTabBtn.style.display = isTeacherMode ? 'none' : '';
+    if (pollTabBtn) pollTabBtn.style.display = isTeacherMode ? 'none' : '';
+    // [5묶음] 학생 화면에서는 화상기·매체·교사·리모컨 탭 제거 (제출·설문·음성·소통·활동지 중심)
+    const camTabBtn = document.querySelector('#stu-tabs button[data-smode="cam"]');
+    const mediaTabBtn = document.querySelector('#stu-tabs button[data-smode="media"]');
+    const commTabBtn = document.querySelector('#stu-tabs button[data-smode="comm"]');
+    const wsTabBtn = document.querySelector('#stu-tabs button[data-smode="worksheet"]');
+    const isDirectUtilityMode = (mode === 'cam' || mode === 'media');
+    if (!isTeacherMode) {
+      if (camTabBtn) camTabBtn.style.display = mode === 'cam' ? '' : 'none';
+      if (mediaTabBtn) mediaTabBtn.style.display = mode === 'media' ? '' : 'none';
+    }
+    if (commTabBtn) commTabBtn.style.display = 'none';
+    if (wsTabBtn) wsTabBtn.style.display = 'none';
+
+
+
+    function switchTab(m) {
+      if ((m === 'teacher' || m === 'remote') && !isTeacherMode) m = 'student';
+      ['wait', 'remote', 'teacher', 'student', 'poll', 'voice', 'comm', 'worksheet', 'cam', 'media'].forEach(k => {
+        const pane = document.getElementById('stu-pane-' + k);
+        if (pane) pane.style.display = (k === m) ? 'flex' : 'none';
+      });
+      document.querySelectorAll('#stu-tabs button').forEach(b => b.classList.toggle('active', b.dataset.smode === m));
+    }
+    document.querySelectorAll('#stu-tabs button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.smode)));
+    switchTab(['remote', 'teacher', 'student', 'poll', 'voice', 'cam', 'media'].includes(mode) ? mode : 'student');
+
+    function setMobMsg(id, text, isErr) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.style.color = isErr ? '#dc2626' : '#0f766e';
+    }
+
+    // 6. 폰 → 전자칠판 매체 파일 전송 (?mode=media&peer=...)
+    if (GAS_PARAMS.peer && document.getElementById('smedia-peer-id')) {
+      document.getElementById('smedia-peer-id').value = GAS_PARAMS.peer;
+    }
+    const btnSmediaSend = document.getElementById('btn-smedia-send');
+    if (btnSmediaSend) {
+      btnSmediaSend.addEventListener('click', () => {
+        const targetPeer = (document.getElementById('smedia-peer-id').value || '').trim();
+        const file = document.getElementById('smedia-file').files && document.getElementById('smedia-file').files[0];
+        if (!targetPeer) { setMobMsg('smedia-msg', '칠판 매체 ID가 필요합니다. 칠판의 [폰에서 파일 보내기] QR로 접속해 주세요.', true); return; }
+        if (!file) { setMobMsg('smedia-msg', '전송할 사진 또는 동영상을 선택해 주세요.', true); return; }
+        if (typeof window.Peer !== 'function') { setMobMsg('smedia-msg', '연결 라이브러리 로드 중입니다. 잠시 후 다시 눌러 주세요.', true); return; }
+        setMobMsg('smedia-msg', '📤 전자칠판에 연결 중...', false);
+        const p = new window.Peer();
+        p.on('open', () => {
+          const conn = p.connect(targetPeer, { reliable: true });
+          conn.on('open', () => {
+            setMobMsg('smedia-msg', '📤 파일 전송 중...', false);
+            const fr = new FileReader();
+            fr.onload = () => {
+              conn.send({ kind: 'media_file', name: file.name, mime: file.type || 'application/octet-stream', buffer: fr.result });
+              setMobMsg('smedia-msg', `✅ '${file.name}' 전자칠판 전송 완료!`, false);
+              setTimeout(() => { try { conn.close(); p.destroy(); } catch (_) {} }, 1500);
+            };
+            fr.readAsArrayBuffer(file);
+          });
+          conn.on('error', () => { setMobMsg('smedia-msg', '전송 연결 실패. 칠판 화면이 열려 있는지 확인하세요.', true); });
+        });
+        p.on('error', () => { setMobMsg('smedia-msg', '무선 연결 오류가 발생했습니다.', true); });
+      });
+    }
+
+    function startBrowserSTT(onText) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return null;
+      const sr = new SR();
+      sr.lang = 'ko-KR'; sr.continuous = true; sr.interimResults = true;
+      sr.onresult = (ev) => {
+        let full = '';
+        for (let i = 0; i < ev.results.length; i++) full += ev.results[i][0].transcript;
+        if (onText) onText(full.trim());
+      };
+      try { sr.start(); } catch (_) {}
+      return sr;
+    }
+
+    document.getElementById('btn-stu-submit').addEventListener('click', async () => {
+      const stuNo = document.getElementById('stu-no').value.trim();
+      const stuName = document.getElementById('stu-name').value.trim();
+      if (!stuNo || !stuName) { setMobMsg('stu-submit-msg', '학번과 이름을 모두 입력해 주세요.', true); return; }
+      const activity = document.getElementById('stu-act').value.trim() || '활동지';
+      const memo = document.getElementById('stu-memo').value.trim();
+      const files = Array.from(document.getElementById('stu-files').files || []);
+      if (!files.length) { setMobMsg('stu-submit-msg', '제출할 사진을 선택해 주세요.', true); return; }
+      const images = await Promise.all(files.map(f => new Promise(res => {
+        const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(f);
+      })));
+      setMobMsg('stu-submit-msg', '전송 중...', false);
+      apiPost('student_submit', { className: cls, studentNo: stuNo, studentName: stuName, activity, memo, images })
+        .then(() => {
+          setMobMsg('stu-submit-msg', `✅ ${stuNo} ${stuName} 제출 완료!`, false);
+          document.getElementById('btn-stu-reset').style.display = 'block';
+        })
+        .catch(e => { setMobMsg('stu-submit-msg', '제출 실패: ' + e.message, true); });
+    });
+    document.getElementById('btn-stu-reset').addEventListener('click', () => {
+      ['stu-no', 'stu-name', 'stu-memo', 'stu-files'].forEach(id => { document.getElementById(id).value = ''; });
+      setMobMsg('stu-submit-msg', '입력창이 초기화되었습니다. 다음 친구가 입력해 주세요.', false);
+      document.getElementById('btn-stu-reset').style.display = 'none';
+    });
+
+    const POLL_VOTED_STORAGE_KEY = 'cb_v4_voted_polls_v1';
+    const POLL_DEVICE_ID_KEY = 'cb_v4_poll_device_id_v1';
+    let pendingAllowOnceCode = String(GAS_PARAMS.allowOnce || '').trim();
+    let verifiedAllowOnceCode = '';
+    let fallbackPollDeviceId = '';
+    function getPollDeviceId() {
+      try {
+        let id = localStorage.getItem(POLL_DEVICE_ID_KEY);
+        if (!id) {
+          if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+            id = 'dev_' + crypto.randomUUID();
+          } else {
+            id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+          }
+          localStorage.setItem(POLL_DEVICE_ID_KEY, id);
+        }
+        return id;
+      } catch (_) {
+        if (!fallbackPollDeviceId) {
+          fallbackPollDeviceId = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+        }
+        return fallbackPollDeviceId;
+      }
+    }
+    function getVotedPollsMap() {
+      try {
+        const raw = localStorage.getItem(POLL_VOTED_STORAGE_KEY);
+        const obj = raw ? JSON.parse(raw) : {};
+        return (obj && typeof obj === 'object') ? obj : {};
+      } catch (_) { return {}; }
+    }
+    function getVotedPollRecord(pollId) {
+      if (!pollId) return null;
+      const map = getVotedPollsMap();
+      return map[String(pollId)] || null;
+    }
+    function markPollVoted(pollId, choices) {
+      if (!pollId) return;
+      try {
+        const map = getVotedPollsMap();
+        map[String(pollId)] = { choices: Array.isArray(choices) ? choices : [], votedAt: Date.now() };
+        const keys = Object.keys(map);
+        if (keys.length > 100) {
+          keys.sort((a, b) => ((map[a] && map[a].votedAt) || 0) - ((map[b] && map[b].votedAt) || 0));
+          keys.slice(0, keys.length - 100).forEach(k => { delete map[k]; });
+        }
+        localStorage.setItem(POLL_VOTED_STORAGE_KEY, JSON.stringify(map));
+      } catch (_) {}
+    }
+
+    if (GAS_PARAMS.pollId) document.getElementById('stu-poll-id').value = GAS_PARAMS.pollId;
+    let activeMobilePoll = null, mobileMultiSet = new Set(), mobilePollBusy = false;
+    const loadStuPoll = () => {
+      const pid = document.getElementById('stu-poll-id').value.trim();
+      if (!pid) { setMobMsg('stu-poll-msg', '설문 ID를 입력하거나 설문 QR로 접속해 주세요.', true); return; }
+      mobilePollBusy = false;
+      const resetBtn = document.getElementById('btn-stu-poll-reset');
+      if (resetBtn) resetBtn.style.display = 'none';
+      const infoParams = pendingAllowOnceCode ? { pollId: pid, allowOnce: pendingAllowOnceCode } : { pollId: pid };
+      apiGet('poll_info', infoParams).then(r => {
+        const p = (r && r.poll) || r;
+        if (!p || !p.options) { setMobMsg('stu-poll-msg', '설문을 찾지 못했습니다.', true); return; }
+        activeMobilePoll = p; mobileMultiSet.clear();
+        verifiedAllowOnceCode = (pendingAllowOnceCode && r && r.allowValid === true) ? pendingAllowOnceCode : '';
+        const activeAllowOnce = verifiedAllowOnceCode;
+        const prevVote = activeAllowOnce ? null : getVotedPollRecord(pid);
+        document.getElementById('stu-poll-q').textContent = (p.question || '설문') + (p.multi ? ' (복수선택 가능)' : '');
+        document.getElementById('stu-poll-id-wrap').style.display = (p.requireName && !prevVote) ? 'flex' : 'none';
+        const multiBtn = document.getElementById('btn-stu-poll-multi-send');
+        if (multiBtn) multiBtn.style.display = (p.multi && !prevVote) ? 'block' : 'none';
+        const box = document.getElementById('stu-poll-opts');
+        box.innerHTML = '';
+
+        const setPollButtonsLocked = (locked) => {
+          box.querySelectorAll('button').forEach((b, idx) => {
+            b.disabled = !!locked;
+            b.style.pointerEvents = locked ? 'none' : '';
+            if (locked) b.style.opacity = '0.55';
+            else b.style.opacity = (p.multi && mobileMultiSet.has(idx)) ? '0.7' : '1';
+          });
+          if (multiBtn) {
+            multiBtn.disabled = !!locked;
+            multiBtn.style.pointerEvents = locked ? 'none' : '';
+            multiBtn.style.opacity = locked ? '0.55' : '1';
+          }
+        };
+
+        const canVoteNow = () => {
+          if (mobilePollBusy) return false;
+          if (verifiedAllowOnceCode) return true;
+          return !getVotedPollRecord(pid);
+        };
+        const submitVote = (indices, choices) => {
+          if (!canVoteNow()) return;
+          const sNo = document.getElementById('stu-poll-no').value.trim();
+          const sName = document.getElementById('stu-poll-name').value.trim();
+          if (p.requireName && (!sNo || !sName)) { setMobMsg('stu-poll-msg', '학번과 이름을 입력해 주세요.', true); return; }
+          const usedAllowCode = verifiedAllowOnceCode || '';
+          const votePayload = { className: cls, pollId: pid, question: p.question, indices, choices, studentNo: sNo, studentName: sName, deviceId: getPollDeviceId() };
+          if (usedAllowCode) votePayload.allowOnce = usedAllowCode;
+          // 누르는 즉시 버튼 잠금 (연타 중복 전송 방지)
+          mobilePollBusy = true;
+          setPollButtonsLocked(true);
+          setMobMsg('stu-poll-msg', '투표 전송 중...', false);
+          apiPost('poll_vote', votePayload)
+            .then(() => {
+              if (usedAllowCode) {
+                verifiedAllowOnceCode = '';
+                pendingAllowOnceCode = '';
+                try {
+                  const u = new URL(window.location.href);
+                  u.searchParams.delete('allowOnce');
+                  window.history.replaceState({}, '', u.toString());
+                } catch (_) {}
+              }
+              markPollVoted(pid, choices);
+              setPollButtonsLocked(true);
+              if (multiBtn) multiBtn.style.display = 'none';
+              document.getElementById('stu-poll-id-wrap').style.display = 'none';
+              setMobMsg('stu-poll-msg', `✅ '${choices.join(', ')}' 투표 완료! (이 기기에서 참여 완료)`, false);
+            })
+            .catch(e => {
+              mobilePollBusy = false;
+              setPollButtonsLocked(false);
+              setMobMsg('stu-poll-msg', '투표 실패: ' + e.message, true);
+            });
+        };
+
+        p.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.className = 'stu-btn';
+          btn.textContent = `${i + 1}. ${opt}`;
+          btn.addEventListener('click', () => {
+            if (!canVoteNow()) return;
+            if (p.multi) {
+              if (mobileMultiSet.has(i)) { mobileMultiSet.delete(i); btn.style.opacity = '1'; btn.style.outline = ''; }
+              else { mobileMultiSet.add(i); btn.style.opacity = '0.7'; btn.style.outline = '3px solid #0f172a'; }
+            } else {
+              submitVote([i], [opt]);
+            }
+          });
+          box.appendChild(btn);
+        });
+
+        if (multiBtn) {
+          multiBtn.onclick = () => {
+            if (!canVoteNow() || !mobileMultiSet.size) return;
+            const idxs = Array.from(mobileMultiSet).sort((a, b) => a - b);
+            submitVote(idxs, idxs.map(i => p.options[i]));
+          };
+        }
+
+        if (prevVote) {
+          setPollButtonsLocked(true);
+          const prevTxt = (prevVote.choices && prevVote.choices.length) ? ` ('${prevVote.choices.join(', ')}')` : '';
+          setMobMsg('stu-poll-msg', `✅ 이미 참여한 설문입니다${prevTxt}. 같은 기기에서는 한 번만 참여할 수 있습니다.`, false);
+        } else {
+          setPollButtonsLocked(false);
+          setMobMsg('stu-poll-msg', activeAllowOnce ? '🔓 선생님이 이 기기의 1회 추가 투표를 허용했습니다. 선택해 주세요.' : '', false);
+        }
+      }).catch(e => { setMobMsg('stu-poll-msg', '불러오기 실패: ' + e.message, true); });
+    };
+    document.getElementById('btn-stu-poll-load').addEventListener('click', loadStuPoll);
+    if (mode === 'poll' && GAS_PARAMS.pollId) loadStuPoll();
+
+    let svRec = null, svChunks = [], svBlob = null, svSending = false;
+    const svRecBtn = document.getElementById('btn-sv-rec');
+    const svStopBtn = document.getElementById('btn-sv-stop');
+    const svSendBtn = document.getElementById('btn-sv-send');
+    svRecBtn.addEventListener('click', async () => {
+      if (svRec && svRec.state === 'recording') return;
+      try {
+        const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+        svChunks = []; svBlob = null;
+        svRec = new MediaRecorder(st);
+        svRec.ondataavailable = ev => { if (ev.data.size) svChunks.push(ev.data); };
+        svRec.onstop = () => {
+          svBlob = new Blob(svChunks, { type: svRec.mimeType || 'audio/webm' });
+          const pl = document.getElementById('sv-player');
+          pl.src = URL.createObjectURL(svBlob); pl.style.display = 'block';
+          st.getTracks().forEach(t => t.stop());
+          svRecBtn.disabled = false;
+          svStopBtn.disabled = true;
+          setMobMsg('sv-msg', '✅ 녹음 완료! 위 재생기로 들어본 뒤 [🎙️ 음성 제출하기]를 누르세요.', false);
+        };
+        svRec.start();
+        svRecBtn.disabled = true;
+        svStopBtn.disabled = false;
+        setMobMsg('sv-msg', '🔴 녹음 중... 다 말하면 [■ 중지]를 누르세요.', false);
+      } catch (_) { setMobMsg('sv-msg', '마이크 권한이 필요합니다.', true); }
+    });
+    svStopBtn.addEventListener('click', () => {
+      if (svRec && svRec.state === 'recording') svRec.stop();
+    });
+    svSendBtn.addEventListener('click', () => {
+      if (svSending) return;
+      const sNo = document.getElementById('sv-no').value.trim();
+      const sName = document.getElementById('sv-name').value.trim();
+      const grp = document.getElementById('sv-group').value.trim();
+      if (!sNo || !sName) { setMobMsg('sv-msg', '학번과 이름은 필수입니다.', true); return; }
+      if (!svBlob) { setMobMsg('sv-msg', '먼저 음성을 녹음해 주세요.', true); return; }
+      svSending = true;
+      svSendBtn.disabled = true;
+      setMobMsg('sv-msg', '전송 중...', false);
+      const fr = new FileReader();
+      fr.onload = () => {
+        const b64 = String(fr.result || '').split(',')[1] || '';
+        const mime = svBlob.type || 'audio/webm';
+        // 학생 기기는 녹음 파일만 제출하며, 전사 API 키는 절대 학생 기기에 두거나 전송하지 않음 (전사는 교사 화면에서 처리)
+        apiPost('voice_submit', {
+          className: cls, groupName: grp, studentNo: sNo, studentName: sName,
+          transcript: '', audioBase64: b64, audioMime: mime
+        }).then(() => {
+          setMobMsg('sv-msg', '✅ 음성 제출 완료! 선생님 칠판으로 전달되었습니다.', false);
+          if (typeof window.__cbNotifyRemoteOpenVoice === 'function') window.__cbNotifyRemoteOpenVoice();
+          document.getElementById('btn-sv-reset').style.display = 'block';
+        }).catch(e => {
+          setMobMsg('sv-msg', '제출 실패: ' + e.message, true);
+          svSendBtn.disabled = false;
+        }).finally(() => {
+          svSending = false;
+        });
+      };
+      fr.onerror = () => {
+        svSending = false;
+        svSendBtn.disabled = false;
+        setMobMsg('sv-msg', '녹음 파일을 읽지 못했습니다. 다시 녹음해 주세요.', true);
+      };
+      fr.readAsDataURL(svBlob);
+    });
+    document.getElementById('btn-sv-reset').addEventListener('click', () => {
+      ['sv-group', 'sv-no', 'sv-name'].forEach(id => { document.getElementById(id).value = ''; });
+      svBlob = null;
+      svSending = false;
+      svRecBtn.disabled = false;
+      svStopBtn.disabled = true;
+      svSendBtn.disabled = false;
+      const pl = document.getElementById('sv-player');
+      pl.pause();
+      pl.removeAttribute('src');
+      pl.style.display = 'none';
+      setMobMsg('sv-msg', '초기화되었습니다. 다음 친구/모둠이 입력해 주세요.', false);
+      document.getElementById('btn-sv-reset').style.display = 'none';
+    });
+
+    if (GAS_PARAMS.peer) document.getElementById('scam-peer-id').value = GAS_PARAMS.peer;
+    let scamStream = null, scamPeer = null, scamCall = null, scamPollTimer = null;
+    function stopPhoneDoccam(showMsg) {
+      clearInterval(scamPollTimer); scamPollTimer = null;
+      if (scamCall) { try { scamCall.close(); } catch (_) {} scamCall = null; }
+      if (scamPeer) { try { scamPeer.destroy(); } catch (_) {} scamPeer = null; }
+      if (scamStream) { try { scamStream.getTracks().forEach(t => t.stop()); } catch (_) {} scamStream = null; }
+      const sv = document.getElementById('scam-video');
+      if (sv) sv.srcObject = null;
+      if (showMsg) setMobMsg('scam-msg', '■ 영상 송출을 종료했습니다. 다시 연결하려면 [실시간 송출 시작]을 누르세요.', false);
+    }
+    const scamStopBtn = document.getElementById('btn-scam-stop');
+    if (scamStopBtn) scamStopBtn.addEventListener('click', () => stopPhoneDoccam(true));
+    document.getElementById('btn-scam-start').addEventListener('click', async () => {
+      const targetPeer = document.getElementById('scam-peer-id').value.trim();
+      const sv = document.getElementById('scam-video');
+      try {
+        stopPhoneDoccam(false);
+        setMobMsg('scam-msg', '📡 카메라 연결 중... 영상을 확인하고 있습니다.', false);
+        scamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        sv.srcObject = scamStream;
+        try { await sv.play(); } catch (_) {}
+        const hasVisibleFrame = () => {
+          if (!sv.videoWidth || !sv.videoHeight) return false;
+          try {
+            const c = document.createElement('canvas'); c.width = 16; c.height = 16;
+            const g = c.getContext('2d'); g.drawImage(sv, 0, 0, 16, 16);
+            const d = g.getImageData(0, 0, 16, 16).data;
+            for (let i = 0; i < d.length; i += 4) if (d[i] > 10 || d[i + 1] > 10 || d[i + 2] > 10) return true;
+            return false;
+          } catch (_) { return sv.videoWidth > 0; }
+        };
+        let peerOpened = false, confirmed = false;
+        const confirmStreaming = () => {
+          if (confirmed) return;
+          if (hasVisibleFrame()) {
+            confirmed = true;
+            clearInterval(scamPollTimer); scamPollTimer = null;
+            setMobMsg('scam-msg', peerOpened ? '✅ 칠판으로 실시간 영상 송출 중!' : '✅ 카메라 영상 확인됨', false);
+          }
+        };
+        sv.addEventListener('loadeddata', confirmStreaming, { once: true });
+        sv.addEventListener('playing', confirmStreaming, { once: true });
+        if (targetPeer && typeof window.Peer === 'function') {
+          scamPeer = new window.Peer();
+          scamPeer.on('open', () => {
+            peerOpened = true;
+            scamCall = scamPeer.call(targetPeer, scamStream);
+            confirmStreaming();
+          });
+          scamPeer.on('error', () => {
+            setMobMsg('scam-msg', '⚠️ 칠판 연결이 끊겼습니다. 같은 QR로 다시 눌러 연결해 주세요.', true);
+          });
+        }
+        setTimeout(() => {
+          if (!confirmed && scamStream) {
+            if (hasVisibleFrame()) {
+              confirmStreaming();
+            } else {
+              setMobMsg('scam-msg', '⚠️ 검은 화면입니다. 카메라가 다른 탭에서 사용 중일 수 있어요.', true);
+              scamPollTimer = setInterval(() => {
+                if (confirmed || !scamStream) { clearInterval(scamPollTimer); scamPollTimer = null; return; }
+                if (hasVisibleFrame()) confirmStreaming();
+              }, 1000);
+            }
+          }
+        }, 2500);
+      } catch (_) { setMobMsg('scam-msg', '카메라 권한을 허용해 주세요. (다른 탭에서 카메라가 사용 중일 수 있어요)', true); }
+    });
+    document.getElementById('btn-scam-snap').addEventListener('click', () => {
+      const v = document.getElementById('scam-video');
+      if (!v.videoWidth) return;
+      const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext('2d').drawImage(v, 0, 0);
+      apiPost('snapshot', { label: cls + ' 무선스냅샷', imageDataUrl: c.toDataURL('image/jpeg', 0.85) })
+        .then(() => { setMobMsg('scam-msg', '📸 스냅샷 서버 전송 완료!', false); })
+        .catch(e => { setMobMsg('scam-msg', '전송 실패: ' + e.message, true); });
+    });
+
+    let tfbVis = 'public', tfbRec = null, tfbChunks = [], tfbB64 = '', tfbStt = null;
+    const tfbSel = document.getElementById('tfb-target-select');
+    const populateTfbTargets = (arr) => {
+      const groups = ['1조', '2조', '3조', '4조', '5조', '6조'];
+      tfbSel.innerHTML = groups.map(g => `<option value="group:${g}">[모둠] ${g}</option>`).join('') +
+        arr.map(s => `<option value="student:${escHtml(s)}">${escHtml(s)}</option>`).join('');
+    };
+    populateTfbTargets(state.rosters[cls] || DEFAULT_ROSTERS['1-1']);
+    apiGet('get_rosters', {}).then(r => {
+      const ros = (r && r.rosters) || {};
+      const matchedKey = Object.keys(ros).find(k => normalizeRosterClassName(k) === normalizeRosterClassName(cls));
+      const list = matchedKey ? ros[matchedKey] : null;
+      if (Array.isArray(list) && list.length) populateTfbTargets(list.map(s => `${s.id || ''} ${s.name || ''}`.trim()));
+    }).catch(() => {});
+
+    const setTfbVis = (v) => {
+      tfbVis = v;
+      document.getElementById('tfb-vis-public').className = 'stu-btn ' + (v === 'public' ? 'success' : 'secondary');
+      document.getElementById('tfb-vis-private').className = 'stu-btn ' + (v === 'private' ? 'danger' : 'secondary');
+    };
+    document.getElementById('tfb-vis-public').addEventListener('click', () => setTfbVis('public'));
+    document.getElementById('tfb-vis-private').addEventListener('click', () => setTfbVis('private'));
+
+    const sendTeacherFb = (textVal, audioB64) => {
+      const sel = tfbSel.value || 'class:전체';
+      const [tType, ...rest] = sel.split(':');
+      const tName = rest.join(':');
+      setMobMsg('tfb-msg', '전송 중...', false);
+      apiPost('teacher_feedback', {
+        className: cls, targetType: tType, targetName: tName,
+        type: tfbVis === 'private' ? 'memo' : 'praise', visibility: tfbVis,
+        text: textVal, audioBase64: audioB64 || '', audioMime: 'audio/webm',
+        sttProvider: state.sttProvider || 'none', sttApiKey: state.sttApiKey || ''
+      }).then(() => {
+        setMobMsg('tfb-msg', `✅ ${tName} (${tfbVis === 'private' ? '🔒비공개 시트전용' : '📢공개'}) 전송 완료!`, false);
+        document.getElementById('tfb-text').value = ''; tfbB64 = '';
+      }).catch(e => { setMobMsg('tfb-msg', '전송 실패: ' + e.message, true); });
+    };
+
+    const qChips = document.getElementById('tfb-quick-chips');
+    ['발표 우수 👍', '모둠 협동 우수 👏', '질문 좋음 💡', '집중 독려 ⚠️', '과제 성실 ✅'].forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'tool-btn';
+      b.style.height = '32px';
+      b.textContent = c;
+      b.addEventListener('click', () => sendTeacherFb(c, ''));
+      qChips.appendChild(b);
+    });
+
+    document.getElementById('btn-tfb-mic').addEventListener('click', async () => {
+      try {
+        const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+        tfbChunks = []; tfbB64 = '';
+        tfbRec = new MediaRecorder(st);
+        tfbRec.ondataavailable = ev => { if (ev.data.size) tfbChunks.push(ev.data); };
+        tfbRec.onstop = () => {
+          const blob = new Blob(tfbChunks, { type: tfbRec.mimeType || 'audio/webm' });
+          const fr = new FileReader();
+          fr.onloadend = async () => { tfbB64 = String(fr.result || '').split(',')[1] || ''; };
+          fr.readAsDataURL(blob);
+          st.getTracks().forEach(t => t.stop());
+          if (tfbStt) { try { tfbStt.stop(); } catch (_) {} tfbStt = null; }
+          setMobMsg('tfb-msg', '녹음 완료! 내용 확인 후 [즉시 시트 전송]을 누르세요.', false);
+        };
+        tfbRec.start();
+        tfbStt = startBrowserSTT(txt => { document.getElementById('tfb-text').value = txt; });
+        setMobMsg('tfb-msg', '🔴 말하기 녹음 중...', false);
+      } catch (_) { setMobMsg('tfb-msg', '마이크 권한이 필요합니다.', true); }
+    });
+    document.getElementById('btn-tfb-mic-stop').addEventListener('click', () => {
+      if (tfbRec && tfbRec.state === 'recording') tfbRec.stop();
+    });
+    document.getElementById('btn-tfb-send').addEventListener('click', () => {
+      const txt = document.getElementById('tfb-text').value.trim();
+      if (!txt && !tfbB64) { setMobMsg('tfb-msg', '내용을 입력하거나 녹음해 주세요.', true); return; }
+      sendTeacherFb(txt, tfbB64);
+    });
+
+
+    // === [5묶음] 학생 모바일: 교사 개설 시에만 표시 + 활동지 다운로드 + 소통·질문 ===
+    const scommPresets = ['고마워! 💖', '잘했어! 👏', '응원해! 💪', '최고야! ⭐', '사랑해! ❤️', '같이 해서 좋았어 😊'];
+    const scommPresetRow = document.getElementById('scomm-preset-row');
+    if (scommPresetRow) {
+      scommPresetRow.innerHTML = '';
+      scommPresets.forEach(txt => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'stu-preset-chip';
+        b.textContent = txt;
+        b.addEventListener('click', () => {
+          const inp = document.getElementById('scomm-msg-input');
+          if (inp) inp.value = txt;
+          scommPresetRow.querySelectorAll('.stu-preset-chip').forEach(x => x.classList.toggle('active', x === b));
+        });
+        scommPresetRow.appendChild(b);
+      });
+    }
+
+    const scommToSel = document.getElementById('scomm-to-select');
+    const fillStudentCommRoster = (arr) => {
+      if (!scommToSel) return;
+      scommToSel.innerHTML = '<option value="우리 반 전체">🌟 우리 반 전체</option>' +
+        (arr || []).map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
+    };
+    fillStudentCommRoster(state.rosters[cls] || DEFAULT_ROSTERS['1-1']);
+    apiGet('get_rosters', {}).then(r => {
+      const ros = (r && r.rosters) || {};
+      const matchedKey = Object.keys(ros).find(k => normalizeRosterClassName(k) === normalizeRosterClassName(cls));
+      const list = matchedKey ? ros[matchedKey] : null;
+      if (Array.isArray(list) && list.length) {
+        fillStudentCommRoster(list.map(s => `${s.id || ''} ${s.name || ''}`.trim()));
+      }
+    }).catch(() => {});
+
+    const btnScommSend = document.getElementById('btn-scomm-send');
+    if (btnScommSend) {
+      btnScommSend.addEventListener('click', () => {
+        const toName = (scommToSel && scommToSel.value) || '우리 반 전체';
+        const isAnon = !!(document.getElementById('scomm-anon-chk') && document.getElementById('scomm-anon-chk').checked);
+        const fromName = isAnon ? '익명' : ((document.getElementById('scomm-from-input').value || '').trim() || '친구');
+        const txt = (document.getElementById('scomm-msg-input').value || '').trim();
+        if (!txt) { setMobMsg('scomm-msg', '응원 메시지를 선택하거나 입력해 주세요.', true); return; }
+        setMobMsg('scomm-msg', '전송 중...', false);
+        apiPost('student_comm_send', {
+          className: cls,
+          fromName,
+          toName,
+          anonymous: isAnon,
+          text: txt
+        }).then(() => {
+          document.getElementById('scomm-msg-input').value = '';
+          setMobMsg('scomm-msg', `✅ ${toName}에게 응원을 보냈어요!`, false);
+        }).catch(e => setMobMsg('scomm-msg', '전송 실패: ' + e.message, true));
+      });
+    }
+
+    const btnSqSend = document.getElementById('btn-sq-send');
+    if (btnSqSend) {
+      btnSqSend.addEventListener('click', () => {
+        const fromName = (document.getElementById('sq-name-input').value || '').trim() || '익명 학생';
+        const qText = (document.getElementById('sq-text-input').value || '').trim();
+        if (!qText) { setMobMsg('sq-msg', '선생님께 보낼 질문을 입력해 주세요.', true); return; }
+        setMobMsg('sq-msg', '질문 전송 중...', false);
+        apiPost('student_question_send', {
+          className: cls,
+          fromName,
+          question: qText
+        }).then(() => {
+          document.getElementById('sq-text-input').value = '';
+          setMobMsg('sq-msg', '✅ 선생님께 질문이 전달되었습니다!', false);
+        }).catch(e => setMobMsg('sq-msg', '질문 전송 실패: ' + e.message, true));
+      });
+    }
+
+    let currentSharedWorksheet = null;
+    function renderStudentWorksheet(wsInfo) {
+      currentSharedWorksheet = wsInfo || null;
+      const infoEl = document.getElementById('sws-info');
+      const prevEl = document.getElementById('sws-preview-wrap');
+      const dlBtn = document.getElementById('btn-sws-download');
+      const drvLink = document.getElementById('link-sws-drive');
+      if (!infoEl || !dlBtn) return;
+      if (!wsInfo || !wsInfo.fileId) {
+        infoEl.textContent = '아직 공유된 활동지가 없습니다.';
+        if (prevEl) prevEl.innerHTML = '';
+        dlBtn.style.display = 'none';
+        if (drvLink) drvLink.style.display = 'none';
+        return;
+      }
+      infoEl.innerHTML = `<b>${escHtml(wsInfo.fileName || '활동지')}</b><br/><span style="font-size:11.5px;color:#64748b;">배포 시각: ${escHtml(wsInfo.updatedAt || '')}</span>`;
+      dlBtn.style.display = 'block';
+      if (drvLink && wsInfo.downloadUrl) {
+        drvLink.href = /^https:\/\/drive\.google\.com\//.test(wsInfo.downloadUrl) ? wsInfo.downloadUrl : '#';
+        drvLink.style.display = 'flex';
+      } else if (drvLink) {
+        drvLink.style.display = 'none';
+      }
+    }
+
+    const btnSwsDownload = document.getElementById('btn-sws-download');
+    if (btnSwsDownload) {
+      btnSwsDownload.addEventListener('click', () => {
+        if (!currentSharedWorksheet || !currentSharedWorksheet.fileId) return;
+        setMobMsg('sws-msg', '⏳ 활동지 파일을 준비하는 중...', false);
+        apiGet('snapshot_img', { fileId: currentSharedWorksheet.fileId }).then(rr => {
+          if (rr && rr.dataUrl) {
+            const a = document.createElement('a');
+            a.href = rr.dataUrl;
+            a.download = currentSharedWorksheet.fileName || 'classboard_worksheet';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); }, 300);
+            setMobMsg('sws-msg', '✅ 활동지 다운로드가 시작되었습니다. (사파리 등에서는 아래 [새 창에서 열기]를 이용하세요)', false);
+          } else if (currentSharedWorksheet.downloadUrl) {
+            window.open(currentSharedWorksheet.downloadUrl, '_blank', 'noopener');
+            setMobMsg('sws-msg', '🔗 새 창에서 활동지를 열었습니다.', false);
+          } else {
+            setMobMsg('sws-msg', '활동지 파일을 불러오지 못했습니다.', true);
+          }
+        }).catch(e => {
+          if (currentSharedWorksheet && currentSharedWorksheet.downloadUrl) {
+            window.open(currentSharedWorksheet.downloadUrl, '_blank', 'noopener');
+            setMobMsg('sws-msg', '🔗 새 창에서 활동지를 열었습니다.', false);
+          } else {
+            setMobMsg('sws-msg', '다운로드 실패: ' + e.message, true);
+          }
+        });
+      });
+    }
+
+    let currentStuTab = mode;
+    function applyStudentGateUI(gate) {
+      if (isTeacherMode || isDirectUtilityMode) return;
+      const openMap = {
+        student: !!(gate && gate.submit),
+        poll: !!(gate && gate.poll) || !!GAS_PARAMS.pollId,
+        voice: !!(gate && gate.voice),
+        comm: !!(gate && gate.comm),
+        worksheet: !!(gate && gate.worksheet && gate.worksheet.fileId)
+      };
+      if (gate && gate.pollId && !document.getElementById('stu-poll-id').value.trim()) {
+        document.getElementById('stu-poll-id').value = gate.pollId;
+      }
+      renderStudentWorksheet(gate && gate.worksheet);
+
+      const allowed = ['student', 'poll', 'voice', 'comm', 'worksheet'].filter(k => openMap[k]);
+      document.querySelectorAll('#stu-tabs button').forEach(b => {
+        const k = b.dataset.smode;
+        b.style.display = allowed.includes(k) ? '' : 'none';
+      });
+      const tabsWrap = document.getElementById('stu-tabs');
+      if (tabsWrap) tabsWrap.style.display = allowed.length ? 'flex' : 'none';
+
+      if (!allowed.length) {
+        currentStuTab = 'wait';
+        switchTab('wait');
+        return;
+      }
+      if (!allowed.includes(currentStuTab)) {
+        currentStuTab = allowed[0];
+        switchTab(currentStuTab);
+        if (currentStuTab === 'poll' && document.getElementById('stu-poll-id').value.trim()) {
+          loadStuPoll();
+        }
+      }
+    }
+
+    function pollStudentGate(manual) {
+      if (isTeacherMode || isDirectUtilityMode) return;
+      apiGet('student_gate_get', { className: cls }).then(r => {
+        applyStudentGateUI((r && r.gate) || {});
+        if (manual) {
+          const wd = document.getElementById('stu-wait-desc');
+          if (wd && currentStuTab === 'wait') {
+            wd.textContent = '아직 열린 활동이 없습니다. 선생님이 활동을 열면 자동으로 표시됩니다.';
+          }
+        }
+      }).catch(() => {
+        if (!GAS_PARAMS.pollId && currentStuTab !== 'wait') {
+          applyStudentGateUI({});
+        }
+      });
+    }
+
+    if (!isTeacherMode && !isDirectUtilityMode) {
+      document.querySelectorAll('#stu-tabs button').forEach(b => {
+        b.addEventListener('click', () => { currentStuTab = b.dataset.smode; });
+      });
+      const btnGateRefresh = document.getElementById('btn-stu-gate-refresh');
+      if (btnGateRefresh) btnGateRefresh.addEventListener('click', () => pollStudentGate(true));
+      applyStudentGateUI({});
+      pollStudentGate(false);
+      const stuGateJitterBase = 9000 + Math.floor(Math.random() * 3000);
+      function scheduleNextStudentGatePoll() {
+        const delay = stuGateJitterBase + Math.floor(Math.random() * 1000);
+        setTimeout(() => {
+          if (document.visibilityState === 'visible') pollStudentGate(false);
+          scheduleNextStudentGatePoll();
+        }, delay);
+      }
+      scheduleNextStudentGatePoll();
+    }
+
+    // === 교사 폰 원격 제어 클라이언트 (1단계: 1회 저장 · 자동 재연결 · 오류 구분 · ack 완료 표시) ===
+    const CLIENT_PAIR_KEY = REMOTE_CLIENT_STORAGE_KEY;
+    // 학생 기기에는 연결 정보 저장·해석 절대 금지 (해시에 붙어 와도 즉시 제거)
+    if (!isTeacherMode) {
+      pendingRemotePairFromHash = null;
+      try {
+        if (window.location.hash && /(?:rpair|tauth)=/i.test(window.location.hash) && window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      } catch (_) {}
+      return;
+    }
+
+    function getOrCreateClientDeviceId() {
+      const DEV_KEY = 'cb_v4_remote_dev_id';
+      try {
+        const ex = localStorage.getItem(DEV_KEY);
+        if (ex && ex.startsWith('dev_')) return ex;
+        const fresh = 'dev_' + generateSecureHex(8).slice(0, 16);
+        localStorage.setItem(DEV_KEY, fresh);
+        return fresh;
+      } catch (_) { return 'dev_' + Date.now().toString(36); }
+    }
+    const clientDeviceId = getOrCreateClientDeviceId();
+    function loadClientPair() {
+      try {
+        const raw = localStorage.getItem(CLIENT_PAIR_KEY);
+        if (!raw) return null;
+        const p = JSON.parse(raw);
+        if (p && typeof p.id === 'string' && typeof p.key === 'string' && p.id && p.key.length >= 32) {
+          if (!p.deviceId) p.deviceId = clientDeviceId;
+          return p;
+        }
+      } catch (_) {}
+      return null;
+    }
+    function saveClientPair(cfg) {
+      try { localStorage.setItem(CLIENT_PAIR_KEY, JSON.stringify({ id: cfg.id, key: cfg.key, name: cfg.name || '교실 칠판 1', deviceId: cfg.deviceId || clientDeviceId })); } catch (_) {}
+    }
+    function clearClientPair() {
+      try { localStorage.removeItem(CLIENT_PAIR_KEY); } catch (_) {}
+    }
+
+    // 해시(#rpair=...)에서 1회 연결 정보 추출 후 저장 및 주소창에서 즉시 제거
+    let clientPair = loadClientPair();
+    try {
+      let incomingPair = pendingRemotePairFromHash;
+      pendingRemotePairFromHash = null;
+      if (!incomingPair) {
+        const hm = String(window.location.hash || '').match(/rpair=([^&]+)/);
+        if (hm && hm[1]) incomingPair = decodeRemotePairHash(decodeURIComponent(hm[1]));
+      }
+      if (incomingPair) {
+        incomingPair.deviceId = clientDeviceId;
+        clientPair = incomingPair;
+        saveClientPair(incomingPair);
+      }
+      if (window.location.hash && /(?:rpair|tauth)=/i.test(window.location.hash) && window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    } catch (_) {}
+
+    const remStatusBar = document.getElementById('rem-status-bar');
+    const remStatusText = document.getElementById('rem-status-text');
+    const remReconnectBtn = document.getElementById('btn-rem-reconnect');
+    const remErrBox = document.getElementById('rem-err-box');
+    const remPairBox = document.getElementById('rem-pair-box');
+    const remControls = document.getElementById('rem-controls');
+    const remAckLine = document.getElementById('rem-ack-line');
+    const remBoardNameEl = document.getElementById('rem-board-name');
+    const remTimerBig = document.getElementById('rem-timer-big');
+    const remTimerToggleBtn = document.getElementById('btn-rem-timer-toggle');
+
+    let remPeer = null;
+    let remConn = null;
+    let remState = null;
+    let remConnected = false;
+    let remConnecting = false;
+    let remAuthFailed = false;
+    let remConnectTimer = null;
+    let remLastSendSig = '';
+    let remLastSendAt = 0;
+    const remPendingAcks = new Map();
+
+    function fmtSec(sec) {
+      const v = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(v / 60);
+      const ss = String(v % 60).padStart(2, '0');
+      return `${m}분 ${ss}초`;
+    }
+    function setRemControlsEnabled(enabled) {
+      if (!remControls) return;
+      remControls.querySelectorAll('[data-rem-cmd]').forEach(b => { b.disabled = !enabled; });
+      const rvBtn = document.getElementById('btn-rem-voice-rec'); if (rvBtn) rvBtn.disabled = !enabled;
+    }
+    function showRemError(msg) {
+      if (!remErrBox) return;
+      if (msg) {
+        remErrBox.textContent = msg;
+        remErrBox.classList.add('open');
+      } else {
+        remErrBox.textContent = '';
+        remErrBox.classList.remove('open');
+      }
+    }
+    function renderRemStatus(kind, shortText, showRetry) {
+      if (remStatusBar) remStatusBar.className = 'rem-status-bar ' + kind;
+      if (remStatusText) remStatusText.textContent = shortText;
+      if (remReconnectBtn) remReconnectBtn.style.display = showRetry ? 'inline-flex' : 'none';
+      setRemControlsEnabled(remConnected);
+      if (remBoardNameEl) {
+        remBoardNameEl.textContent = clientPair
+          ? `🔗 저장된 칠판: ${clientPair.name || '교실 칠판 1'}`
+          : '연결된 칠판 없음';
+      }
+      if (remPairBox) remPairBox.style.display = (!clientPair || remAuthFailed) ? 'flex' : 'none';
+    }
+    function applyRemBoardState(st) {
+      if (!st || typeof st !== 'object') return;
+      remState = st;
+      const tVal = st.timerMode === 'stopwatch' ? st.swSec : st.timerSec;
+      const tStr = fmtSec(tVal);
+      if (st.className) {
+        const badge = document.getElementById('stu-class-badge');
+        if (badge) badge.textContent = st.className + '반';
+      }
+      if (remTimerBig) remTimerBig.textContent = `⏱ ${tStr}${st.timerRunning ? ' (진행 중)' : ''}`;
+      if (remTimerToggleBtn) remTimerToggleBtn.textContent = st.timerRunning ? '⏸ 일시정지' : '▶ 시작';
+      const prefix = st.locked ? '🔒 잠김' : '🟢 연결됨';
+      const line = `${prefix} · ${st.className || '-'}반 · 화면 ${(st.sceneIdx || 0) + 1}/${st.sceneCount || 1} · 판서 ${(st.pageIdx || 0) + 1}/${st.pageCount || 1} · ⏱ ${tStr}`;
+      renderRemStatus(st.locked ? 'wait' : 'ok', line, false);
+    }
+
+    function cleanupRemPeer() {
+      clearTimeout(remConnectTimer);
+      remPendingAcks.forEach(t => clearTimeout(t));
+      remPendingAcks.clear();
+      remConnected = false;
+      remConnecting = false;
+      if (remConn) { try { remConn.close(); } catch (_) {} remConn = null; }
+      if (remPeer) { try { remPeer.destroy(); } catch (_) {} remPeer = null; }
+    }
+
+    function connectRemoteClient(manual) {
+      if (!clientPair) {
+        cleanupRemPeer();
+        showRemError('');
+        renderRemStatus('wait', '⚪ 칠판 미연결 — 아래에 1회 연결 코드를 입력하거나 칠판 설정 QR을 찍으세요.', false);
+        return;
+      }
+      if (remConnecting) return;
+      if (manual) remAuthFailed = false;
+      cleanupRemPeer();
+      showRemError('');
+      remConnecting = true;
+      renderRemStatus('wait', `⏳ ${clientPair.name || '칠판'} 연결 중...`, false);
+
+      if (typeof window.Peer !== 'function') {
+        let tries = 0;
+        const waitPeer = () => {
+          tries++;
+          if (typeof window.Peer === 'function') { remConnecting = false; connectRemoteClient(manual); return; }
+          if (tries >= 25) {
+            remConnecting = false;
+            renderRemStatus('err', '🔴 연결 실패', true);
+            showRemError('네트워크 차단 의심: PeerJS 라이브러리를 불러오지 못했습니다. (학교 방화벽 또는 인터넷 상태 확인)');
+            return;
+          }
+          setTimeout(waitPeer, 250);
+        };
+        setTimeout(waitPeer, 250);
+        return;
+      }
+
+      let settled = false;
+      const failConnect = (title, detail, isKeyErr) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(remConnectTimer);
+        if (isKeyErr) remAuthFailed = true;
+        cleanupRemPeer();
+        renderRemStatus('err', `🔴 ${title}`, true);
+        showRemError(detail);
+      };
+
+      remConnectTimer = setTimeout(() => {
+        if (!remConnected) {
+          failConnect('상대가 응답 없음', '상대가 응답 없음: 8초 안에 칠판 응답이 오지 않았습니다. 교실 칠판이 열려 있는지와 학교 네트워크 차단 여부를 확인하세요.', false);
+        }
+      }, 8000);
+
+      try {
+        const peer = new window.Peer();
+        remPeer = peer;
+
+        peer.on('open', () => {
+          if (remPeer !== peer) return;
+          const conn = peer.connect(clientPair.id, { reliable: true });
+          remConn = conn;
+
+          conn.on('open', () => {
+            if (remConn !== conn) return;
+            try { conn.send({ type: 'auth', key: clientPair.key, deviceId: clientPair.deviceId || '' }); } catch (_) {}
+          });
+
+          conn.on('data', (msg) => {
+            if (!msg || typeof msg !== 'object') return;
+            if (msg.type === 'auth_ok') {
+              settled = true;
+              clearTimeout(remConnectTimer);
+              remConnecting = false;
+              remConnected = true;
+              remAuthFailed = false;
+              if (msg.boardName && clientPair) {
+                clientPair.name = msg.boardName;
+                saveClientPair(clientPair);
+              }
+              showRemError('');
+              applyRemBoardState(msg.state || {});
+              if (remAckLine) remAckLine.textContent = '';
+              return;
+            }
+            if (msg.type === 'auth_err') {
+              const reason = msg.reason || '';
+              if (reason === 'invalid_key') {
+                failConnect('키가 다름', '키가 다름: ' + (msg.message || '연결 키가 일치하지 않습니다. 칠판 [설정 → 리모컨]에서 다시 연결해 주세요.'), true);
+              } else if (reason === 'already_connected') {
+                failConnect('이미 다른 기기 연결됨', '이미 다른 기기 연결됨: ' + (msg.message || '칠판 상단에서 기존 연결을 끊은 뒤 다시 시도하세요.'), false);
+              } else {
+                failConnect('인증 실패', msg.message || '칠판 인증에 실패했습니다.', true);
+              }
+              return;
+            }
+            if (msg.type === 'kicked') {
+              settled = true;
+              remAuthFailed = false;
+              cleanupRemPeer();
+              renderRemStatus('err', '🔴 칠판에서 연결 끊음', true);
+              showRemError(msg.message || '칠판에서 리모컨 연결을 끊었습니다.');
+              return;
+            }
+            if (msg.type === 'state') {
+              applyRemBoardState(msg.state);
+              return;
+            }
+
+          if (msg.type === 'cam_ready' && msg.camPeerId) {
+            const camIn = document.getElementById('scam-peer-id');
+            if (camIn) camIn.value = msg.camPeerId;
+            switchTab('cam');
+            setMobMsg('scam-msg', '📡 칠판 화상기가 열렸습니다! [실시간 송출 시작]을 누르세요.', false);
+            return;
+          }
+
+            if (msg.type === 'ack') {
+              const reqId = String(msg.reqId || '');
+              if (remPendingAcks.has(reqId)) {
+                clearTimeout(remPendingAcks.get(reqId));
+                remPendingAcks.delete(reqId);
+              }
+              if (msg.state) applyRemBoardState(msg.state);
+            if (msg.camPeerId) {
+              const camIn = document.getElementById('scam-peer-id');
+              if (camIn) camIn.value = msg.camPeerId;
+              switchTab('cam');
+              setMobMsg('scam-msg', '📡 칠판 화상기가 열렸습니다! [실시간 송출 시작]을 누르세요.', false);
+            }
+
+              if (remAckLine) {
+                if (msg.ok) remAckLine.textContent = `✓ ${msg.message || '완료'}`;
+                else if (msg.locked) remAckLine.textContent = `🔒 ${msg.error || '칠판이 잠겨 있습니다.'}`;
+                else if (!msg.duplicate) remAckLine.textContent = `⚠️ ${msg.error || msg.message || '실행되지 않았습니다.'}`;
+              }
+            }
+          });
+
+          conn.on('close', () => {
+            if (remConn !== conn) return;
+            remConnected = false;
+            remConnecting = false;
+            remConn = null;
+            if (!settled) {
+              failConnect('상대가 응답 없음', '상대가 응답 없음: 연결이 열리기 전에 닫혔습니다. 칠판이 대기 중인지 확인하세요.', false);
+            } else if (!remAuthFailed) {
+              renderRemStatus('err', '🔴 칠판과 연결 끊김', true);
+            }
+          });
+
+          conn.on('error', (err) => {
+            if (remConn !== conn) return;
+            failConnect('네트워크 차단 의심', `네트워크 차단 의심 (${(err && err.type) || 'conn'}): 교실 네트워크에서 WebRTC 데이터 연결이 차단되었을 수 있습니다.`, false);
+          });
+        });
+
+        peer.on('error', (err) => {
+          if (remPeer !== peer) return;
+          const et = (err && err.type) || '';
+          if (et === 'peer-unavailable') {
+            failConnect('칠판이 대기 중이 아님', '칠판이 대기 중이 아님: 교실 컴퓨터에서 ClassBoard가 열려 있지 않거나 연결이 초기화되었습니다.', false);
+          } else if (['network', 'server-error', 'socket-error', 'socket-closed', 'webrtc'].includes(et)) {
+            failConnect('네트워크 차단 의심', `네트워크 차단 의심 (${et}): 학교 방화벽이나 Wi-Fi에서 PeerJS 연결을 막고 있을 수 있습니다.`, false);
+          } else {
+            failConnect('연결 실패', `연결 오류 (${et || '알 수 없음'}) — [재연결]을 눌러 다시 시도하세요.`, false);
+          }
+        });
+      } catch (e) {
+        failConnect('네트워크 차단 의심', '연결 시작 실패: ' + ((e && e.message) || e), false);
+      }
+    }
+
+    function sendRemCommand(cmd, sec) {
+      if (!remConnected || !remConn || !remConn.open) {
+        showRemError('칠판과 연결되어 있지 않습니다. [재연결]을 눌러 주세요.');
+        return;
+      }
+      const now = Date.now();
+      const sig = cmd + ':' + (sec || '');
+      if (sig === remLastSendSig && (now - remLastSendAt) < 500) return;
+      remLastSendSig = sig;
+      remLastSendAt = now;
+
+      if (navigator.vibrate) { try { navigator.vibrate(25); } catch (_) {} }
+      const reqId = 'r_' + now + '_' + Math.random().toString(36).slice(2, 6);
+      if (remAckLine) remAckLine.textContent = '⏳ 칠판에 전달 중...';
+      const t = setTimeout(() => {
+        if (remPendingAcks.has(reqId)) {
+          remPendingAcks.delete(reqId);
+          if (remAckLine) remAckLine.textContent = '⚠️ 상대가 응답 없음 — 연결을 확인하세요.';
+          renderRemStatus('err', '🔴 상대가 응답 없음', true);
+          showRemError('상대가 응답 없음: 명령 실행 응답이 4초 안에 오지 않았습니다. [재연결]을 눌러 보세요.');
+        }
+      }, 4000);
+      remPendingAcks.set(reqId, t);
+
+      try {
+        remConn.send({ type: 'cmd', reqId, cmd, sec: sec ? Number(sec) : 0 });
+      } catch (_) {
+        clearTimeout(t);
+        remPendingAcks.delete(reqId);
+        renderRemStatus('err', '🔴 전송 실패', true);
+        showRemError('연결이 끊겨 명령을 보내지 못했습니다. [재연결]을 눌러 주세요.');
+      }
+    }
+
+
+    // [3묶음] 리모컨 판서 캔버스 + 음성 녹음·전송 + 화상기 자동 연결
+    const remCanvas = document.getElementById('rem-draw-canvas');
+    const remVoiceRecBtn = document.getElementById('btn-rem-voice-rec');
+    const remVoiceStatus = document.getElementById('rem-voice-status');
+    let remDrawTool = 'pen', remDrawColor = '#ffffff', remDrawWidth = 4;
+    let remDrawing = false, remStrokePts = [], remLastLiveSent = 0;
+
+    function syncRemCanvasSize() {
+      if (!remCanvas) return;
+      const rect = remCanvas.getBoundingClientRect();
+      const nw = Math.max(240, Math.round(rect.width || 320));
+      const nh = Math.max(150, Math.round(rect.height || 200));
+      if (remCanvas.width !== nw || remCanvas.height !== nh) {
+        remCanvas.width = nw;
+        remCanvas.height = nh;
+      }
+    }
+    function paintRemLocal(ctx, pts, dTool, dColor, dWidth) {
+      if (!ctx || !pts.length) return;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (dTool === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 20;
+      } else if (dTool === 'highlighter') {
+        ctx.globalAlpha = 0.35;
+        ctx.strokeStyle = dColor;
+        ctx.lineWidth = dWidth * 2.5;
+      } else {
+        ctx.strokeStyle = dColor;
+        ctx.lineWidth = dWidth;
+      }
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x * remCanvas.width, pts[0].y * remCanvas.height);
+      if (pts.length === 1) {
+        ctx.lineTo(pts[0].x * remCanvas.width + 0.2, pts[0].y * remCanvas.height + 0.2);
+      } else {
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x * remCanvas.width, pts[i].y * remCanvas.height);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    function sendRemBoardPacket(cmd, payload) {
+      if (!remConnected || !remConn || !remConn.open) return;
+      try {
+        remConn.send({
+          type: 'cmd',
+          reqId: 'rb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          cmd,
+          payload
+        });
+      } catch (_) {}
+    }
+
+    document.querySelectorAll('[data-rem-dtool]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        remDrawTool = btn.dataset.remDtool || 'pen';
+        document.querySelectorAll('[data-rem-dtool]').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('[data-rem-dwidth]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        remDrawWidth = Number(btn.dataset.remDwidth) || 4;
+        document.querySelectorAll('[data-rem-dwidth]').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('.rem-color-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        remDrawColor = dot.dataset.remColor || '#ffffff';
+        document.querySelectorAll('.rem-color-dot').forEach(d => d.classList.toggle('active', d === dot));
+        if (remDrawTool === 'eraser') {
+          remDrawTool = 'pen';
+          document.querySelectorAll('[data-rem-dtool]').forEach(b => b.classList.toggle('active', b.dataset.remDtool === 'pen'));
+        }
+      });
+    });
+    const btnRemBoardClear = document.getElementById('btn-rem-board-clear');
+    if (btnRemBoardClear) {
+      btnRemBoardClear.addEventListener('click', () => {
+        if (remCanvas) {
+          const ctx = remCanvas.getContext('2d');
+          ctx.clearRect(0, 0, remCanvas.width, remCanvas.height);
+        }
+        sendRemCommand('board_clear', 0);
+      });
+    }
+    const btnRemBoardUndo = document.getElementById('btn-rem-board-undo');
+    if (btnRemBoardUndo) {
+      btnRemBoardUndo.addEventListener('click', () => {
+        sendRemCommand('board_undo', 0);
+      });
+    }
+
+    if (remCanvas) {
+      syncRemCanvasSize();
+      window.addEventListener('resize', syncRemCanvasSize);
+      const getNormPt = (ev) => {
+        const r = remCanvas.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width))),
+          y: Math.max(0, Math.min(1, (ev.clientY - r.top) / Math.max(1, r.height)))
+        };
+      };
+      remCanvas.addEventListener('pointerdown', (e) => {
+        if (!remConnected || !remConn || !remConn.open) {
+          showRemError('칠판에 연결된 뒤 리모컨 판서를 사용할 수 있습니다.');
+          return;
+        }
+        e.preventDefault();
+        syncRemCanvasSize();
+        remDrawing = true;
+        const pt = getNormPt(e);
+        remStrokePts = [pt];
+        try { remCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+        paintRemLocal(remCanvas.getContext('2d'), [pt], remDrawTool, remDrawColor, remDrawWidth);
+        remLastLiveSent = Date.now();
+        sendRemBoardPacket('board_stroke_live', { tool: remDrawTool, color: remDrawColor, width: remDrawWidth, points: remStrokePts });
+      });
+      remCanvas.addEventListener('pointermove', (e) => {
+        if (!remDrawing) return;
+        e.preventDefault();
+        const pt = getNormPt(e);
+        const prev = remStrokePts[remStrokePts.length - 1];
+        if (prev && Math.hypot(pt.x - prev.x, pt.y - prev.y) < 0.003) return;
+        remStrokePts.push(pt);
+        paintRemLocal(remCanvas.getContext('2d'), [prev || pt, pt], remDrawTool, remDrawColor, remDrawWidth);
+        const now = Date.now();
+        if (now - remLastLiveSent >= 45) {
+          remLastLiveSent = now;
+          sendRemBoardPacket('board_stroke_live', { tool: remDrawTool, color: remDrawColor, width: remDrawWidth, points: remStrokePts });
+        }
+      });
+      const finishRemDraw = () => {
+        if (!remDrawing) return;
+        remDrawing = false;
+        if (remStrokePts.length) {
+          sendRemBoardPacket('board_stroke_commit', { tool: remDrawTool, color: remDrawColor, width: remDrawWidth, points: remStrokePts });
+          if (remAckLine) remAckLine.textContent = '✓ 칠판 판서에 반영됨';
+        }
+        remStrokePts = [];
+      };
+      remCanvas.addEventListener('pointerup', finishRemDraw);
+      remCanvas.addEventListener('pointercancel', finishRemDraw);
+    }
+
+    // 리모컨에서 바로 음성 녹음 후 칠판 음성 위젯으로 전송
+    let remVoiceRec = null, remVoiceChunks = [];
+    if (remVoiceRecBtn) {
+      remVoiceRecBtn.addEventListener('click', async () => {
+        if (!remConnected || !remConn || !remConn.open) {
+          showRemError('칠판과 연결되어 있지 않습니다. [재연결]을 눌러 주세요.');
+          return;
+        }
+        if (remVoiceRec && remVoiceRec.state === 'recording') {
+          remVoiceRec.stop();
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          remVoiceChunks = [];
+          remVoiceRec = new MediaRecorder(stream);
+          remVoiceRec.ondataavailable = (ev) => { if (ev.data.size) remVoiceChunks.push(ev.data); };
+          remVoiceRec.onstop = () => {
+            remVoiceRecBtn.textContent = '🎙️ 음성 녹음·전송';
+            remVoiceRecBtn.classList.remove('danger');
+            remVoiceRecBtn.classList.add('warn');
+            const mime = remVoiceRec.mimeType || 'audio/webm';
+            const blob = new Blob(remVoiceChunks, { type: mime });
+            stream.getTracks().forEach(t => t.stop());
+            if (remVoiceStatus) remVoiceStatus.textContent = '📤 칠판 음성 위젯으로 전송 중...';
+            const fr = new FileReader();
+            fr.onloadend = () => {
+              const b64 = String(fr.result || '').split(',')[1] || '';
+              if (!b64) {
+                if (remVoiceStatus) remVoiceStatus.textContent = '⚠️ 녹음 데이터가 비어 있습니다.';
+                return;
+              }
+              sendRemBoardPacket('remote_voice_send', { audioBase64: b64, audioMime: mime, text: '' });
+              if (remVoiceStatus) remVoiceStatus.textContent = '✅ 칠판 음성 위젯에 전송 완료!';
+              if (remAckLine) remAckLine.textContent = '✓ 칠판 음성 위젯 자동 열림 · 전송됨';
+            };
+            fr.readAsDataURL(blob);
+          };
+          remVoiceRec.start();
+          remVoiceRecBtn.textContent = '■ 중지 후 칠판 전송';
+          remVoiceRecBtn.classList.remove('warn');
+          remVoiceRecBtn.classList.add('danger');
+          if (remVoiceStatus) remVoiceStatus.textContent = '🔴 녹음 중... 다 말하면 버튼을 다시 누르세요.';
+        } catch (_) {
+          if (remVoiceStatus) remVoiceStatus.textContent = '⚠️ 마이크 권한을 허용해 주세요.';
+        }
+      });
+    }
+    window.__cbNotifyRemoteOpenVoice = () => {
+      if (remConnected && remConn && remConn.open) {
+        sendRemBoardPacket('open_voice', {});
+      }
+    };
+
+    if (remControls) {
+      remControls.querySelectorAll('[data-rem-cmd]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sendRemCommand(btn.dataset.remCmd, btn.dataset.remSec ? Number(btn.dataset.remSec) : 0);
+        });
+      });
+    }
+    if (remReconnectBtn) remReconnectBtn.addEventListener('click', () => connectRemoteClient(true));
+    const btnRemCodeSave = document.getElementById('btn-rem-code-save');
+    if (btnRemCodeSave) {
+      btnRemCodeSave.addEventListener('click', () => {
+        const inp = document.getElementById('rem-code-input');
+        const parsed = decodeRemotePairHash(inp ? inp.value : '');
+        if (!parsed) {
+          showRemError('올바른 연결 코드가 아닙니다. 칠판 [설정 → 리모컨 → 코드 복사] 값을 그대로 붙여넣어 주세요.');
+          return;
+        }
+        clientPair = parsed;
+        saveClientPair(parsed);
+        remAuthFailed = false;
+        if (inp) inp.value = '';
+        connectRemoteClient(true);
+      });
+    }
+    const btnRemUnpair = document.getElementById('btn-rem-unpair');
+    if (btnRemUnpair) {
+      btnRemUnpair.addEventListener('click', () => {
+        cleanupRemPeer();
+        clearClientPair();
+        clientPair = null;
+        remAuthFailed = false;
+        showRemError('');
+        if (remAckLine) remAckLine.textContent = '연결 정보가 삭제되었습니다.';
+        renderRemStatus('wait', '⚪ 칠판 미연결 — 새 연결 코드를 입력하거나 칠판 설정 QR을 찍으세요.', false);
+      });
+    }
+
+    // 화면 꺼짐·앱 전환 뒤 복귀 시 자동 재연결
+    const tryAutoReconnect = () => {
+      if (!clientPair || remConnected || remConnecting || remAuthFailed) return;
+      connectRemoteClient(false);
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') tryAutoReconnect();
+    });
+    window.addEventListener('focus', tryAutoReconnect);
+    window.addEventListener('online', tryAutoReconnect);
+    window.addEventListener('pagehide', cleanupRemPeer);
+
+    // 초기 진입 시 저장된 연결 정보로 자동 연결
+    connectRemoteClient(false);
+  }
