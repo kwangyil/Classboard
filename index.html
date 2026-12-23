@@ -2049,7 +2049,10 @@
 /* 출결: 현재 상태 하나만 크게, 카드 누르면 선택 펼침 */
 .att-pill { display:none; white-space:nowrap; font-size:calc(15px*var(--card-font-scale,1)) !important; padding:calc(6px*var(--card-font-scale,1)) 0 !important; }
 .att-pill[class*="active-"] { display:block; flex:1; }
-.att-card.expanded .att-pill { display:block; flex:1; }
+.att-card.expanded .att-status-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; width:100%; box-sizing:border-box; }
+.att-card.expanded .att-pill { display:block; min-width:0; width:100%; box-sizing:border-box; padding:6px 1px !important; font-size:calc(13px*var(--card-font-scale,1)) !important; overflow:hidden; text-overflow:clip; }
+.att-card.expanded .att-reason-chips { flex-wrap:wrap; max-width:100%; box-sizing:border-box; }
+.att-card.expanded .att-memo-input { max-width:100%; box-sizing:border-box; }
 .att-card:not(.expanded) .att-memo-input,
 .att-card:not(.expanded) .att-reason-chips { display:none !important; }
 .att-card.status-nonpresent { border-width:2.5px; }
