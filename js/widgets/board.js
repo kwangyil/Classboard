@@ -481,7 +481,7 @@
       applyWidgets();
       drawBg();
       persistLocal();
-      showToast(autoCol ? '🖼️ 활동지를 띄웠습니다. 흰 펜을 검정으로 자동 전환했습니다.' : '🖼️ 활동지를 띄웠습니다.');
+      showToast(autoCol ? '활동지를 띄웠습니다. 흰 펜을 검정으로 자동 전환했습니다.' : '활동지를 띄웠습니다.');
     };
     sizeLayers();
     updateSceneBadge();
@@ -492,8 +492,8 @@
       tool = b.dataset.btool;
       document.querySelectorAll('[data-btool]').forEach(x => x.classList.toggle('active', x === b));
       const names = {
-        pen: '🖊️ 펜', highlighter: '🖍️ 형광펜', line: '📏 직선', rect: '▭ 사각형', circle: '◯ 원',
-        text: '🔤 글상자 (칠판을 눌러 추가)', move: '✋ 이동 (글상자·활동지 드래그)', eraser: '🧹 지우개', 'stroke-eraser': '✂️ 획/개체 지우기'
+        pen: '🖊️ 펜', highlighter: '형광펜', line: '📏 직선', rect: '▭ 사각형', circle: '◯ 원',
+        text: '글상자 (칠판을 눌러 추가)', move: '✋ 이동 (글상자·활동지 드래그)', eraser: '🧹 지우개', 'stroke-eraser': '✂️ 획/개체 지우기'
       };
       cvLive.style.cursor = tool === 'move' ? 'grab' : tool === 'text' ? 'text' : 'crosshair';
       renderBoardTextBoxes();
@@ -591,7 +591,7 @@
           }
         });
       }
-      showToast('수업 화면 삭제됨 (↩️ 취소로 복구 가능)');
+      showToast('수업 화면 삭제됨 (취소로 복구 가능)');
       return true;
     }
     window.__cbSaveSceneLayout = saveSceneLayout;
@@ -652,7 +652,7 @@
         });
       }
       updateSceneBadge(); drawBg(); redrawInk(); renderBoardTextBoxes(); persistLocal();
-      showToast('판서 쪽 삭제됨 (↩️ 취소로 복구 가능)');
+      showToast('판서 쪽 삭제됨 (취소로 복구 가능)');
     });
     document.getElementById('btn-scene-prev').addEventListener('click', () => {
       if (state.sceneIdx <= 0) { showToast('첫 수업 화면입니다.'); return; }
@@ -821,7 +821,7 @@
       redrawInk();
       renderBoardTextBoxes();
       persistLocal();
-      showToast('🗑️ 판서 비우기 완료');
+      showToast('판서 비우기 완료');
     });
 
     let sheetDrag = null;

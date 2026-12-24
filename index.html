@@ -7,7 +7,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
-<link rel="stylesheet" href="css/app.css?v=20261224-5">
+<link rel="stylesheet" href="css/app.css?v=20261224-6">
 </head>
 <body>
 <header id="topbar">
@@ -62,7 +62,7 @@
       <button id="btn-board-page-prev" class="tool-btn" title="이전 판서 쪽">‹</button>
       <button id="btn-board-scene-add" class="tool-btn" title="판서 쪽 추가">+ 쪽</button>
       <button id="btn-board-page-next" class="tool-btn" title="다음 판서 쪽">›</button>
-      <button id="btn-board-page-del" class="tool-btn danger-tool" title="이 판서 쪽 없애기">🗑️</button>
+      <button id="btn-board-page-del" class="tool-btn danger-tool" title="이 판서 쪽 없애기">삭제</button>
       <button id="btn-board-bg" class="tool-btn">배경</button>
       <button id="btn-board-sheet" class="tool-btn">활동지</button>
       <button id="btn-board-clear" class="tool-btn">비우기</button>
@@ -107,7 +107,7 @@
           <button id="sheetPgPrev" class="tool-btn">◀쪽</button>
           <span id="sheetPgLbl" style="font-size:11px;font-weight:800;">1/1</span>
           <button id="sheetPgNext" class="tool-btn">쪽▶</button>
-            <button id="sheetPublishStu" type="button" class="tool-btn success-tool" title="현재 활동지를 학생 모바일로 배포(다운로드용)">📤 학생 배포</button>
+            <button id="sheetPublishStu" type="button" class="tool-btn success-tool" title="현재 활동지를 학생 모바일로 배포(다운로드용)">학생 배포</button>
           <button id="sheetClose" class="tool-btn">✕닫기</button>
         </div>
       </div>
@@ -180,8 +180,8 @@
       <div class="fb-row">
         <select id="fb-target-select" class="tool-btn fb-target-highlight" style="max-width:130px;" title="피드백 대상 (모둠·학생)"></select>
         <select id="fb-type-select" class="tool-btn" style="width:86px;">
-          <option value="praise">👍칭찬</option>
-          <option value="warn">⚠️주의</option>
+          <option value="praise">칭찬</option>
+          <option value="warn">주의</option>
         </select>
         <input id="fb-text-input" class="tool-btn" style="flex:1;min-width:0;text-align:left;" placeholder="피드백 입력 (등록 시 자주하는 피드백 자동 저장)..." />
         <button id="btn-fb-send" class="tool-btn active" style="flex:0 0 auto;">기록</button>
@@ -280,12 +280,12 @@
           <button id="btn-timer-full" class="tool-btn">⛶ 전체화면</button>
         </div>
         <div id="timer-sfx-row" class="timer-sfx-row">
-          <button type="button" class="tool-btn" data-sfx="fanfare">🎉 팡파레</button>
-          <button type="button" class="tool-btn" data-sfx="dingdong">🔔 딩동댕</button>
-          <button type="button" class="tool-btn" data-sfx="clap">👏 박수</button>
-          <button type="button" class="tool-btn" data-sfx="drumroll">🥁 두구두구</button>
-          <button type="button" class="tool-btn" data-sfx="buzzer">🚨 땡</button>
-          <button type="button" class="tool-btn" data-sfx="bell">🛎️ 집중종</button>
+          <button type="button" class="tool-btn" data-sfx="fanfare">팡파레</button>
+          <button type="button" class="tool-btn" data-sfx="dingdong">딩동댕</button>
+          <button type="button" class="tool-btn" data-sfx="clap">박수</button>
+          <button type="button" class="tool-btn" data-sfx="drumroll">두구두구</button>
+          <button type="button" class="tool-btn" data-sfx="buzzer">땡</button>
+          <button type="button" class="tool-btn" data-sfx="bell">집중종</button>
         </div>
       </div>
     </div>
@@ -326,14 +326,14 @@
           <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:800;color:#1e40af;">
             <span id="picker-fb-target-lbl">대상: -</span>
             <div style="display:flex;gap:4px;">
-              <button class="tool-btn success-tool" data-pfb-quick="praise:발표 우수" style="height:24px;font-size:10.5px;">👍발표우수</button>
-              <button class="tool-btn success-tool" data-pfb-quick="praise:참여 적극적" style="height:24px;font-size:10.5px;">👏참여적극</button>
+              <button class="tool-btn success-tool" data-pfb-quick="praise:발표 우수" style="height:24px;font-size:10.5px;">발표우수</button>
+              <button class="tool-btn success-tool" data-pfb-quick="praise:참여 적극적" style="height:24px;font-size:10.5px;">참여적극</button>
             </div>
           </div>
           <div style="display:flex;gap:4px;">
             <select id="picker-fb-type" class="tool-btn" style="width:86px;">
-              <option value="praise">👍칭찬</option>
-              <option value="warn">⚠️주의</option>
+              <option value="praise">칭찬</option>
+              <option value="warn">주의</option>
             </select>
             <input id="picker-fb-input" class="tool-btn" style="flex:1;text-align:left;" placeholder="바로 피드백 입력..." />
             <button id="btn-picker-fb-send" class="tool-btn active">전송</button>
@@ -379,7 +379,7 @@
       </span>
       <span class="poll-opt-group local-grp">
         <span class="poll-grp-lbl">🖥️ 칠판직접</span>
-        <button id="btn-poll-touch-undo" class="tool-btn" style="height:22px;">↩️ 직전취소</button>
+        <button id="btn-poll-touch-undo" class="tool-btn" style="height:22px;">직전취소</button>
       </span>
       <span class="poll-opt-group remote-grp">
         <span class="poll-grp-lbl">원격</span>
@@ -508,7 +508,7 @@
         <button id="btn-qr-custom-apply" class="tool-btn active">띄우기</button>
         <button id="btn-qr-save-url" class="tool-btn" title="자주 쓰는 주소로 저장">저장</button>
         <select id="qr-saved-select" class="tool-btn" style="max-width:130px;" title="자주 쓰는 주소"></select>
-        <button id="btn-qr-del-url" class="tool-btn" title="선택한 저장 주소 삭제">🗑️</button>
+        <button id="btn-qr-del-url" class="tool-btn" title="선택한 저장 주소 삭제">삭제</button>
       </div>
       <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="100" /></span>
     </div>
@@ -543,7 +543,7 @@
       <button id="btn-cam-peer" class="tool-btn success-tool">무선 연결</button>
       <button id="btn-cam-fit-drawer" class="tool-btn" title="영상 비율 유지 / 화면 꽉 채우기 전환">📐 비율 유지</button>
       <button id="btn-cam-snap" class="tool-btn">사진찍기</button>
-      <button id="btn-cam-more" class="tool-btn" onclick="document.getElementById('cam-more-row').style.display=document.getElementById('cam-more-row').style.display==='none'?'flex':'none'">⚙️</button>
+      <button id="btn-cam-more" class="tool-btn" onclick="document.getElementById('cam-more-row').style.display=document.getElementById('cam-more-row').style.display==='none'?'flex':'none'">설정</button>
       <span id="cam-more-row" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;">
       <button id="btn-cam-orient" class="tool-btn" title="카메라 방향 직접 고정(기본 가로)">가로 고정</button>
       <span class="w-opacity-wrap" title="실시간 화면 확대">확대<input type="range" id="cam-zoom-range" min="100" max="300" value="100" /><span id="cam-zoom-val" style="min-width:34px;">1.0x</span></span>
@@ -558,8 +558,8 @@
       <div class="pane-scroll" style="flex:1;">
         <div class="cam-stage">
           <video id="cam-video" autoplay playsinline muted></video>
-          <button id="btn-cam-fit-float" type="button" class="cam-fit-toggle-btn" title="비율 유지 / 꽉 채우기 전환">📐 넓히기</button>
-          <div id="cam-black-hint" class="cam-black-hint">⚠️ 카메라가 다른 탭에서 사용 중일 수 있어요.</div>
+          <button id="btn-cam-fit-float" type="button" class="cam-fit-toggle-btn" title="비율 유지 / 꽉 채우기 전환">넓히기</button>
+          <div id="cam-black-hint" class="cam-black-hint">카메라가 다른 탭에서 사용 중일 수 있어요.</div>
         </div>
         <div id="cam-peer-panel" class="peer-box" style="display:none;">
           <div id="cam-peer-status" style="font-weight:800;color:#0f766e;">무선 수신 대기 중...</div>
@@ -567,16 +567,16 @@
             <img id="cam-peer-qr" alt="무선 화상기 QR" style="width:96px;height:96px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;" />
             <div style="flex:1;font-size:11.5px;color:#475569;line-height:1.45;">
               <div>휴대폰으로 QR을 찍으면 실시간 카메라 영상이 이곳에 연결됩니다.</div>
-              <div style="margin-top:4px;color:#0f766e;font-weight:700;">🔒 연결이 완료되면 이 패널과 QR은 자동으로 닫힙니다.</div>
+              <div style="margin-top:4px;color:#0f766e;font-weight:700;">연결이 완료되면 이 패널과 QR은 자동으로 닫힙니다.</div>
             </div>
           </div>
         </div>
         <div id="cam-snap-tools" style="display:none;flex-wrap:wrap;gap:5px;align-items:center;padding:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;">
-          <button id="btn-cam-sharp" class="tool-btn">🖋️ 글씨 진하게</button>
+          <button id="btn-cam-sharp" class="tool-btn">글씨 진하게</button>
           <button id="btn-cam-rot" class="tool-btn">↻ 90° 회전</button>
-          <button id="btn-cam-mask-mode" class="tool-btn">⬛ 이름 가리기</button>
+          <button id="btn-cam-mask-mode" class="tool-btn">이름 가리기</button>
           <button id="btn-cam-mask-clear" class="tool-btn">가림 해제</button>
-          <button id="btn-cam-compare" class="tool-btn">🆚 2장 비교</button>
+          <button id="btn-cam-compare" class="tool-btn">2장 비교</button>
         </div>
         <div id="cam-snap-preview"></div>
         <div id="cam-compare-box" style="display:none;"></div>
@@ -1288,24 +1288,24 @@
 </div>
 <div id="toast"></div>
 <script>window.__GAS_PARAMS__ = window.__GAS_PARAMS__ || {};</script>
-<script src="js/core.js?v=20261224-5"></script>
-<script src="js/widgets/groups.js?v=20261224-5"></script>
-<script src="js/widgets/attendance.js?v=20261224-5"></script>
-<script src="js/widgets/poll.js?v=20261224-5"></script>
-<script src="js/widgets/comm.js?v=20261224-5"></script>
-<script src="js/widgets/qr.js?v=20261224-5"></script>
-<script src="js/widgets/timer.js?v=20261224-5"></script>
-<script src="js/shell.js?v=20261224-5"></script>
-<script src="js/widgets/board.js?v=20261224-5"></script>
-<script src="js/widgets/voice.js?v=20261224-5"></script>
-<script src="js/widgets/camera.js?v=20261224-5"></script>
-<script src="js/widgets/screens.js?v=20261224-5"></script>
-<script src="js/widgets/student.js?v=20261224-5"></script>
-<script src="js/boot.js?v=20261224-5"></script>
-<script src="js/widgets/notice.js?v=20261224-5"></script>
-<script src="js/widgets/settings.js?v=20261224-5"></script>
-<script src="js/widgets/remote.js?v=20261224-5"></script>
-<script src="js/layout.js?v=20261224-5"></script>
+<script src="js/core.js?v=20261224-6"></script>
+<script src="js/widgets/groups.js?v=20261224-6"></script>
+<script src="js/widgets/attendance.js?v=20261224-6"></script>
+<script src="js/widgets/poll.js?v=20261224-6"></script>
+<script src="js/widgets/comm.js?v=20261224-6"></script>
+<script src="js/widgets/qr.js?v=20261224-6"></script>
+<script src="js/widgets/timer.js?v=20261224-6"></script>
+<script src="js/shell.js?v=20261224-6"></script>
+<script src="js/widgets/board.js?v=20261224-6"></script>
+<script src="js/widgets/voice.js?v=20261224-6"></script>
+<script src="js/widgets/camera.js?v=20261224-6"></script>
+<script src="js/widgets/screens.js?v=20261224-6"></script>
+<script src="js/widgets/student.js?v=20261224-6"></script>
+<script src="js/boot.js?v=20261224-6"></script>
+<script src="js/widgets/notice.js?v=20261224-6"></script>
+<script src="js/widgets/settings.js?v=20261224-6"></script>
+<script src="js/widgets/remote.js?v=20261224-6"></script>
+<script src="js/layout.js?v=20261224-6"></script>
 
 </body>
 </html>

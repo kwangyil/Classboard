@@ -37,7 +37,7 @@
     const m = ensureAttQuickModal();
     const key = state.selectedClass + '_' + stu;
     if (!state.attendanceMemo) state.attendanceMemo = {};
-    m.querySelector('#att-qm-title').textContent = '📋 ' + stu + ' 출결';
+    m.querySelector('#att-qm-title').textContent = '' + stu + ' 출결';
 
     const renderModalBody = () => {
       const cur = state.attendanceMap[key] || '출석';

@@ -62,7 +62,7 @@
       chip.className = 'stu-chip ' + getStageColorClass(st, stuMaxStage);
       chip.dataset.stu = stu;
       const lbl = document.createElement('span');
-      lbl.textContent = `${stu} (${st === 0 ? '준비' : st >= stuMaxStage ? '완료' : st + '단계'})`;
+      lbl.textContent = st === 0 ? stu : `${stu} (${st >= stuMaxStage ? '완료' : st + '단계'})`;
       chip.appendChild(lbl);
       if (inGroup) {
         const rmBtn = document.createElement('button');
@@ -119,10 +119,10 @@
               const targetGrp = Number(targetBox.dataset.dropGroup || 0);
               if (targetGrp > 0) {
                 state.groupAssignments[key] = targetGrp;
-                showToast(`👥 ${stu} → ${targetGrp}조 이동`);
+                showToast(`${stu} → ${targetGrp}조 이동`);
               } else {
                 delete state.groupAssignments[key];
-                showToast(`👥 ${stu} → 미배정으로 이동`);
+                showToast(`${stu} → 미배정으로 이동`);
               }
               pushGroupUndo('모둠 이동', __before);
               persistLocal();
@@ -141,7 +141,7 @@
             renderRoster();
             if (nextSt >= maxStage) {
               if (inGroup && !prevGrpDone && byGroup[inGroup].every(m => (state.studentStage[state.selectedClass + '_' + m] || 0) >= maxStage)) {
-                showToast(`🎉 ${inGroup}조 전원 활동 완료!`);
+                showToast(`${inGroup}조 전원 활동 완료!`);
               }
               if (!prevAllDone && list.length > 0 && list.every(m => (state.studentStage[state.selectedClass + '_' + m] || 0) >= maxStage)) {
                 showToast('🏆 전체 학생 활동 완료!');
@@ -171,7 +171,7 @@
         box.dataset.dropGroup = String(g);
         box.innerHTML = `
           <div class="group-box-head" title="눌러서 ${g}조 빠른 피드백 열기">
-            <span>👥 ${g}조 (${gDone}/${members.length} · ${pct}%)${isAllDone ? ' 🎉' : ''} 💬</span>
+            <span>${g}조 (${gDone}/${members.length} · ${pct}%)${isAllDone ? ' ' : ''} </span>
             <button class="grp-pill ${gStageCls}" data-gstage="${g}" style="padding:1px 6px;font-size:10.5px;">${gst === 0 ? '준비' : gst >= grpMaxStage ? '완료' : gst + '단계'}</button>
           </div>
           <div class="grp-prog-wrap"><div class="grp-prog-fill" style="width:${pct}%;"></div></div>
@@ -201,7 +201,7 @@
       uBox.dataset.dropGroup = '0';
       uBox.innerHTML = `
         <div class="group-box-head">
-          <span>📥 미배정 (${unassigned.length}명)</span>
+          <span>미배정 (${unassigned.length}명)</span>
           <span style="font-size:10px;color:#64748b;">끌어서 모둠에 넣거나 빼기</span>
         </div>
         <div class="group-members"></div>`;
@@ -217,7 +217,7 @@
       const uBox = document.createElement('div');
       uBox.className = 'group-box unassigned-box';
       uBox.dataset.dropGroup = '0';
-      uBox.innerHTML = `<div class="group-box-head"><span>📋 전체 활동 명단 (${list.length}명 · 모둠 편성 전)</span><button type="button" id="btn-auto-groups-inline" class="tool-btn active" style="height:26px;padding:0 9px;font-size:11.5px;">🔀 모둠 자동 편성</button></div><div class="group-members"></div>`;
+      uBox.innerHTML = `<div class="group-box-head"><span>전체 활동 명단 (${list.length}명 · 모둠 편성 전)</span><button type="button" id="btn-auto-groups-inline" class="tool-btn active" style="height:26px;padding:0 9px;font-size:11.5px;">모둠 자동 편성</button></div><div class="group-members"></div>`;
       const autoInlineBtn = uBox.querySelector('#btn-auto-groups-inline');
       if (autoInlineBtn) {
         autoInlineBtn.addEventListener('click', () => {
@@ -260,10 +260,10 @@
       const prev = fbSel.value;
       const grpOpts = grps.length ? grps : [1, 2, 3, 4, 5, 6];
       fbSel.innerHTML =
-        `<optgroup label="👥 모둠 대상">` +
-        grpOpts.map(g => `<option value="group:${g}조">👥 ${g}조 (모둠)</option>`).join('') +
+        `<optgroup label="모둠 대상">` +
+        grpOpts.map(g => `<option value="group:${g}조">${g}조 (모둠)</option>`).join('') +
         `</optgroup>` +
-        `<optgroup label="👤 학생 대상">` +
+        `<optgroup label="학생 대상">` +
         list.map(s => `<option value="student:${escHtml(s)}">${escHtml(s)}</option>`).join('') +
         `</optgroup>`;
       if (prev && Array.from(fbSel.options).some(o => o.value === prev)) fbSel.value = prev;
@@ -276,8 +276,8 @@
       const doneStus = list.filter(s => (state.studentStage[state.selectedClass + '_' + s] || 0) >= stuMaxStage);
       const incStus = list.filter(s => (state.studentStage[state.selectedClass + '_' + s] || 0) < stuMaxStage);
       const stageGroups = [
-        { label: '완료한 학생', cls: 'stage-done', stus: doneStus, icon: '✅' },
-        { label: '아직 미완성', cls: 'stage-incomplete', stus: incStus, icon: '⏳' },
+        { label: '완료한 학생', cls: 'stage-done', stus: doneStus, icon: '' },
+        { label: '아직 미완성', cls: 'stage-incomplete', stus: incStus, icon: '' },
         { label: '준비 중', cls: 'stage-0', stus: list.filter(s => (state.studentStage[state.selectedClass + '_' + s] || 0) === 0), icon: '' }
       ];
       for (let stIdx = 1; stIdx < stuMaxStage; stIdx++) {
@@ -331,7 +331,7 @@
           row.title = `대상: ${namesTitle}`;
           row.innerHTML =
             `<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">• <b>${escHtml(en.label)} (${en.members.length}명)</b>: ${escHtml(en.text)}</span>` +
-            `<button type="button" class="fb-batch-undo-btn" title="이 일괄 피드백 전체 되돌리기">↩️ 되돌리기</button>`;
+            `<button type="button" class="fb-batch-undo-btn" title="이 일괄 피드백 전체 되돌리기">되돌리기</button>`;
           row.querySelector('.fb-batch-undo-btn').addEventListener('click', () => {
             if (typeof undoFeedbackBatch === 'function') undoFeedbackBatch(en.batchId);
           });
@@ -346,7 +346,7 @@
               state.deletedFeedbackKeys.push(f.srvKey || makeFeedbackRecordKey(f));
               persistLocal();
               renderRoster();
-              showToast('🗑️ 피드백 삭제됨');
+              showToast('피드백 삭제됨');
             }
           });
         }
@@ -354,7 +354,7 @@
       });
     }
     const allDoneFlag = list.length > 0 && doneCnt === list.length;
-    document.getElementById('groups-mini-stat').textContent = `${doneCnt}/${list.length}` + (allDoneFlag ? ' 🎉' : '');
+    document.getElementById('groups-mini-stat').textContent = `${doneCnt}/${list.length}` + (allDoneFlag ? ' ' : '');
     renderFeedbackPresets();
     if (typeof renderLiveTicker === 'function') renderLiveTicker();
   }

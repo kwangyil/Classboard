@@ -90,7 +90,10 @@
     const mw = menu.offsetWidth || 200;
     const mh = menu.offsetHeight || 280;
     const x = Math.max(8, Math.min(clientX, window.innerWidth - mw - 8));
-    const y = Math.max(8, Math.min(clientY, window.innerHeight - mh - 8));
+    const dockSafe = 66;
+  const maxY = Math.max(8, window.innerHeight - mh - dockSafe);
+  const prefY = (clientY + mh > window.innerHeight - dockSafe) ? (clientY - mh - 36) : clientY;
+  const y = Math.max(8, Math.min(prefY, maxY));
     menu.style.left = x + 'px';
     menu.style.top = y + 'px';
   }
@@ -258,7 +261,7 @@
     const drawer = win.querySelector('.w-drawer');
     if (drawer && id === 'w-groups' && !drawer.querySelector('.w-fb-toggle')) {
       const fbBtn = document.createElement('button');
-      fbBtn.type = 'button'; fbBtn.className = 'tool-btn w-fb-toggle'; fbBtn.textContent = '💬 피드백 열기/닫기';
+      fbBtn.type = 'button'; fbBtn.className = 'tool-btn w-fb-toggle'; fbBtn.textContent = '피드백 열기/닫기';
       fbBtn.addEventListener('click', () => win.classList.toggle('fb-open'));
       drawer.appendChild(fbBtn);
     }
@@ -316,7 +319,7 @@
     let __lpTimer = null, __lpSx = 0, __lpSy = 0;
     const __startMoveDrag = (e) => {
       const cfg = state.widgets[id];
-      if (!cfg || cfg.maximized || cfg.pinned) { if (cfg && cfg.pinned) showToast('📌 위치 고정 중이라 옮길 수 없어요'); return; }
+      if (!cfg || cfg.maximized || cfg.pinned) { if (cfg && cfg.pinned) showToast('위치 고정 중이라 옮길 수 없어요'); return; }
       e.preventDefault(); e.stopPropagation();
       bringToFront(id);
       const sx = e.clientX, sy = e.clientY, ox = cfg.x, oy = cfg.y;
@@ -518,12 +521,12 @@
           bringToFront(id);
           applyWidgetGeom(id);
           persistLocal();
-          showToast(cfg.alwaysOnTop ? '📌 항상 위에 고정됨' : '📌 항상 위에 고정 해제');
+          showToast(cfg.alwaysOnTop ? '항상 위에 고정됨' : '항상 위에 고정 해제');
         } else if (act === 'pin') {
           cfg.pinned = !cfg.pinned;
           applyWidgetGeom(id);
           persistLocal();
-          showToast(cfg.pinned ? '🔒 위젯 위치 잠금됨' : '🔓 위젯 위치 잠금 해제');
+          showToast(cfg.pinned ? '위젯 위치 잠금됨' : '위젯 위치 잠금 해제');
         } else if (act === 'min') {
           cfg.minimized = !cfg.minimized;
           if (cfg.minimized) cfg.maximized = false;
@@ -609,7 +612,7 @@
           state.widgets[w.id].pinned = !state.widgets[w.id].pinned;
           persistLocal();
           applyWidgetGeom(w.id);
-          showToast(state.widgets[w.id].pinned ? '📌 위젯 위치 고정' : '📌 위젯 고정 해제');
+          showToast(state.widgets[w.id].pinned ? '위젯 위치 고정' : '위젯 고정 해제');
         }
         return;
       }

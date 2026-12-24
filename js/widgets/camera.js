@@ -123,7 +123,7 @@
         camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
         document.getElementById('cam-video').srcObject = camStream;
         applyCamVideoTransform();
-        showToast('📷 카메라 연결됨 (가로 고정)');
+        showToast('카메라 연결됨 (가로 고정)');
       } catch (_) {
         showToast('카메라 권한을 확인해 주세요.');
       }
@@ -201,13 +201,13 @@
       }
       if (peerHost && !peerHost.destroyed && camPeerUrl) {
         if (peerHost.disconnected) { try { peerHost.reconnect(); } catch (_) {} }
-        statusEl.textContent = '📡 무선 대기 중 — 같은 QR로 다시 연결할 수 있습니다.';
+        statusEl.textContent = '무선 대기 중 — 같은 QR로 다시 연결할 수 있습니다.';
         renderQrLocal('cam-peer-qr', camPeerUrl, 120);
         return;
       }
       if (peerHost) { try { peerHost.destroy(); } catch (_) {} }
       const roomId = 'cbcam_' + Math.random().toString(36).slice(2, 8);
-      statusEl.textContent = '📡 무선 연결 준비 중...';
+      statusEl.textContent = '무선 연결 준비 중...';
       peerHost = new window.Peer(roomId);
       peerHost.on('open', (id) => {
         const base = getAppBaseUrl();
@@ -215,7 +215,7 @@
         const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
         const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
         camPeerUrl = `${base}${sep}mode=cam&peer=${encodeURIComponent(id)}&cls=${encodeURIComponent(state.selectedClass)}${gasParam}${tokenParam}`;
-        statusEl.textContent = '📡 무선 대기 중 — 휴대폰으로 아래 QR을 찍어 연결하세요.';
+        statusEl.textContent = '무선 대기 중 — 휴대폰으로 아래 QR을 찍어 연결하세요.';
         renderQrLocal('cam-peer-qr', camPeerUrl, 120);
           if (activeRemoteConn && activeRemoteConn.open) { try { activeRemoteConn.send({ type: 'cam_ready', camPeerId: id }); } catch (_) {} }
       });
@@ -235,7 +235,7 @@
           if (v) v.srcObject = null;
           if (hintEl) hintEl.classList.remove('show');
           setCamConnectedUI(false);
-          statusEl.textContent = '📡 연결이 끊겼습니다. 같은 QR로 다시 연결 대기 중...';
+          statusEl.textContent = '연결이 끊겼습니다. 같은 QR로 다시 연결 대기 중...';
         };
         call.on('close', handleDisconnect);
         call.on('error', handleDisconnect);
@@ -250,7 +250,7 @@
           vid.srcObject = remoteStream;
           try { vid.play().catch(() => {}); } catch (_) {}
           applyCamVideoTransform();
-          statusEl.textContent = '📡 영상 수신 확인 중...';
+          statusEl.textContent = '영상 수신 확인 중...';
           remoteStream.getVideoTracks().forEach(t => t.addEventListener('ended', handleDisconnect));
           clearTimeout(camBlackTimer);
           clearInterval(camBlackPoll); camBlackPoll = null;
@@ -262,10 +262,10 @@
               clearTimeout(camBlackTimer);
               clearInterval(camBlackPoll); camBlackPoll = null;
               if (hintEl) hintEl.classList.remove('show');
-              statusEl.textContent = '✅ 무선 실물화상기 송출 중!';
+              statusEl.textContent = '무선 실물화상기 송출 중!';
 if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets['w-cam'].minimized)) { state.widgets['w-cam'].visible = true; state.widgets['w-cam'].minimized = false; bringToFront('w-cam'); applyWidgets(); }
                             setCamConnectedUI(true);
-              showToast('📡 무선 실물화상기 송출 중');
+              showToast('무선 실물화상기 송출 중');
             }
           };
           vid.addEventListener('loadeddata', verifyRendered, { once: true });
@@ -277,7 +277,7 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
                 verifyRendered();
               } else {
                 if (hintEl) hintEl.classList.add('show');
-                statusEl.textContent = '⚠️ 검은 화면입니다. 카메라가 다른 탭에서 사용 중일 수 있어요.';
+                statusEl.textContent = '검은 화면입니다. 카메라가 다른 탭에서 사용 중일 수 있어요.';
                 camBlackPoll = setInterval(() => {
                   if (confirmed || camActiveCall !== call) { clearInterval(camBlackPoll); camBlackPoll = null; return; }
                   if (checkVideoFrameRendered(vid)) verifyRendered();
@@ -303,7 +303,7 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
       g.rotate((camOrientDeg % 360) * Math.PI / 180);
       g.drawImage(vid, -vid.videoWidth / 2, -vid.videoHeight / 2);
       loadSnapIntoEditor(cv.toDataURL('image/jpeg', 0.88));
-      showToast('📸 사진 촬영 완료 (글씨 진하게·회전·이름 가리기 가능)');
+      showToast('사진 촬영 완료 (글씨 진하게·회전·이름 가리기 가능)');
     });
     document.getElementById('btn-cam-sharp').addEventListener('click', (e) => {
       snapSharp = !snapSharp;
@@ -317,7 +317,7 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
     document.getElementById('btn-cam-mask-mode').addEventListener('click', (e) => {
       snapMaskMode = !snapMaskMode;
       e.currentTarget.classList.toggle('active', snapMaskMode);
-      showToast(snapMaskMode ? '⬛ 사진 위 이름 부분을 드래그해 가리세요' : '이름 가리기 모드 종료');
+      showToast(snapMaskMode ? '사진 위 이름 부분을 드래그해 가리세요' : '이름 가리기 모드 종료');
     });
     document.getElementById('btn-cam-mask-clear').addEventListener('click', () => {
       snapMasks = [];
@@ -336,12 +336,12 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
     });
     document.getElementById('btn-cam-snap-save').addEventListener('click', () => {
       if (!lastSnapDataUrl) { showToast('먼저 사진을 찍어 주세요.'); return; }
-      showToast('☁️ 스냅샷 서버 저장 중...');
+      showToast('스냅샷 서버 저장 중...');
       apiPost('snapshot', {
         label: `${state.selectedClass}_${state.selectedPeriod}`,
         imageDataUrl: lastSnapDataUrl
       }).then(() => {
-        showToast('✅ 스냅샷 드라이브 저장 완료!');
+        showToast('스냅샷 드라이브 저장 완료!');
         document.getElementById('btn-cam-snapshots').click();
       }).catch(e => showToast('스냅샷 저장 실패: ' + e.message));
     });
@@ -360,7 +360,7 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
               <b>${escHtml(it.label || it.fileName || '스냅샷')}</b>
               <div style="color:#64748b;font-size:11px;">${escHtml(it.studentNo || '')} ${escHtml(it.studentName || '')} ${escHtml(it.createdAt || '')}</div>
             </div>
-            <button class="tool-btn active" data-cam-snap-id="${escHtml(it.fileId || '')}">🖼️ 판서</button>
+            <button class="tool-btn active" data-cam-snap-id="${escHtml(it.fileId || '')}">판서</button>
           </div>`).join('');
         box.querySelectorAll('[data-cam-snap-id]').forEach(btn => btn.addEventListener('click', () => {
           const fid = btn.dataset.camSnapId;

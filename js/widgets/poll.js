@@ -16,7 +16,7 @@
     const sel = document.getElementById('poll-saved-q-select');
     if (!sel) return;
     const prev = sel.value;
-    let opts = '<option value="">⭐ 저장 질문...</option>';
+    let opts = '<option value="">저장 질문...</option>';
     (state.savedPollQuestions || []).forEach(q => {
       opts += `<option value="${escHtml(q.id)}">${escHtml(String(q.question || '').slice(0, 22))}</option>`;
     });
@@ -33,7 +33,7 @@
     if (rBadge) {
       if (state.remotePollId) {
         rBadge.style.display = 'block';
-        rBadge.textContent = `📡 원격 설문 ID: ${state.remotePollId}`;
+        rBadge.textContent = `원격 설문 ID: ${state.remotePollId}`;
         const qb = document.getElementById('poll-qr-box');
         if (qb && window.__pollRemoteActive) {
           qb.style.display = 'block';
@@ -56,7 +56,7 @@
     const resBox = document.getElementById('poll-result-box');
     const blindBox = document.getElementById('poll-blind-status');
     const revealBtn = document.getElementById('btn-poll-reveal');
-    if (revealBtn) revealBtn.textContent = state.pollRevealed ? '📝 투표 화면으로' : '👀 결과 공개';
+    if (revealBtn) revealBtn.textContent = state.pollRevealed ? '투표 화면으로' : '결과 공개';
 
     const colors = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#4f46e5', '#0d9488', '#ea580c'];
 
@@ -78,7 +78,7 @@
         return `
           <div class="poll-bar-row${isCorrect ? ' is-correct' : ''}">
             <div class="poll-bar-head">
-              <span>${label}${isCorrect ? '<span class="poll-ans-badge">✅ 정답</span>' : ''}</span>
+              <span>${label}${isCorrect ? '<span class="poll-ans-badge">정답</span>' : ''}</span>
               <span>${c}표 (${pct}%)</span>
             </div>
             <div class="poll-bar-track">

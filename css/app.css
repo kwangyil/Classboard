@@ -2452,3 +2452,47 @@
 #w-groups:not(.fb-open) #fb-preset-bar,
 #w-groups:not(.fb-open) .fb-row,
 #w-groups:not(.fb-open) #fb-log-box { display: none !important; }
+
+/* === 클래스로그(ClassLog) 6차 보완 (v20261224-6) === */
+/* 1. 미니바 제목 한 줄 고정 (출결 등 좁은 위젯 두 줄 접힘 방지) */
+.w-float-bar .w-pill-drag {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+}
+.w-float-bar .w-pill-drag > span {
+  white-space: nowrap !important;
+}
+
+/* 2. 설문 편집 입력칸 확대 */
+#poll-edit-panel #poll-q-input,
+#poll-edit-panel #poll-opts-input {
+  flex: 1 1 220px !important;
+  width: auto !important;
+  min-width: 180px !important;
+}
+
+/* 3. 좁은 노트북 창(<= 1200px)에서 하단 독 23개 구성 유지하며 가로 잘림 완화 */
+@media (max-width: 1200px) {
+  #bottombar {
+    gap: 4px !important;
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #bottombar .dock-group { gap: 2px !important; }
+  #bottombar .dock-group + .dock-group {
+    padding-left: 5px !important;
+    margin-left: 2px !important;
+  }
+  #bottombar .icon-btn {
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 44px !important;
+    font-size: 15px !important;
+    padding: 2px 1px !important;
+  }
+  #bottombar .icon-btn .dock-lbl {
+    font-size: 9.5px !important;
+  }
+  .dock-svg { width: 17px !important; height: 17px !important; }
+}
