@@ -2120,10 +2120,22 @@
 #live-ticker-clock{font-size:15px;padding:5px 11px}
 .live-ticker-badge{font-size:13px;padding:5px 11px}
 
-/* === 클래스로그(ClassLog) 정식 레이아웃 === */
-/* 1. 상단바 다이어트 & 색감 통일 */
+/* === 클래스로그(ClassLog) 정식 레이아웃 및 UI 수정 (2026-12-24-4) === */
+/* 1. 상단바 정렬 & 색감 통일 */
 #lesson-id-badge { display: none !important; }
-#topbar { background: rgba(15, 23, 42, 0.98) !important; border-bottom: 1px solid #334155 !important; }
+#topbar {
+  background: rgba(15, 23, 42, 0.98) !important;
+  border-bottom: 1px solid #334155 !important;
+  align-items: center !important;
+}
+#autosave-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1.15 !important;
+  text-align: center !important;
+}
+.brand-mini { font-weight: 900; white-space: nowrap; }
 #topbar .info-pill-btn {
   background: #1e293b !important;
   color: #f8fafc !important;
@@ -2132,13 +2144,23 @@
 }
 #topbar .info-pill-btn:hover { background: #334155 !important; border-color: #64748b !important; }
 
-/* 2. 하단 독: 전체 버튼 유지 + 크기·간격 조화 */
+/* 2. 실시간 띠 & 하단 독 */
+#live-ticker-bar { height: 38px !important; border-radius: 0 !important; overflow: hidden; }
+.live-ticker-viewport { overflow: hidden; flex: 1; }
+.live-ticker-track { white-space: nowrap; }
+
 #bottombar {
   padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px)) !important;
   gap: 6px !important;
   background: rgba(15, 23, 42, 0.98) !important;
 }
 #bottombar .dock-group { gap: 4px !important; }
+#bottombar .dock-group + .dock-group {
+  border-left: 1px solid #475569;
+  padding-left: 8px;
+  margin-left: 4px;
+}
+.dock-svg { width: 20px; height: 20px; display: block; margin: 0 auto; }
 #bottombar .icon-btn {
   width: 50px !important;
   min-width: 50px !important;
@@ -2158,29 +2180,26 @@
 #bottombar .icon-btn.save-icon { background: #16a34a !important; border-color: #4ade80 !important; }
 #bottombar .icon-btn.save-icon .dock-lbl { color: #ffffff !important; }
 
-/* 3. 투명도 기능 완전 제거 */
-.w-opacity-wrap, .wctx-opacity-row { display: none !important; }
-.widget { opacity: 1 !important; }
+/* 3. 불필요 요소(도구 버튼·투명도·글씨 -/+) 숨김 (판서 글상자·안내 글씨·화상기 확대는 유지) */
+.w-pill-tools, .w-font-ctrl-group, .w-opacity-wrap, .wctx-opacity-row { display: none !important; }
+.w-opacity-wrap:has(.notice-font-range),
+.w-opacity-wrap:has(#cam-zoom-range) { display: inline-flex !important; }
+.w-opacity-wrap:has(#board-tb-size) { display: none !important; }
+.w-opacity-wrap.tb-size-visible:has(#board-tb-size) { display: inline-flex !important; }
+.widget { opacity: 1 !important; border: 1px solid #cbd5e1; border-radius: 12px; }
 
-/* 4. 위젯 조작: 아래쪽 34px 상시 미니바 + 테두리 8px 실수 방지 */
+/* 4. 위젯 40px 하단 미니바 + 하단 리사이즈 정상 동작(z-index 계층 정리) */
 .w-bottom-grab-bar { display: none !important; }
 .widget-body { padding-top: 6px !important; order: 1 !important; }
 .widget.tools-open .widget-body { padding-top: 6px !important; }
-.widget .w-drawer {
-  order: 2 !important;
-  max-height: 150px !important;
-  background: #f8fafc !important;
-  border-top: 1px solid #cbd5e1 !important;
-  border-bottom: none !important;
-}
 .w-float-bar {
   position: static !important;
   order: 3 !important;
   display: flex !important;
   flex: 0 0 auto !important;
-  height: 34px !important;
-  min-height: 34px !important;
-  padding: 0 8px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 38px 0 8px !important;
   background: #f1f5f9 !important;
   border-top: 1px solid #cbd5e1 !important;
   color: #0f172a !important;
@@ -2188,16 +2207,17 @@
   justify-content: space-between !important;
   gap: 6px !important;
   cursor: grab !important;
+  z-index: 50 !important;
 }
 .w-float-bar:active { cursor: grabbing !important; }
-.widget.minimized { height: 36px !important; min-height: 36px !important; }
+.widget.minimized { height: 40px !important; min-height: 40px !important; }
 .widget.minimized .w-float-bar { border-top: none !important; }
 .widget.move-mode:not(.minimized) { padding-bottom: 0 !important; outline: none !important; }
 .widget.move-mode .widget-body { pointer-events: auto !important; }
 .w-move-done-btn { display: none !important; }
 .w-float-bar .w-pill, .w-float-bar .w-act-pill {
-  height: 26px !important;
-  min-height: 26px !important;
+  height: 28px !important;
+  min-height: 28px !important;
   font-size: 12px !important;
   padding: 0 8px !important;
   border-radius: 7px !important;
@@ -2212,178 +2232,160 @@
   font-weight: 800 !important;
   color: #0f172a !important;
 }
-.w-float-bar .w-act-pill { width: 26px !important; min-width: 26px !important; padding: 0 !important; }
+.w-float-bar .w-act-pill { width: 28px !important; min-width: 28px !important; padding: 0 !important; }
 .w-float-bar .w-close-btn { color: #dc2626 !important; border-color: #fecaca !important; background: #fef2f2 !important; }
 .w-float-bar .w-close-btn:hover { background: #dc2626 !important; color: #ffffff !important; }
 .w-float-bar .w-max-btn { display: none !important; }
 
-/* 테두리 크기 조절 영역 8px로 축소 (실수 방지) */
-.w-resize-edge.edge-e, .w-resize-edge.edge-w { width: 8px !important; }
-.w-resize-edge.edge-n, .w-resize-edge.edge-s { height: 8px !important; }
-.resize-handle { width: 16px !important; height: 16px !important; background: transparent !important; }
+/* 8방향 리사이즈 영역: 미니바(z:50)보다 위에 두어 아래쪽 리사이즈가 막히지 않게 함 */
+.w-resize-edge { z-index: 90 !important; }
+.w-resize-edge.edge-n { height: 10px !important; }
+.w-resize-edge.edge-s { bottom: 0 !important; left: 16px !important; right: 36px !important; height: 12px !important; cursor: ns-resize !important; }
+.w-resize-edge.edge-e, .w-resize-edge.edge-w { width: 10px !important; }
+.w-resize-edge.edge-nw, .w-resize-edge.edge-ne, .w-resize-edge.edge-sw { z-index: 92 !important; }
+.resize-handle {
+  z-index: 95 !important;
+  width: 34px !important;
+  height: 34px !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(100, 116, 139, 0.5) 6px 8px) !important;
+  border-radius: 0 0 12px 0 !important;
+  cursor: nwse-resize !important;
+}
 
-/* 5. 도구 버튼 제거 대상 5개 위젯 (출결·매체·제출함·음성·QR / 설문은 도구 버튼 유지) */
-#w-attendance .w-pill-tools, #w-attendance .w-drawer,
-#w-media .w-pill-tools, #w-media .w-drawer,
-#w-submit .w-pill-tools, #w-submit .w-drawer,
-#w-voice .w-pill-tools, #w-voice .w-drawer,
-#w-qr .w-pill-tools, #w-qr .w-drawer { display: none !important; }
+/* 5. 위젯 도구 팝오버(.w-drawer) — 필요한 위젯만 깔끔하게 열리고, 판서·화상기는 완전 숨김 */
+.widget .w-drawer { display: none !important; }
+.widget.tools-open .w-drawer {
+  display: flex !important;
+  position: absolute !important;
+  right: 10px !important;
+  bottom: 48px !important;
+  z-index: 85 !important;
+  width: min(420px, calc(100% - 20px)) !important;
+  max-height: 55% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  padding: 10px !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22) !important;
+}
+#w-board .w-drawer,
+#w-cam .w-drawer,
+#w-attendance .w-drawer,
+#w-media .w-drawer,
+#w-submit .w-drawer,
+#w-voice .w-drawer,
+#w-qr .w-drawer { display: none !important; }
 #fb-sync-badge { display: none !important; }
 
-/* 6. 판서 하단 도구바 2단 컴팩트 배치 */
+/* 6. 판서: 1줄 플로팅 캡슐 바 + 확장 팝오버 */
 #board-bottom-tools {
-  flex-wrap: wrap !important;
-  white-space: normal !important;
-  overflow-x: visible !important;
-  row-gap: 5px !important;
-  column-gap: 5px !important;
-  padding: 6px 8px !important;
-  justify-content: flex-start !important;
+  position: absolute !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 12px !important;
+  transform: translateX(-50%) !important;
+  width: auto !important;
+  max-width: calc(100% - 24px) !important;
+  display: inline-flex !important;
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+  overflow-x: auto !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 10px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18) !important;
+  z-index: 60 !important;
 }
-.board-tools-break { flex-basis: 100% !important; height: 0 !important; width: 100% !important; }
-.board-inline-pages { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+#board-bottom-tools .tool-btn {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 9px !important;
+  border-radius: 999px !important;
+  font-size: 12.5px !important;
+}
+.board-inline-pages {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding-left: 6px !important;
+  margin-left: 2px !important;
+  border-left: 1px solid #e2e8f0 !important;
+}
+.board-more-popover {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: 62px;
+  transform: translateX(-50%);
+  z-index: 65;
+  width: min(460px, calc(100% - 24px));
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.24);
+  flex-direction: column;
+  gap: 8px;
+}
+.board-more-popover.open { display: flex; }
+.board-more-popover .bmp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.board-more-popover .bmp-actions {
+  padding-top: 6px;
+  border-top: 1px solid #e2e8f0;
+}
+#sheetbar { bottom: 64px !important; left: 12px !important; z-index: 56 !important; }
 
-/* 7. 알람: 효과음 접기/펼치기 + 중복 버튼 정리 */
-#btn-timer-full { display: none !important; }
-#timer-direct-wrap { display: none !important; }
+/* 7. 화상기: 상단 바 + 깔끔한 접이식 설정 패널 (빈 흰 박스·가로 스크롤 제거) */
+.cam-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.cam-opt-panel {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.cam-opt-panel.open { display: flex; }
+
+/* 8. 알람·출결·활동·소통 정리 */
+#btn-timer-full, #timer-direct-wrap { display: none !important; }
 #timer-sfx-row { display: none !important; margin-top: 6px; }
 #timer-sfx-row.sfx-open { display: flex !important; }
 .timer-top-tabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 2px; }
 
-/* 8. 활동·소통 카드 비율 개선 + 모달 헤더 스타일 복구 */
-#w-groups .group-board { grid-template-columns: repeat(auto-fill, minmax(calc(220px * var(--card-font-scale, 1)), 1fr)) !important; }
-#w-comm .comm-grid { grid-template-columns: repeat(auto-fill, minmax(calc(140px * var(--card-font-scale, 1)), 1fr)) !important; }
-.modal-head {
-  padding: 11px 14px;
-  background: #f1f5f9;
-  border-bottom: 1px solid #e2e8f0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-weight: 800;
-}
-
-/* 9. 출결 위젯 전면 개편 (차분한 카드 + 상태·사유 표시 + 빠른 팝업) */
-#w-attendance .att-summary-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 6px 10px;
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
-}
-.att-sum-chips-wrap { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+#w-attendance .att-card { background: #f0fdf4 !important; border-color: #bbf7d0 !important; }
 #w-attendance .att-grid {
-  grid-template-columns: repeat(auto-fill, minmax(calc(138px * var(--card-font-scale, 1)), 1fr)) !important;
-  align-content: start !important;
-  grid-auto-rows: auto !important;
-  gap: 7px !important;
-  padding: 8px !important;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+  gap: 6px !important;
 }
-#w-attendance .att-card {
-  height: auto !important;
-  min-height: 54px !important;
-  padding: 8px 10px !important;
-  border-radius: 10px !important;
-  border: 1.5px solid #cbd5e1 !important;
-  background: #ffffff !important;
-  color: #0f172a !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 3px !important;
-  cursor: pointer !important;
-  transition: transform 0.1s, border-color 0.15s, background 0.15s;
+#w-groups .group-board {
+  grid-template-columns: repeat(auto-fit, minmax(calc(220px * var(--card-font-scale, 1)), 1fr)) !important;
 }
-#w-attendance .att-card:hover { border-color: #60a5fa !important; background: #f8fafc !important; }
-#w-attendance .att-card:active { transform: scale(0.97); }
-#w-attendance .att-card .att-name {
-  font-size: calc(15px * var(--card-font-scale, 1)) !important;
-  font-weight: 800 !important;
-  color: #0f172a;
+#w-comm .comm-grid {
+  grid-template-columns: repeat(auto-fit, minmax(calc(140px * var(--card-font-scale, 1)), 1fr)) !important;
 }
-.att-sub-line {
-  font-size: calc(12px * var(--card-font-scale, 1));
-  font-weight: 800;
-  padding: 1px 7px;
-  border-radius: 999px;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#w-attendance .att-card.st-지각 { background: #fefce8 !important; border-color: #eab308 !important; }
-#w-attendance .att-card.st-지각 .att-sub-line { background: #fef08a; color: #854d0e; }
-#w-attendance .att-card.st-조퇴 { background: #fff7ed !important; border-color: #f97316 !important; }
-#w-attendance .att-card.st-조퇴 .att-sub-line { background: #fed7aa; color: #9a3412; }
-#w-attendance .att-card.st-결석 { background: #fef2f2 !important; border-color: #ef4444 !important; }
-#w-attendance .att-card.st-결석 .att-sub-line { background: #fecaca; color: #991b1b; }
-#w-attendance .att-card.st-자리비움 { background: #f5f3ff !important; border-color: #8b5cf6 !important; }
-#w-attendance .att-card.st-자리비움 .att-sub-line { background: #ddd6fe; color: #5b21b6; }
-
-/* 출결 빠른 선택 팝업 */
-#att-quick-modal .modal-box { width: min(460px, calc(100vw - 28px)) !important; }
-.att-modal-status-row {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 12px;
-}
-.att-modal-st-btn {
-  height: 44px;
-  border-radius: 10px;
-  border: 1.5px solid #cbd5e1;
-  background: #f8fafc;
-  color: #1e293b;
-  font-size: 13.5px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.att-modal-st-btn.active-출석 { background: #16a34a; color: #fff; border-color: #15803d; }
-.att-modal-st-btn.active-지각 { background: #eab308; color: #0f172a; border-color: #ca8a04; }
-.att-modal-st-btn.active-조퇴 { background: #f97316; color: #fff; border-color: #ea580c; }
-.att-modal-st-btn.active-결석 { background: #dc2626; color: #fff; border-color: #b91c1c; }
-.att-modal-st-btn.active-자리비움 { background: #7c3aed; color: #fff; border-color: #6d28d9; }
-.att-modal-reasons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.att-modal-reason-btn {
-  height: 34px;
-  padding: 0 11px;
-  border-radius: 999px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #334155;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.att-modal-reason-btn.active { background: #2563eb; color: #ffffff; border-color: #1d4ed8; }
-
-
-
-#lesson-id-badge{display:none!important}
-#topbar{align-items:center}
-#autosave-badge{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;text-align:center}
-.brand-mini{font-weight:900;white-space:nowrap}
-#live-ticker-bar{height:36px;border-radius:10px;overflow:hidden}
-.live-ticker-viewport{overflow:hidden;flex:1}
-.live-ticker-track{white-space:nowrap}
-#bottombar .dock-group{gap:4px}
-#bottombar .dock-group+.dock-group{border-left:1px solid #475569;padding-left:8px;margin-left:4px}
-.dock-svg{width:20px;height:20px;display:block;margin:0 auto}
-.w-pill-tools,.w-font-ctrl-group{display:none!important}
-.w-opacity-wrap{display:none!important}
-.w-opacity-wrap:has(#board-tb-size),.w-opacity-wrap:has(.notice-font-range),.w-opacity-wrap:has(#cam-zoom-range){display:inline-flex!important}
-.widget .w-float-bar{height:40px!important;min-height:40px!important}
-.widget{border:1px solid #cbd5e1;border-radius:12px}
-.widget .w-drawer{display:none}
-.widget.tools-open .w-drawer{display:flex!important;position:absolute;right:8px;bottom:48px;z-index:80;width:min(440px,92%);max-height:55%;overflow:auto;flex-wrap:wrap;gap:6px;padding:10px;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.25)}
-.resize-handle{width:34px!important;height:34px!important;right:0;bottom:0;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(100,116,139,.55) 6px 8px)!important;border-radius:0 0 12px 0;cursor:nwse-resize}
-/* 클래스로그 2차: 핵심 4위젯 */
-#w-attendance .att-card{background:#f0fdf4;border-color:#bbf7d0}
-#w-attendance .att-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
-#w-groups .group-grid,#w-groups .groups-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
-#board-bottom-tools{flex-wrap:nowrap;overflow-x:auto}
-#sheetbar{z-index:56}

@@ -84,7 +84,7 @@
     const op = cfg.opacity == null ? 100 : cfg.opacity;
     document.getElementById('wctx-opacity').value = String(op);
     document.getElementById('wctx-opacity-val').textContent = op + '%';
-    document.getElementById('wctx-tools-btn').innerHTML = `<span>🎛️ ${cfg.toolsOpen ? '도구 숨기기' : '도구 보이기'}</span>`;
+    document.getElementById('wctx-tools-btn').innerHTML = `<span>${cfg.toolsOpen ? '위젯 도구 닫기' : '위젯 도구 열기'}</span>`;
     document.getElementById('wctx-max-btn').innerHTML = `<span>⛶ ${cfg.maximized ? '원래 크기' : '전체화면'}</span>`;
     menu.classList.add('open');
     const mw = menu.offsetWidth || 200;
@@ -618,7 +618,6 @@
         e.stopPropagation();
         const w = menuBtn.closest('.widget');
         if (w) {
-          if (state.widgets[w.id]) { state.widgets[w.id].toolsOpen = !state.widgets[w.id].toolsOpen; persistLocal(); applyWidgetGeom(w.id); }
           const menuEl = document.getElementById('widget-ctx-menu');
           if (ctxTargetWidgetId === w.id && menuEl && menuEl.classList.contains('open')) {
             closeWidgetCtxMenu();
