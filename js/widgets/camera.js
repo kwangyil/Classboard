@@ -8,9 +8,9 @@
     const vid = document.getElementById('cam-video');
     if (!vid) return;
     vid.style.transform = `scale(${camZoom}) rotate(${camOrientDeg}deg)`;
-    const lbls = { 0: '🔄 가로 고정', 90: '🔄 세로(90°)', 180: '🔄 가로(180°)', 270: '🔄 세로(270°)' };
+    const lbls = { 0: '가로 고정', 90: '세로(90°)', 180: '가로(180°)', 270: '세로(270°)' };
     const ob = document.getElementById('btn-cam-orient');
-    if (ob) ob.textContent = lbls[camOrientDeg] || '🔄 가로 고정';
+    if (ob) ob.textContent = lbls[camOrientDeg] || '가로 고정';
     const zv = document.getElementById('cam-zoom-val');
     if (zv) zv.textContent = camZoom.toFixed(1) + 'x';
   }

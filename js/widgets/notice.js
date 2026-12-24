@@ -35,7 +35,7 @@
   function populateNoticeTemplateSelect(sel) {
     if (!sel) return;
     const prev = sel.value;
-    let opts = '<option value="">✨ 양식 선택...</option>';
+    let opts = '<option value="">양식 선택...</option>';
     Object.entries(NOTICE_PRESET_TPLS).forEach(([k, v]) => {
       opts += `<option value="preset:${k}">${escHtml(v.label)}</option>`;
     });
@@ -94,7 +94,7 @@
     const hlBtn = win.querySelector('.notice-hl-btn');
     const clearBtn = win.querySelector('.notice-clear-btn');
     const titleLbl = win.querySelector('.notice-title-lbl');
-    if (titleLbl) titleLbl.textContent = '📋 ' + (item.title || '안내');
+    if (titleLbl) titleLbl.textContent = item.title || '안내';
     populateNoticeTemplateSelect(tplSel);
     const fs = item.fontSize || 16;
     if (ed) {
