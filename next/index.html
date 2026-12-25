@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261225-3">
+<link rel="stylesheet" href="css/app.css?v=20261225-4">
 </head>
 <body>
 <header id="topbar">
@@ -139,6 +139,18 @@
     </div>
     <div class="resize-handle"></div>
   </section>
+  <section id="w-lesson" class="widget hidden " data-wname="활동지">
+    <div class="widget-body" id="lesson-body"></div>
+    <div class="w-pan" data-pan-id="make"><div class="p-g"><button type="button" class="tool-btn" data-lb="sample" data-type="activity">활동지 견본</button><button type="button" class="tool-btn" data-lb="sample" data-type="choice">문제 풀이 견본</button><span class="note">줄 앞에 제목: 지문: 활동: 질문: 보기: 쪽지: 를 붙이면 나뉩니다</span></div><textarea id="lesson-src" rows="12" spellcheck="false"></textarea><div class="p-g"><button type="button" id="btn-lesson-send" class="tool-btn" data-lb="send">학생에게 보내기</button><span id="lesson-count" class="note"></span></div></div>
+    <div class="w-bar"><button type="button" id="btn-lesson-next" class="tool-btn go" data-lb="next">다음 단계</button><button type="button" class="tool-btn" data-lb="open">학생 화면 열기</button><button type="button" class="tool-btn push" data-lb="fill">보기용 답 채우기</button><button type="button" class="tool-btn" data-pan="make">활동지 만들기</button></div>
+    <div class="w-frame">
+      <span class="w-title" title="누르면 창 설정, 끌면 옮기기">활동지<span id="lesson-sub" class="w-sub"></span></span>
+      <button type="button" class="w-f w-max-btn" title="크게" aria-label="크게"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 20h5v-5M4 4l6 6M20 20l-6-6"/></svg></button>
+      <button type="button" class="w-f w-min-btn" title="접기" aria-label="접기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button type="button" class="w-f w-close-btn" title="닫기" aria-label="닫기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="resize-handle"></div>
+  </section>
   <section id="w-poll" class="widget hidden " data-wname="설문">
     <div class="widget-body ">
       <div id="poll-q-display" class="poll-q"></div>
@@ -254,6 +266,7 @@
   <div class="dock-group">
     <button class="icon-btn" data-toggle-widget="w-board"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg><span class="dock-lbl">판서</span></button>
     <button class="icon-btn" data-toggle-widget="w-groups"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20c0-3 2-5 5-5s5 2 5 5M16 5a3 3 0 0 1 0 6M21 20c0-3-2-4-4-5"/></svg><span class="dock-lbl">활동</span></button>
+    <button class="icon-btn" data-toggle-widget="w-lesson"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3"/></svg><span class="dock-lbl">활동지</span></button>
     <button class="icon-btn" data-toggle-widget="w-timer"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2"/></svg><span class="dock-lbl">알람</span></button>
     <button class="icon-btn" data-toggle-widget="w-picker"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg><span class="dock-lbl">뽑기</span></button>
     <button class="icon-btn" data-toggle-widget="w-poll"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="dock-lbl">설문</span></button>
@@ -753,6 +766,7 @@
       </div>
       <div id="sws-msg" class="stu-msg"></div>
       <div id="sws-preview-wrap"></div>
+      <div id="lesson-root" hidden></div>
     </div>
 
     <div id="stu-pane-teacher" style="display:none;flex-direction:column;gap:8px;">
@@ -804,6 +818,14 @@
   </div>
 </div>
 
+<!-- 활동지: 학생 답 보기·검사 -->
+<div id="lesson-view-modal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:860px;">
+    <div class="modal-header"><span id="lesson-view-title"></span><span id="lesson-view-state" class="note"></span><button type="button" class="tool-btn" data-lb="close">닫기</button></div>
+    <div class="modal-body" id="lesson-view-body"></div>
+    <div class="modal-footer"><input id="lesson-view-msg" class="tool-btn grow" placeholder="다시 쓸 곳을 알려 주기 (선택)" /><button type="button" class="tool-btn" data-lb="redo">다시 쓰기</button><button type="button" class="tool-btn success-tool" data-lb="ok">통과</button></div>
+  </div>
+</div>
 <!-- QR 크게 보기 모달 -->
 <div id="qr-big-modal" class="modal-backdrop">
   <div class="modal-box">
@@ -859,23 +881,24 @@
 </div>
 <div id="toast"></div>
 <script>window.__GAS_PARAMS__ = window.__GAS_PARAMS__ || {};</script>
-<script src="js/core.js?v=20261225-3"></script>
-<script src="js/widgets/groups.js?v=20261225-3"></script>
-<script src="js/widgets/attendance.js?v=20261225-3"></script>
-<script src="js/widgets/poll.js?v=20261225-3"></script>
-<script src="js/widgets/comm.js?v=20261225-3"></script>
-<script src="js/widgets/qr.js?v=20261225-3"></script>
-<script src="js/widgets/timer.js?v=20261225-3"></script>
-<script src="js/shell.js?v=20261225-3"></script>
-<script src="js/widgets/board.js?v=20261225-3"></script>
-<script src="js/widgets/voice.js?v=20261225-3"></script>
-<script src="js/widgets/camera.js?v=20261225-3"></script>
-<script src="js/widgets/screens.js?v=20261225-3"></script>
-<script src="js/widgets/student.js?v=20261225-3"></script>
-<script src="js/boot.js?v=20261225-3"></script>
-<script src="js/widgets/notice.js?v=20261225-3"></script>
-<script src="js/widgets/settings.js?v=20261225-3"></script>
-<script src="js/widgets/remote.js?v=20261225-3"></script>
+<script src="js/core.js?v=20261225-4"></script>
+<script src="js/widgets/groups.js?v=20261225-4"></script>
+<script src="js/widgets/attendance.js?v=20261225-4"></script>
+<script src="js/widgets/poll.js?v=20261225-4"></script>
+<script src="js/widgets/comm.js?v=20261225-4"></script>
+<script src="js/widgets/qr.js?v=20261225-4"></script>
+<script src="js/widgets/timer.js?v=20261225-4"></script>
+<script src="js/shell.js?v=20261225-4"></script>
+<script src="js/widgets/board.js?v=20261225-4"></script>
+<script src="js/widgets/voice.js?v=20261225-4"></script>
+<script src="js/widgets/camera.js?v=20261225-4"></script>
+<script src="js/widgets/screens.js?v=20261225-4"></script>
+<script src="js/widgets/student.js?v=20261225-4"></script>
+<script src="js/widgets/lesson.js?v=20261225-4"></script>
+<script src="js/boot.js?v=20261225-4"></script>
+<script src="js/widgets/notice.js?v=20261225-4"></script>
+<script src="js/widgets/settings.js?v=20261225-4"></script>
+<script src="js/widgets/remote.js?v=20261225-4"></script>
 
 </body>
 </html>

@@ -416,3 +416,49 @@ mark.notice-hl{background:#ffe48a;color:#16181f;border-radius:4px;padding:1px 5p
 .is-student #stu-poll-q{font-size:24px!important}
 .is-student #stu-memo{min-height:160px}
 }
+/* ── 활동지 수업: 학생 ── */
+#lesson-root{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ls-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}.ls-title{font-size:18px;margin-right:auto}
+.ls-steps{display:flex;gap:4px;overflow-x:auto;max-width:100%}
+.ls-steps>*{flex:none;border:0;border-radius:8px;padding:7px 12px;background:var(--fill);color:var(--mute);font-size:15px;font-weight:600;line-height:1.5}
+.ls-steps .done{color:var(--ink)}.ls-steps .on{background:var(--on);color:var(--onk)}
+.ls-guide{font-size:16px;color:var(--mute)}.ls-guide b{color:var(--on)}.ls-guide small{font-size:14px}
+.ls-tabs{display:flex;gap:6px;overflow-x:auto;flex:none;padding:2px}
+.ls-tabs button{flex:1 0 auto;min-height:46px;border:0;border-radius:9px;background:var(--fill);color:var(--ink);font-size:16px;font-weight:600;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.ls-tabs small{font-size:14px;color:var(--on);font-weight:700}
+.ls-tabs button.on{background:var(--tint);box-shadow:inset 0 0 0 2px var(--on)}
+.ls-tabs i{width:10px;height:10px;border-radius:50%;border:2px solid var(--mute)}.ls-tabs i.full{background:var(--on);border-color:var(--on)}
+.ls-body{display:flex;flex-direction:column;gap:14px;min-height:0}
+.ls-text{background:var(--fill);border-radius:10px;padding:16px 18px;font-size:17px;line-height:1.8;user-select:text;-webkit-user-select:text}
+.ls-work{display:flex;flex-direction:column;gap:18px;min-width:0}
+.ls-work h3{margin:0;font-size:20px}.ls-work h4{margin:0;font-size:17px;line-height:1.5}.ls-work p{margin:0}
+.ls-q,.ls-meet,.ls-meet>div{display:flex;flex-direction:column;gap:10px}
+.ls-meet{border-bottom:1px solid var(--line);padding-bottom:16px}
+.ls-lv{display:flex;flex-direction:column;gap:6px}.ls-lv>b{font-size:15px;color:var(--mute)}.ls-lv.fin>b{color:var(--on)}
+.ls-lv>p{background:var(--fill);border-radius:9px;padding:10px 12px}
+.ls-note{background:var(--warn);border-radius:10px;padding:14px 16px;display:grid;gap:4px}.ls-note.wait{background:var(--fill);color:var(--mute)}
+.ls-opts{display:grid;gap:6px}.ls-opts .stu-btn.opt{min-height:48px;font-size:17px;font-weight:500}.ls-opts .stu-btn.opt:disabled{opacity:1}
+.ls-pick{display:flex;flex-wrap:wrap;gap:6px}.ls-pick .stu-btn{min-width:52px}
+.ls-why{background:var(--fill);border-radius:10px;padding:0 14px}.ls-why[open]{padding-bottom:14px}.ls-why summary{padding:12px 0;font-weight:600;cursor:pointer}
+.ls-why label{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:6px;margin-bottom:6px;font-size:16px}
+.ls-state{border-radius:9px;padding:12px 14px;background:var(--fill);font-weight:600}.ls-state.wait{background:var(--warn)}.ls-state.ok{background:var(--ok)}.ls-state.redo{background:var(--bad)}
+.ls-left ul{margin:4px 0 0;padding-left:20px}
+@media (min-width:860px){
+.ws-main #lesson-root{flex:1;min-height:0}
+.ls-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}.ls-body.solo{grid-template-columns:minmax(0,1fr)}
+.ls-text,.ls-work{overflow:auto;min-height:0}.ls-work{padding:2px 6px 12px 2px}
+}
+/* ── 활동지 수업: 선생님 창 ── */
+#lesson-body{gap:10px}.lb-steps{align-self:flex-start}
+.lb-row{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:8px 12px;align-items:center;background:var(--fill);border-radius:10px;padding:8px 12px}
+.lb-row>b{font-size:calc(18px*var(--fs));min-width:64px}
+.lb-row .tool-btn:not(.active){background:var(--paper)}
+.lb-parts{display:flex;gap:3px}.lb-parts button{width:40px;height:44px;border:0;border-radius:8px;background:var(--paper);color:var(--mute);font-size:16px;font-weight:600;padding:0}.lb-parts button.on{background:var(--on);color:var(--onk)}
+.lb-mem{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.lb-row>b+.lb-mem{grid-column:2/-1}
+.lb-stu{border:0;border-radius:8px;background:var(--paper);min-height:44px;padding:0 10px;font-size:calc(16px*var(--fs));font-weight:600;display:inline-flex;align-items:center;gap:6px}.lb-stu small,.lb-stu em{font-style:normal;font-size:14px;font-weight:500;color:var(--mute)}.lb-stu.full{background:var(--ok)}
+.lb-wait{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--warn);border-radius:10px;padding:8px 12px}.lb-wait .tool-btn{background:var(--paper)}
+@container (max-width:760px){.lb-row{grid-template-columns:auto minmax(0,1fr) auto}.lb-row .lb-mem{grid-column:1/-1!important}}
+#lesson-src{width:100%;border:1px solid var(--line);border-radius:9px;padding:12px;font:500 15px/1.6 inherit;font-family:inherit;background:var(--paper);color:var(--ink);resize:vertical}
+#w-lesson .w-pan{max-height:78%}
+#lesson-view-body section{border-top:1px solid var(--line);padding:12px 0}#lesson-view-body h4{margin:0 0 6px;font-size:17px}#lesson-view-body h4 small{color:var(--on)}
+.lv-line{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:4px 0;font-size:16px}.lv-line small{font-size:15px;color:var(--mute)}.lv-line .none{color:var(--mute)}

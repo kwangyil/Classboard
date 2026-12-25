@@ -159,7 +159,7 @@
     '2-8': ['2801 고은우','2802 김예원','2803 김태윤','2804 류하람','2805 박지안','2806 송민서','2807 신채은','2808 오준혁']
   };
   // 창 자리: 큰 창은 왼쪽 main, 작은 창은 오른쪽 s1·s2. 끌어서 옮긴 창(free)만 제멋대로 놓인다.
-  const BIG_WIDGETS = ['w-board', 'w-groups', 'w-attendance', 'w-poll', 'w-submit', 'w-cam', 'w-media'];
+  const BIG_WIDGETS = ['w-board', 'w-groups', ...(TRIAL ? ['w-lesson'] : []), 'w-attendance', 'w-poll', 'w-submit', 'w-cam', 'w-media'];
   const SMALL_WIDGETS = ['w-notice', 'w-timer', 'w-picker', 'w-voice', 'w-qr', 'w-comm'];
   const defaultWidgets = () => {
     const out = {};

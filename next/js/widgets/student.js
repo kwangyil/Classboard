@@ -141,6 +141,7 @@
       document.getElementById('stu-me-form').hidden = has;
       document.getElementById('stu-me-done').hidden = !has;
       document.getElementById('stu-me-label').textContent = has ? `${no} ${name}` : '';
+      LessonStudent.refresh();
     }
     if (!isTeacherMode && !isDirectUtilityMode) {
       document.getElementById('stu-me').hidden = false;
@@ -660,6 +661,11 @@
       const ws = currentSharedWorksheet, key = wsKey;
       const prevEl = document.getElementById('sws-preview-wrap');
       if (!ws || wsData || wsLoading || !prevEl) return;
+      if (ws.fileId === 'lesson') {
+        wsData = 'lesson';
+        LessonStudent.mount(document.getElementById('lesson-root'), cls);
+        return;
+      }
       const say = (txt) => { prevEl.innerHTML = '<p></p>'; prevEl.firstChild.textContent = txt; };
       wsLoading = true;
       say('활동지를 불러오는 중...');
@@ -704,6 +710,10 @@
       document.getElementById('sws-msg').textContent = '';
       document.getElementById('sws-info').textContent = ws ? (ws.fileName || '활동지').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/_/g, ' ') : '아직 받은 활동지가 없습니다.';
       document.getElementById('btn-sws-download').style.display = ws ? '' : 'none';
+      const isLesson = !!ws && ws.fileId === 'lesson';
+      document.getElementById('lesson-root').hidden = !isLesson;
+      document.querySelector('.sws-head').hidden = isLesson;
+      document.getElementById('sws-preview-wrap').hidden = isLesson;
       const drv = document.getElementById('link-sws-drive');
       const okLink = !!ws && /^https:\/\/drive\.google\.com\//.test(ws.downloadUrl || '');
       drv.href = okLink ? ws.downloadUrl : '#';
@@ -786,7 +796,11 @@
       // 시험판은 서버로 활동을 열 수 없으므로 화면을 볼 수 있게 모든 활동을 보기용으로 연다. (&wait=1 이면 대기 화면)
       if (TRIAL) {
         // &late=1 이면 다른 활동을 하는 중에 활동지가 늦게 들어오는 모습을 볼 수 있다.
-        const sheet = (GAS_PARAMS.late && !gateSeen) ? null : { fileId: 'demo', fileName: '보기용 활동지.svg', updatedAt: '시험판' };
+        // &file=1 이면 그림·PDF 활동지 화면, &type=choice 이면 문제 풀이 견본을 본다.
+        const ls = LessonStudent.current(cls);
+        const sheet = (GAS_PARAMS.late && !gateSeen) ? null
+          : GAS_PARAMS.file ? { fileId: 'demo', fileName: '보기용 활동지.svg', updatedAt: '시험판' }
+          : { fileId: 'lesson', fileName: ls.title, updatedAt: ls.id };
         gateSeen = true;
         applyStudentGateUI(GAS_PARAMS.wait ? {} : { submit: true, poll: true, voice: true, comm: true, pollId: 'demo', worksheet: sheet });
         return;
@@ -829,6 +843,7 @@
         }, delay);
       }
       scheduleNextStudentGatePoll();
+      if (TRIAL) window.addEventListener('storage', (e) => { if (e.key === LessonStore.key(cls)) pollStudentGate(false); });
     }
 
     // === 교사 폰 원격 제어 클라이언트 (1단계: 1회 저장 · 자동 재연결 · 오류 구분 · ack 완료 표시) ===

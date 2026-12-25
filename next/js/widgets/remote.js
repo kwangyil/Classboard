@@ -884,5 +884,4 @@
   applyWidgets();
   applyPinLock();
   startRemoteHost(false);
-
-
+  LessonBoard.init();
