@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261225-1">
+<link rel="stylesheet" href="css/app.css?v=20261225-2">
 </head>
 <body>
 <header id="topbar">
@@ -535,9 +535,19 @@
 <!-- 학생·교사 모바일 전용 화면 (?mode=student / poll / voice / cam / teacher) -->
 <div id="student-mode-root">
   <div class="stu-shell">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <div style="font-weight:900;font-size:17px;">클래스로그(ClassLog) 모바일</div>
+    <div class="stu-head">
+      <div class="stu-brand">클래스로그</div>
       <span id="stu-class-badge" class="lesson-badge">1-1반</span>
+    </div>
+    <div class="stu-side">
+    <div id="stu-me" class="stu-me" hidden>
+      <form id="stu-me-form" autocomplete="off">
+        <label>학번<input id="stu-me-no" class="stu-field" autocomplete="off" inputmode="numeric" maxlength="6" placeholder="예: 2801" /></label>
+        <label>이름<input id="stu-me-name" class="stu-field" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="20" /></label>
+        <button type="submit" class="stu-btn">확인</button>
+        <div id="stu-me-msg" class="stu-msg"></div>
+      </form>
+      <div id="stu-me-done" hidden><b id="stu-me-label"></b><button type="button" id="btn-stu-me-change" class="stu-btn secondary">다른 학생으로 바꾸기</button></div>
     </div>
     <div class="stu-tabs" id="stu-tabs">
       <button data-smode="remote" style="display:none;">칠판제어</button>
@@ -550,17 +560,19 @@
       <button data-smode="comm" style="display:none;">소통·질문</button>
       <button data-smode="worksheet" style="display:none;">활동지</button>
     </div>
+    </div>
+    <div class="stu-main">
 
     <div id="stu-pane-remote" style="display:none;flex-direction:column;gap:10px;">
       <div id="rem-status-bar" class="rem-status-bar wait">
-        <span id="rem-status-text">⚪ 칠판 미연결</span>
+        <span id="rem-status-text">칠판 미연결</span>
         <button id="btn-rem-reconnect" type="button" class="tool-btn active" style="display:none;height:34px;padding:0 11px;">재연결</button>
       </div>
       <div id="rem-err-box" class="rem-err-box"></div>
 
       <div id="rem-pair-box" class="rem-card" style="display:none;">
         <div class="rem-card-title"><span>칠판 최초 1회 연결</span></div>
-        <div style="font-size:12px;color:#475569;line-height:1.45;">칠판 <b>[설정 → 리모컨]</b>에서 QR을 1번만 찍거나, 복사한 연결 코드를 아래에 붙여넣으세요. 다음부터는 자동 연결됩니다.</div>
+        <div style="font-size:12px;color:var(--mute);line-height:1.45;">칠판 <b>[설정 → 리모컨]</b>에서 QR을 1번만 찍거나, 복사한 연결 코드를 아래에 붙여넣으세요. 다음부터는 자동 연결됩니다.</div>
         <input id="rem-code-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="stu-field" style="-webkit-text-security: disc;" placeholder="칠판 연결 코드 붙여넣기..." />
         <button id="btn-rem-code-save" type="button" class="rem-btn success">연결 저장 및 접속</button>
       </div>
@@ -600,7 +612,7 @@
           <button type="button" id="btn-rem-open-cam" class="rem-btn success" data-rem-cmd="open_cam" disabled>화상기 실행</button>
           <button type="button" id="btn-rem-voice-rec" class="rem-btn warn" disabled>음성 녹음·전송</button>
         </div>
-        <div id="rem-voice-status" style="font-size:12px;font-weight:700;color:#475569;">화상기 실행 또는 음성 전송 시 칠판에 해당 위젯이 자동으로 뜹니다.</div>
+        <div id="rem-voice-status" style="font-size:12px;font-weight:700;color:var(--mute);">화상기 실행 또는 음성 전송 시 칠판에 해당 위젯이 자동으로 뜹니다.</div>
       </div>
 
 
@@ -619,7 +631,7 @@
         <div class="rem-card">
           <div class="rem-card-title">
             <span><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 알람</span>
-            <span id="rem-timer-big" style="color:#0f172a;font-size:14px;font-weight:900;">3분 00초</span>
+            <span id="rem-timer-big" style="color:var(--ink);font-size:14px;font-weight:900;">3분 00초</span>
           </div>
           <div class="rem-row">
             <button id="btn-rem-timer-toggle" type="button" class="rem-btn lg success" data-rem-cmd="timer_toggle" style="flex:1.5;" disabled>▶ 시작</button>
@@ -638,19 +650,19 @@
         </div>
       </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:#475569;padding-top:2px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--mute);padding-top:2px;">
         <span id="rem-board-name">연결된 칠판 없음</span>
         <button id="btn-rem-unpair" type="button" class="tool-btn" style="height:32px;">연결 해제</button>
       </div>
-      <div style="font-size:11.5px;color:#64748b;text-align:center;">크롬 메뉴에서 <b>홈 화면에 추가</b>해 두면 다음부터 QR 없이 바로 열립니다.</div>
+      <div style="font-size:11.5px;color:var(--mute);text-align:center;">크롬 메뉴에서 <b>홈 화면에 추가</b>해 두면 다음부터 QR 없이 바로 열립니다.</div>
     </div>
 
 
     <div id="stu-pane-wait" style="display:none;flex-direction:column;gap:10px;">
       <div class="stu-wait-card">
-        <div><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:38px;height:38px;color:#64748b;"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-        <div style="font-size:16px;font-weight:900;color:#0f172a;">수업 활동 대기 중</div>
-        <div id="stu-wait-desc" style="font-size:13px;color:#475569;line-height:1.5;">
+        <div><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:38px;height:38px;color:var(--mute);"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <div style="font-size:16px;font-weight:900;color:var(--ink);">수업 활동 대기 중</div>
+        <div id="stu-wait-desc" style="font-size:13px;color:var(--mute);line-height:1.5;">
           선생님이 설문·음성·제출·소통 또는 활동지를 열면<br/>이 화면에 자동으로 나타납니다.
         </div>
         <button id="btn-stu-gate-refresh" type="button" class="stu-btn secondary" style="width:100%;max-width:220px;">새로고침</button>
@@ -664,7 +676,7 @@
       <input id="stu-files" class="stu-field" type="file" accept="image/*" multiple />
       <textarea id="stu-memo" class="stu-field" autocomplete="off" rows="2" placeholder="한 줄 메모 (선택)"></textarea>
       <button id="btn-stu-submit" class="stu-btn">제출하기</button>
-      <div id="stu-submit-msg" style="font-size:13px;font-weight:700;color:#0f766e;"></div>
+      <div id="stu-submit-msg" style="font-size:13px;font-weight:700;color:var(--on);"></div>
       <button id="btn-stu-reset" class="stu-btn secondary" style="display:none;">다른 친구 제출하기 (입력 초기화)</button>
     </div>
 
@@ -678,7 +690,7 @@
       <div id="stu-poll-q" style="font-weight:800;font-size:15px;"></div>
       <div id="stu-poll-opts" style="display:flex;flex-direction:column;gap:6px;"></div>
       <button id="btn-stu-poll-multi-send" class="stu-btn success" style="display:none;">선택한 항목 제출</button>
-      <div id="stu-poll-msg" style="font-size:13px;font-weight:700;color:#0f766e;"></div>
+      <div id="stu-poll-msg" style="font-size:13px;font-weight:700;color:var(--on);"></div>
       <button id="btn-stu-poll-reset" class="stu-btn secondary" style="display:none;">다른 친구 참여하기 (초기화)</button>
     </div>
 
@@ -692,7 +704,7 @@
       </div>
       <audio id="sv-player" controls style="width:100%;display:none;"></audio>
       <button id="btn-sv-send" class="stu-btn">음성 제출하기</button>
-      <div id="sv-msg" style="font-size:13px;font-weight:700;color:#0f766e;"></div>
+      <div id="sv-msg" style="font-size:13px;font-weight:700;color:var(--on);"></div>
       <button id="btn-sv-reset" class="stu-btn secondary" style="display:none;">다른 친구/모둠 제출하기 (초기화)</button>
     </div>
 
@@ -704,68 +716,69 @@
         <button id="btn-scam-stop" class="stu-btn danger" style="flex:1;min-width:110px;">■ 송출 종료</button>
         <button id="btn-scam-snap" class="stu-btn secondary" style="flex:1;min-width:120px;">스냅샷 전송</button>
       </div>
-      <div id="scam-msg" style="font-size:13px;font-weight:700;color:#0f766e;"></div>
+      <div id="scam-msg" style="font-size:13px;font-weight:700;color:var(--on);"></div>
     </div>
 
     <div id="stu-pane-media" style="display:none;flex-direction:column;gap:8px;">
       <input id="smedia-peer-id" class="stu-field" autocomplete="off" placeholder="칠판 매체 ID (QR 접속 시 자동 입력)" />
       <input id="smedia-file" class="stu-field" type="file" accept="image/*,video/*" />
       <button id="btn-smedia-send" class="stu-btn success">전자칠판으로 파일 보내기</button>
-      <div id="smedia-msg" style="font-size:13px;font-weight:700;color:#0f766e;">사진이나 동영상을 선택해 전자칠판 매체 위젯으로 보냅니다.</div>
+      <div id="smedia-msg" style="font-size:13px;font-weight:700;color:var(--on);">사진이나 동영상을 선택해 전자칠판 매체 위젯으로 보냅니다.</div>
     </div>
 
 
     <div id="stu-pane-comm" style="display:none;flex-direction:column;gap:12px;">
       <div class="stu-section-card">
-        <div class="stu-section-title">💖 친구에게 응원·피드백 보내기</div>
+        <div class="stu-section-title">친구에게 응원·피드백 보내기</div>
         <select id="scomm-to-select" class="stu-field"></select>
         <input id="scomm-from-input" class="stu-field" autocomplete="off" placeholder="보내는 사람 이름 (익명 체크 시 생략 가능)" />
-        <label style="font-size:13px;font-weight:700;color:#334155;display:flex;align-items:center;gap:6px;">
+        <label style="font-size:13px;font-weight:700;color:var(--mute);display:flex;align-items:center;gap:6px;">
           <input id="scomm-anon-chk" type="checkbox" /> 익명으로 보내기
         </label>
         <div id="scomm-preset-row" class="stu-preset-row"></div>
         <input id="scomm-msg-input" class="stu-field" autocomplete="off" placeholder="응원·피드백 메시지 입력..." />
-        <button id="btn-scomm-send" type="button" class="stu-btn success">💖 응원 보내기</button>
-        <div id="scomm-msg" style="font-size:13px;font-weight:700;color:#0f766e;"></div>
+        <button id="btn-scomm-send" type="button" class="stu-btn success">응원 보내기</button>
+        <div id="scomm-msg" style="font-size:13px;font-weight:700;color:var(--on);"></div>
       </div>
 
       <div class="stu-section-card">
-        <div class="stu-section-title">🙋 선생님께 질문 보내기</div>
+        <div class="stu-section-title">선생님께 질문 보내기</div>
         <input id="sq-name-input" class="stu-field" autocomplete="off" placeholder="이름 (선택 · 비우면 익명 질문)" />
         <textarea id="sq-text-input" class="stu-field" autocomplete="off" rows="3" placeholder="수업 중 궁금한 점을 적어 선생님께 보내세요..."></textarea>
-        <button id="btn-sq-send" type="button" class="stu-btn">🙋 질문 보내기</button>
-        <div id="sq-msg" style="font-size:13px;font-weight:700;color:#0f766e;"></div>
+        <button id="btn-sq-send" type="button" class="stu-btn">질문 보내기</button>
+        <div id="sq-msg" style="font-size:13px;font-weight:700;color:var(--on);"></div>
       </div>
     </div>
 
     <div id="stu-pane-worksheet" style="display:none;flex-direction:column;gap:10px;">
       <div class="stu-section-card">
         <div class="stu-section-title">선생님 활동지 확인 · 다운로드</div>
-        <div id="sws-info" style="font-size:13px;color:#334155;line-height:1.5;">
+        <div id="sws-info" style="font-size:13px;color:var(--mute);line-height:1.5;">
           선생님이 공유한 활동지를 확인하고 기기에 다운로드할 수 있습니다.
         </div>
         <div id="sws-preview-wrap" style="text-align:center;"></div>
-        <button id="btn-sws-download" type="button" class="stu-btn success" style="display:none;">⬇️ 활동지 다운로드</button>
+        <button id="btn-sws-download" type="button" class="stu-btn success" style="display:none;">활동지 다운로드</button>
         <a id="link-sws-drive" href="#" target="_blank" rel="noopener noreferrer" class="stu-btn secondary" style="display:none;text-decoration:none;align-items:center;justify-content:center;">새 창에서 열기 / 저장</a>
-        <div id="sws-msg" style="font-size:13px;font-weight:700;color:#0f766e;"></div>
+        <div id="sws-msg" style="font-size:13px;font-weight:700;color:var(--on);"></div>
       </div>
     </div>
 
     <div id="stu-pane-teacher" style="display:none;flex-direction:column;gap:8px;">
-      <div style="font-size:12px;color:#475569;font-weight:700;">칠판 조작 없이 대상 선택 → 칩 탭 또는 말하기로 즉시 시트 반영</div>
+      <div style="font-size:12px;color:var(--mute);font-weight:700;">칠판 조작 없이 대상 선택 → 칩 탭 또는 말하기로 즉시 시트 반영</div>
       <select id="tfb-target-select" class="stu-field"></select>
       <div style="display:flex;gap:6px;">
-        <button id="tfb-vis-public" class="stu-btn success" style="flex:1;height:36px;">공개 칭찬</button>
-        <button id="tfb-vis-private" class="stu-btn secondary" style="flex:1;height:36px;">비공개 관찰메모</button>
+        <button id="tfb-vis-public" class="stu-btn on" style="flex:1;">공개 칭찬</button>
+        <button id="tfb-vis-private" class="stu-btn secondary" style="flex:1;">비공개 관찰메모</button>
       </div>
       <div id="tfb-quick-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
       <div style="display:flex;gap:6px;">
-        <button id="btn-tfb-mic" class="stu-btn" style="flex:1;background:#0284c7;">말하기 (녹음+STT)</button>
+        <button id="btn-tfb-mic" class="stu-btn" style="flex:1;">말하기 (녹음+STT)</button>
         <button id="btn-tfb-mic-stop" class="stu-btn danger" style="width:84px;">■ 중지</button>
       </div>
       <textarea id="tfb-text" class="stu-field" autocomplete="off" rows="2" placeholder="말한 내용 확인·수정 또는 직접 입력..."></textarea>
       <button id="btn-tfb-send" class="stu-btn">즉시 시트 전송</button>
-      <div id="tfb-msg" style="font-size:13px;font-weight:700;color:#0f766e;"></div>
+      <div id="tfb-msg" style="font-size:13px;font-weight:700;color:var(--on);"></div>
+    </div>
     </div>
   </div>
 </div>
@@ -854,23 +867,23 @@
 </div>
 <div id="toast"></div>
 <script>window.__GAS_PARAMS__ = window.__GAS_PARAMS__ || {};</script>
-<script src="js/core.js?v=20261225-1"></script>
-<script src="js/widgets/groups.js?v=20261225-1"></script>
-<script src="js/widgets/attendance.js?v=20261225-1"></script>
-<script src="js/widgets/poll.js?v=20261225-1"></script>
-<script src="js/widgets/comm.js?v=20261225-1"></script>
-<script src="js/widgets/qr.js?v=20261225-1"></script>
-<script src="js/widgets/timer.js?v=20261225-1"></script>
-<script src="js/shell.js?v=20261225-1"></script>
-<script src="js/widgets/board.js?v=20261225-1"></script>
-<script src="js/widgets/voice.js?v=20261225-1"></script>
-<script src="js/widgets/camera.js?v=20261225-1"></script>
-<script src="js/widgets/screens.js?v=20261225-1"></script>
-<script src="js/widgets/student.js?v=20261225-1"></script>
-<script src="js/boot.js?v=20261225-1"></script>
-<script src="js/widgets/notice.js?v=20261225-1"></script>
-<script src="js/widgets/settings.js?v=20261225-1"></script>
-<script src="js/widgets/remote.js?v=20261225-1"></script>
+<script src="js/core.js?v=20261225-2"></script>
+<script src="js/widgets/groups.js?v=20261225-2"></script>
+<script src="js/widgets/attendance.js?v=20261225-2"></script>
+<script src="js/widgets/poll.js?v=20261225-2"></script>
+<script src="js/widgets/comm.js?v=20261225-2"></script>
+<script src="js/widgets/qr.js?v=20261225-2"></script>
+<script src="js/widgets/timer.js?v=20261225-2"></script>
+<script src="js/shell.js?v=20261225-2"></script>
+<script src="js/widgets/board.js?v=20261225-2"></script>
+<script src="js/widgets/voice.js?v=20261225-2"></script>
+<script src="js/widgets/camera.js?v=20261225-2"></script>
+<script src="js/widgets/screens.js?v=20261225-2"></script>
+<script src="js/widgets/student.js?v=20261225-2"></script>
+<script src="js/boot.js?v=20261225-2"></script>
+<script src="js/widgets/notice.js?v=20261225-2"></script>
+<script src="js/widgets/settings.js?v=20261225-2"></script>
+<script src="js/widgets/remote.js?v=20261225-2"></script>
 
 </body>
 </html>

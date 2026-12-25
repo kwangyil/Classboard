@@ -31,6 +31,8 @@
 
 
 
+    root.classList.toggle('is-student', !isTeacherMode && !isDirectUtilityMode);
+
     function switchTab(m) {
       if ((m === 'teacher' || m === 'remote') && !isTeacherMode) m = 'student';
       ['wait', 'remote', 'teacher', 'student', 'poll', 'voice', 'comm', 'worksheet', 'cam', 'media'].forEach(k => {
@@ -46,7 +48,7 @@
       const el = document.getElementById(id);
       if (!el) return;
       el.textContent = text;
-      el.style.color = isErr ? '#dc2626' : '#0f766e';
+      el.style.color = isErr ? 'var(--red)' : 'var(--on)';
     }
 
     // 6. 폰 → 전자칠판 매체 파일 전송 (?mode=media&peer=...)
@@ -120,6 +122,46 @@
       document.getElementById('btn-stu-reset').style.display = 'none';
     });
 
+    // 학번·이름은 한 번만 받아 제출·설문·음성에 함께 쓴다. 돌려 쓰는 크롬북에 남지 않게 탭을 닫으면 지워진다.
+    const STU_ME_KEY = 'cb_v4_stu_me' + (TRIAL ? '_next' : '');
+    const meVal = (id) => document.getElementById(id).value.trim();
+    function applyStudentMe(no, name) {
+      [['stu-no', no], ['stu-poll-no', no], ['sv-no', no], ['stu-name', name], ['stu-poll-name', name], ['sv-name', name], ['scomm-from-input', name]]
+        .forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+      const has = !!(no && name);
+      document.getElementById('stu-me-form').hidden = has;
+      document.getElementById('stu-me-done').hidden = !has;
+      document.getElementById('stu-me-label').textContent = has ? `${no} ${name}` : '';
+    }
+    if (!isTeacherMode && !isDirectUtilityMode) {
+      document.getElementById('stu-me').hidden = false;
+      let me = {};
+      try { me = JSON.parse(sessionStorage.getItem(STU_ME_KEY) || '{}') || {}; } catch (_) {}
+      applyStudentMe(me.no || '', me.name || '');
+      document.getElementById('stu-me-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const no = meVal('stu-me-no'), name = meVal('stu-me-name');
+        const msg = document.getElementById('stu-me-msg');
+        if (!/^\d+$/.test(no) || !name) { msg.textContent = '학번(숫자)과 이름을 모두 넣어 주세요.'; return; }
+        msg.textContent = '';
+        try { sessionStorage.setItem(STU_ME_KEY, JSON.stringify({ no, name })); } catch (_) {}
+        applyStudentMe(no, name);
+      });
+      document.getElementById('btn-stu-me-change').addEventListener('click', () => {
+        if (svSending || (svRec && svRec.state === 'recording')) { setMobMsg('sv-msg', '녹음이나 전송이 끝난 뒤에 바꿔 주세요.', true); return; }
+        try { sessionStorage.removeItem(STU_ME_KEY); } catch (_) {}
+        // 앞 학생이 고른 사진·메모·녹음·글이 다음 학생 이름으로 나가지 않게 모두 비운다.
+        document.getElementById('btn-stu-reset').click();
+        document.getElementById('btn-sv-reset').click();
+        ['stu-me-no', 'stu-me-name', 'scomm-msg-input', 'sq-name-input', 'sq-text-input'].forEach(id => { document.getElementById(id).value = ''; });
+        document.getElementById('scomm-anon-chk').checked = false;
+        document.querySelectorAll('.stu-preset-chip.active').forEach(b => b.classList.remove('active'));
+        ['stu-submit-msg', 'sv-msg', 'scomm-msg', 'sq-msg'].forEach(id => setMobMsg(id, '', false));
+        applyStudentMe('', '');
+        document.getElementById('stu-me-no').focus();
+      });
+    }
+
     const POLL_VOTED_STORAGE_KEY = 'cb_v4_voted_polls_v1';
     const POLL_DEVICE_ID_KEY = 'cb_v4_poll_device_id_v1';
     let pendingAllowOnceCode = String(GAS_PARAMS.allowOnce || '').trim();
@@ -179,7 +221,10 @@
       const resetBtn = document.getElementById('btn-stu-poll-reset');
       if (resetBtn) resetBtn.style.display = 'none';
       const infoParams = pendingAllowOnceCode ? { pollId: pid, allowOnce: pendingAllowOnceCode } : { pollId: pid };
-      apiGet('poll_info', infoParams).then(r => {
+      const getPoll = (TRIAL && pid === 'demo')
+        ? Promise.resolve({ poll: { question: '오늘 읽은 글에서 가장 설득력 있던 근거는?', options: ['통계 자료', '전문가의 말', '글쓴이의 경험', '반론에 대한 답'], multi: true, requireName: true } })
+        : apiGet('poll_info', infoParams);
+      getPoll.then(r => {
         const p = (r && r.poll) || r;
         if (!p || !p.options) { setMobMsg('stu-poll-msg', '설문을 찾지 못했습니다.', true); return; }
         activeMobilePoll = p; mobileMultiSet.clear();
@@ -194,11 +239,11 @@
         box.innerHTML = '';
 
         const setPollButtonsLocked = (locked) => {
-          box.querySelectorAll('button').forEach((b, idx) => {
+          box.querySelectorAll('button').forEach((b) => {
             b.disabled = !!locked;
             b.style.pointerEvents = locked ? 'none' : '';
             if (locked) b.style.opacity = '0.55';
-            else b.style.opacity = (p.multi && mobileMultiSet.has(idx)) ? '0.7' : '1';
+            else b.style.opacity = '1';
           });
           if (multiBtn) {
             multiBtn.disabled = !!locked;
@@ -218,7 +263,7 @@
           const sName = document.getElementById('stu-poll-name').value.trim();
           if (p.requireName && (!sNo || !sName)) { setMobMsg('stu-poll-msg', '학번과 이름을 입력해 주세요.', true); return; }
           const usedAllowCode = verifiedAllowOnceCode || '';
-          const votePayload = { className: cls, pollId: pid, question: p.question, indices, choices, studentNo: sNo, studentName: sName, deviceId: getPollDeviceId() };
+          const votePayload = { className: cls, pollId: pid, question: p.question, indices, choices, studentNo: p.requireName ? sNo : '', studentName: p.requireName ? sName : '', deviceId: getPollDeviceId() };
           if (usedAllowCode) votePayload.allowOnce = usedAllowCode;
           // 누르는 즉시 버튼 잠금 (연타 중복 전송 방지)
           mobilePollBusy = true;
@@ -250,13 +295,13 @@
 
         p.options.forEach((opt, i) => {
           const btn = document.createElement('button');
-          btn.className = 'stu-btn';
+          btn.className = 'stu-btn opt';
           btn.textContent = `${i + 1}. ${opt}`;
           btn.addEventListener('click', () => {
             if (!canVoteNow()) return;
             if (p.multi) {
-              if (mobileMultiSet.has(i)) { mobileMultiSet.delete(i); btn.style.opacity = '1'; btn.style.outline = ''; }
-              else { mobileMultiSet.add(i); btn.style.opacity = '0.7'; btn.style.outline = '3px solid #0f172a'; }
+              if (mobileMultiSet.has(i)) { mobileMultiSet.delete(i); btn.classList.remove('on'); }
+              else { mobileMultiSet.add(i); btn.classList.add('on'); }
             } else {
               submitVote([i], [opt]);
             }
@@ -303,12 +348,13 @@
           st.getTracks().forEach(t => t.stop());
           svRecBtn.disabled = false;
           svStopBtn.disabled = true;
+          svSendBtn.disabled = false;
           setMobMsg('sv-msg', '녹음 완료! 위 재생기로 들어본 뒤 [음성 제출하기]를 누르세요.', false);
         };
         svRec.start();
         svRecBtn.disabled = true;
         svStopBtn.disabled = false;
-        setMobMsg('sv-msg', '🔴 녹음 중... 다 말하면 [■ 중지]를 누르세요.', false);
+        setMobMsg('sv-msg', '녹음 중... 다 말하면 [■ 중지]를 누르세요.', false);
       } catch (_) { setMobMsg('sv-msg', '마이크 권한이 필요합니다.', true); }
     });
     svStopBtn.addEventListener('click', () => {
@@ -461,8 +507,8 @@
 
     const setTfbVis = (v) => {
       tfbVis = v;
-      document.getElementById('tfb-vis-public').className = 'stu-btn ' + (v === 'public' ? 'success' : 'secondary');
-      document.getElementById('tfb-vis-private').className = 'stu-btn ' + (v === 'private' ? 'danger' : 'secondary');
+      document.getElementById('tfb-vis-public').className = 'stu-btn ' + (v === 'public' ? 'on' : 'secondary');
+      document.getElementById('tfb-vis-private').className = 'stu-btn ' + (v === 'private' ? 'on' : 'secondary');
     };
     document.getElementById('tfb-vis-public').addEventListener('click', () => setTfbVis('public'));
     document.getElementById('tfb-vis-private').addEventListener('click', () => setTfbVis('private'));
@@ -487,7 +533,6 @@
     ['발표 우수 ', '모둠 협동 우수 ', '질문 좋음 ', '집중 독려 ', '과제 성실 '].forEach(c => {
       const b = document.createElement('button');
       b.className = 'tool-btn';
-      b.style.height = '32px';
       b.textContent = c;
       b.addEventListener('click', () => sendTeacherFb(c, ''));
       qChips.appendChild(b);
@@ -510,7 +555,7 @@
         };
         tfbRec.start();
         tfbStt = startBrowserSTT(txt => { document.getElementById('tfb-text').value = txt; });
-        setMobMsg('tfb-msg', '🔴 말하기 녹음 중...', false);
+        setMobMsg('tfb-msg', '말하기 녹음 중...', false);
       } catch (_) { setMobMsg('tfb-msg', '마이크 권한이 필요합니다.', true); }
     });
     document.getElementById('btn-tfb-mic-stop').addEventListener('click', () => {
@@ -545,7 +590,7 @@
     const scommToSel = document.getElementById('scomm-to-select');
     const fillStudentCommRoster = (arr) => {
       if (!scommToSel) return;
-      scommToSel.innerHTML = '<option value="우리 반 전체">🌟 우리 반 전체</option>' +
+      scommToSel.innerHTML = '<option value="우리 반 전체">우리 반 전체</option>' +
         (arr || []).map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
     };
     fillStudentCommRoster(state.rosters[cls] || DEFAULT_ROSTERS['1-1']);
@@ -655,6 +700,7 @@
     }
 
     let currentStuTab = mode;
+    let lastGatePollId = '';
     function applyStudentGateUI(gate) {
       if (isTeacherMode || isDirectUtilityMode) return;
       const openMap = {
@@ -664,9 +710,18 @@
         comm: !!(gate && gate.comm),
         worksheet: !!(gate && gate.worksheet && gate.worksheet.fileId)
       };
-      if (gate && gate.pollId && !document.getElementById('stu-poll-id').value.trim()) {
-        document.getElementById('stu-poll-id').value = gate.pollId;
+      // 선생님이 새 설문을 열면 학생이 ID를 넣지 않아도 그 설문으로 바뀐다. (QR로 받은 설문은 그대로 둔다)
+      const pollIdEl = document.getElementById('stu-poll-id');
+      if (gate && gate.pollId && gate.pollId !== lastGatePollId) {
+        const moved = !!lastGatePollId;
+        lastGatePollId = gate.pollId;
+        if (moved || !pollIdEl.value.trim()) {
+          pollIdEl.value = gate.pollId;
+          activeMobilePoll = null;
+          if (currentStuTab === 'poll') loadStuPoll();
+        }
       }
+      pollIdEl.hidden = !!pollIdEl.value.trim();
       renderStudentWorksheet(gate && gate.worksheet);
 
       const allowed = ['student', 'poll', 'voice', 'comm', 'worksheet'].filter(k => openMap[k]);
@@ -693,6 +748,11 @@
 
     function pollStudentGate(manual) {
       if (isTeacherMode || isDirectUtilityMode) return;
+      // 시험판은 서버로 활동을 열 수 없으므로 화면을 볼 수 있게 모든 활동을 보기용으로 연다. (&wait=1 이면 대기 화면)
+      if (TRIAL) {
+        applyStudentGateUI(GAS_PARAMS.wait ? {} : { submit: true, poll: true, voice: true, comm: true, pollId: 'demo', worksheet: { fileId: 'demo', fileName: '보기용 활동지.pdf', updatedAt: '시험판' } });
+        return;
+      }
       apiGet('student_gate_get', { className: cls }).then(r => {
         applyStudentGateUI((r && r.gate) || {});
         if (manual) {
@@ -710,7 +770,10 @@
 
     if (!isTeacherMode && !isDirectUtilityMode) {
       document.querySelectorAll('#stu-tabs button').forEach(b => {
-        b.addEventListener('click', () => { currentStuTab = b.dataset.smode; });
+        b.addEventListener('click', () => {
+          currentStuTab = b.dataset.smode;
+          if (currentStuTab === 'poll' && !activeMobilePoll && document.getElementById('stu-poll-id').value.trim()) loadStuPoll();
+        });
       });
       const btnGateRefresh = document.getElementById('btn-stu-gate-refresh');
       if (btnGateRefresh) btnGateRefresh.addEventListener('click', () => pollStudentGate(true));
@@ -855,7 +918,7 @@
       }
       if (remTimerBig) remTimerBig.textContent = `${tStr}${st.timerRunning ? ' (진행 중)' : ''}`;
       if (remTimerToggleBtn) remTimerToggleBtn.textContent = st.timerRunning ? '⏸ 일시정지' : '▶ 시작';
-      const prefix = st.locked ? '잠김' : '🟢 연결됨';
+      const prefix = st.locked ? '잠김' : '연결됨';
       const line = `${prefix} · ${st.className || '-'}반 · 화면 ${(st.sceneIdx || 0) + 1}/${st.sceneCount || 1} · 판서 ${(st.pageIdx || 0) + 1}/${st.pageCount || 1} · ${tStr}`;
       renderRemStatus(st.locked ? 'wait' : 'ok', line, false);
     }
@@ -874,7 +937,7 @@
       if (!clientPair) {
         cleanupRemPeer();
         showRemError('');
-        renderRemStatus('wait', '⚪ 칠판 미연결 — 아래에 1회 연결 코드를 입력하거나 칠판 설정 QR을 찍으세요.', false);
+        renderRemStatus('wait', '칠판 미연결 — 아래에 1회 연결 코드를 입력하거나 칠판 설정 QR을 찍으세요.', false);
         return;
       }
       if (remConnecting) return;
@@ -891,7 +954,7 @@
           if (typeof window.Peer === 'function') { remConnecting = false; connectRemoteClient(manual); return; }
           if (tries >= 25) {
             remConnecting = false;
-            renderRemStatus('err', '🔴 연결 실패', true);
+            renderRemStatus('err', '연결 실패', true);
             showRemError('네트워크 차단 의심: PeerJS 라이브러리를 불러오지 못했습니다. (학교 방화벽 또는 인터넷 상태 확인)');
             return;
           }
@@ -908,7 +971,7 @@
         clearTimeout(remConnectTimer);
         if (isKeyErr) remAuthFailed = true;
         cleanupRemPeer();
-        renderRemStatus('err', `🔴 ${title}`, true);
+        renderRemStatus('err', `${title}`, true);
         showRemError(detail);
       };
 
@@ -964,7 +1027,7 @@
               settled = true;
               remAuthFailed = false;
               cleanupRemPeer();
-              renderRemStatus('err', '🔴 칠판에서 연결 끊음', true);
+              renderRemStatus('err', '칠판에서 연결 끊음', true);
               showRemError(msg.message || '칠판에서 리모컨 연결을 끊었습니다.');
               return;
             }
@@ -1011,7 +1074,7 @@
             if (!settled) {
               failConnect('상대가 응답 없음', '상대가 응답 없음: 연결이 열리기 전에 닫혔습니다. 칠판이 대기 중인지 확인하세요.', false);
             } else if (!remAuthFailed) {
-              renderRemStatus('err', '🔴 칠판과 연결 끊김', true);
+              renderRemStatus('err', '칠판과 연결 끊김', true);
             }
           });
 
@@ -1055,7 +1118,7 @@
         if (remPendingAcks.has(reqId)) {
           remPendingAcks.delete(reqId);
           if (remAckLine) remAckLine.textContent = '상대가 응답 없음 — 연결을 확인하세요.';
-          renderRemStatus('err', '🔴 상대가 응답 없음', true);
+          renderRemStatus('err', '상대가 응답 없음', true);
           showRemError('상대가 응답 없음: 명령 실행 응답이 4초 안에 오지 않았습니다. [재연결]을 눌러 보세요.');
         }
       }, 4000);
@@ -1066,7 +1129,7 @@
       } catch (_) {
         clearTimeout(t);
         remPendingAcks.delete(reqId);
-        renderRemStatus('err', '🔴 전송 실패', true);
+        renderRemStatus('err', '전송 실패', true);
         showRemError('연결이 끊겨 명령을 보내지 못했습니다. [재연결]을 눌러 주세요.');
       }
     }
@@ -1263,7 +1326,7 @@
           remVoiceRecBtn.textContent = '■ 중지 후 칠판 전송';
           remVoiceRecBtn.classList.remove('warn');
           remVoiceRecBtn.classList.add('danger');
-          if (remVoiceStatus) remVoiceStatus.textContent = '🔴 녹음 중... 다 말하면 버튼을 다시 누르세요.';
+          if (remVoiceStatus) remVoiceStatus.textContent = '녹음 중... 다 말하면 버튼을 다시 누르세요.';
         } catch (_) {
           if (remVoiceStatus) remVoiceStatus.textContent = '마이크 권한을 허용해 주세요.';
         }
@@ -1308,7 +1371,7 @@
         remAuthFailed = false;
         showRemError('');
         if (remAckLine) remAckLine.textContent = '연결 정보가 삭제되었습니다.';
-        renderRemStatus('wait', '⚪ 칠판 미연결 — 새 연결 코드를 입력하거나 칠판 설정 QR을 찍으세요.', false);
+        renderRemStatus('wait', '칠판 미연결 — 새 연결 코드를 입력하거나 칠판 설정 QR을 찍으세요.', false);
       });
     }
 

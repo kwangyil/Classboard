@@ -626,27 +626,73 @@
     modal.classList.add('open');
   }
 
+  let fbPresetEditing = false, fbPresetDragging = false;
   function renderFeedbackPresets() {
     const bar = document.getElementById('fb-preset-bar');
-    if (!bar) return;
+    if (!bar || fbPresetDragging) return; // 끄는 중에 다시 그리면 손에서 놓친다
     if (!Array.isArray(state.feedbackPresets)) state.feedbackPresets = [];
+    const scrollX = bar.scrollLeft;
     bar.innerHTML = '';
-    state.feedbackPresets.forEach((p, idx) => {
+    bar.classList.toggle('editing', fbPresetEditing);
+    state.feedbackPresets.forEach((p) => {
       const chip = document.createElement('span');
       chip.className = 'fb-preset-chip ' + (p.type === 'warn' ? 'warn' : 'praise');
-      chip.innerHTML = `<span>${p.type === 'warn' ? '' : ''} ${escHtml(p.text)}</span><button class="fb-preset-del" title="자주하는 피드백에서 삭제">×</button>`;
-      chip.addEventListener('click', (e) => {
-        if (e.target.classList.contains('fb-preset-del')) {
-          e.stopPropagation();
-          state.feedbackPresets.splice(idx, 1);
+      chip.__preset = p;
+      chip.innerHTML = `<span>${escHtml(p.text)}</span>` + (fbPresetEditing ? '<button type="button" class="fb-preset-del" title="자주 쓰는 말에서 지우기" aria-label="지우기">×</button>' : '');
+      if (fbPresetEditing) {
+        chip.querySelector('.fb-preset-del').addEventListener('click', () => {
+          const at = state.feedbackPresets.indexOf(p);
+          if (at > -1) state.feedbackPresets.splice(at, 1);
           persistLocal(); renderFeedbackPresets();
           showToast('프리셋 삭제됨');
-          return;
-        }
-        recordFeedbackItem(p.type, p.text, null, false);
-      });
+        });
+        chip.addEventListener('pointerdown', (e) => startFbPresetDrag(e, chip, bar));
+      } else {
+        chip.addEventListener('click', () => recordFeedbackItem(p.type, p.text, null, false));
+      }
       bar.appendChild(chip);
     });
+    const ed = document.createElement('button');
+    ed.type = 'button';
+    ed.className = 'tool-btn fb-preset-edit' + (fbPresetEditing ? ' active' : '');
+    ed.textContent = fbPresetEditing ? '완료' : '편집';
+    ed.title = '끌어서 순서 바꾸기 · 지우기';
+    ed.addEventListener('click', () => { fbPresetEditing = !fbPresetEditing; renderFeedbackPresets(); });
+    bar.appendChild(ed);
+    bar.scrollLeft = scrollX;
+  }
+  function startFbPresetDrag(e, chip, bar) {
+    if (fbPresetDragging || e.button > 0 || e.target.closest('.fb-preset-del')) return;
+    e.preventDefault();
+    const pid = e.pointerId;
+    fbPresetDragging = true;
+    chip.classList.add('moving');
+    const onMove = (ev) => {
+      if (ev.pointerId !== pid) return;
+      const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+      const over = hit && hit.closest('#fb-preset-bar .fb-preset-chip');
+      if (!over || over === chip) return;
+      const r = over.getBoundingClientRect();
+      const after = ev.clientX > r.left + r.width / 2;
+      const ref = after ? over.nextSibling : over;
+      if (ref !== chip && ref !== chip.nextSibling) bar.insertBefore(chip, ref);
+    };
+    const onUp = (ev) => {
+      if (ev.pointerId !== pid) return;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      fbPresetDragging = false;
+      const next = Array.from(bar.querySelectorAll('.fb-preset-chip')).map(c => c.__preset);
+      if (next.some((p, i) => p !== state.feedbackPresets[i])) {
+        state.feedbackPresets = next;
+        persistLocal();
+      }
+      renderFeedbackPresets();
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   }
 
   function submitDirectFeedback() {
