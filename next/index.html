@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261225-6">
+<link rel="stylesheet" href="css/app.css?v=20261225-7">
 </head>
 <body>
 <header id="topbar">
@@ -142,7 +142,7 @@
   <section id="w-lesson" class="widget hidden " data-wname="활동지">
     <div class="widget-body" id="lesson-body"></div>
     <div class="w-pan" data-pan-id="pick"><b>오늘 쓸 활동지를 고르세요</b><div id="lesson-pick" class="lb-pick"></div><div class="p-g"><span class="note">활동지는 [설정 → 활동지 준비]에서 수업 전에 만들어 둡니다.</span><button type="button" class="tool-btn" data-lb="fill">시험용 답 채우기</button></div></div>
-    <div class="w-bar"><button type="button" id="btn-lesson-next" class="tool-btn" data-lb="next">다음 단계</button><span id="lesson-clock" class="lb-clock" aria-label="남은 시간"></span><button type="button" class="tool-btn" data-lb="more">+3분</button><button type="button" id="btn-lesson-hold" class="tool-btn" data-lb="hold">멈춤</button><button type="button" class="tool-btn push" data-lb="open">학생 화면 열기</button><button type="button" class="tool-btn" data-pan="pick">활동지 고르기</button></div>
+    <div class="w-bar"><button type="button" id="btn-lesson-next" class="tool-btn go" data-lb="next">다음 단계</button><button type="button" class="tool-btn push" data-lb="open">학생 화면 열기</button><button type="button" class="tool-btn" data-pan="pick">활동지 고르기</button></div>
     <div class="w-frame">
       <span class="w-title" title="누르면 창 설정, 끌면 옮기기">활동지<span id="lesson-sub" class="w-sub"></span></span>
       <button type="button" class="w-f w-max-btn" title="크게" aria-label="크게"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 20h5v-5M4 4l6 6M20 20l-6-6"/></svg></button>
@@ -824,16 +824,16 @@
   <div class="pr-top"><b>활동지 준비</b><span class="note">여기서 저장해 두면 수업 때 칠판의 '활동지'에서 고릅니다</span></div>
   <div class="pr-cols">
     <div class="pr-list"><div class="p-g"><button type="button" class="tool-btn" data-pr="new" data-type="activity">새 활동지</button><button type="button" class="tool-btn" data-pr="new" data-type="choice">새 문제 풀이</button></div><div id="pr-items"></div></div>
-    <div class="pr-edit"><textarea id="pr-src" spellcheck="false" aria-label="활동지 내용"></textarea><div class="p-g"><button type="button" id="btn-pr-save" class="tool-btn go" data-pr="save">저장</button><span id="pr-count" class="note"></span><button type="button" class="tool-btn push" data-pr="copy">복사본 만들기</button><button type="button" class="tool-btn del" data-pr="del">지우기</button></div></div>
+    <div class="pr-edit"><textarea id="pr-src" spellcheck="false" aria-label="활동지 내용"></textarea><div class="p-g"><button type="button" id="btn-pr-save" class="tool-btn go" data-pr="save">저장</button><span id="pr-count" class="note"></span><button type="button" class="tool-btn push" data-pr="print">만나기용 종이 인쇄</button><button type="button" class="tool-btn" data-pr="copy">복사본 만들기</button><button type="button" class="tool-btn del" data-pr="del">지우기</button></div></div>
     <div class="pr-view" id="pr-view"></div>
   </div>
 </div>
+<div id="lesson-print"></div>
 <!-- 활동지: 학생 답 보기 -->
 <div id="lesson-view-modal" class="modal-backdrop">
   <div class="modal-box" style="max-width:860px;">
     <div class="modal-header"><span id="lesson-view-title"></span><button type="button" class="tool-btn" data-lb="close">닫기</button></div>
     <div class="modal-body" id="lesson-view-body"></div>
-    <div class="modal-footer"><input id="lesson-view-msg" class="tool-btn grow" placeholder="이 학생 화면에 한마디 띄우기 (선택)" /><button type="button" class="tool-btn success-tool" data-lb="tell">띄우기</button></div>
   </div>
 </div>
 <!-- QR 크게 보기 모달 -->
@@ -891,24 +891,24 @@
 </div>
 <div id="toast"></div>
 <script>window.__GAS_PARAMS__ = window.__GAS_PARAMS__ || {};</script>
-<script src="js/core.js?v=20261225-6"></script>
-<script src="js/widgets/groups.js?v=20261225-6"></script>
-<script src="js/widgets/attendance.js?v=20261225-6"></script>
-<script src="js/widgets/poll.js?v=20261225-6"></script>
-<script src="js/widgets/comm.js?v=20261225-6"></script>
-<script src="js/widgets/qr.js?v=20261225-6"></script>
-<script src="js/widgets/timer.js?v=20261225-6"></script>
-<script src="js/shell.js?v=20261225-6"></script>
-<script src="js/widgets/board.js?v=20261225-6"></script>
-<script src="js/widgets/voice.js?v=20261225-6"></script>
-<script src="js/widgets/camera.js?v=20261225-6"></script>
-<script src="js/widgets/screens.js?v=20261225-6"></script>
-<script src="js/widgets/student.js?v=20261225-6"></script>
-<script src="js/widgets/lesson.js?v=20261225-6"></script>
-<script src="js/boot.js?v=20261225-6"></script>
-<script src="js/widgets/notice.js?v=20261225-6"></script>
-<script src="js/widgets/settings.js?v=20261225-6"></script>
-<script src="js/widgets/remote.js?v=20261225-6"></script>
+<script src="js/core.js?v=20261225-7"></script>
+<script src="js/widgets/groups.js?v=20261225-7"></script>
+<script src="js/widgets/attendance.js?v=20261225-7"></script>
+<script src="js/widgets/poll.js?v=20261225-7"></script>
+<script src="js/widgets/comm.js?v=20261225-7"></script>
+<script src="js/widgets/qr.js?v=20261225-7"></script>
+<script src="js/widgets/timer.js?v=20261225-7"></script>
+<script src="js/shell.js?v=20261225-7"></script>
+<script src="js/widgets/board.js?v=20261225-7"></script>
+<script src="js/widgets/voice.js?v=20261225-7"></script>
+<script src="js/widgets/camera.js?v=20261225-7"></script>
+<script src="js/widgets/screens.js?v=20261225-7"></script>
+<script src="js/widgets/student.js?v=20261225-7"></script>
+<script src="js/widgets/lesson.js?v=20261225-7"></script>
+<script src="js/boot.js?v=20261225-7"></script>
+<script src="js/widgets/notice.js?v=20261225-7"></script>
+<script src="js/widgets/settings.js?v=20261225-7"></script>
+<script src="js/widgets/remote.js?v=20261225-7"></script>
 
 </body>
 </html>

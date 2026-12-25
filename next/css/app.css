@@ -473,4 +473,14 @@ mark.notice-hl{background:#ffe48a;color:#16181f;border-radius:4px;padding:1px 5p
 #w-lesson .w-pan{max-height:78%}
 #lesson-view-body section{border-top:1px solid var(--line);padding:12px 0}#lesson-view-body h4{margin:0 0 6px;font-size:17px}#lesson-view-body h4 small{color:var(--on)}
 .lv-line{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:4px 0;font-size:16px}.lv-line small{font-size:15px;color:var(--mute)}.lv-line .none{color:var(--mute)}
-.ls-clock,.lb-clock{font-weight:700;font-variant-numeric:tabular-nums;color:var(--on)}.ls-clock{font-size:18px}.lb-clock{font-size:calc(24px*var(--fs));min-width:74px;text-align:center}.ls-clock:empty,.lb-clock:empty{display:none}
+.ls-go{text-align:center;padding:28px 12px}.ls-go h3{font-size:24px}.ls-end{color:var(--mute)}
+#lesson-print{display:none}
+@media print{
+body:has(#prep-root:not([hidden]))>*:not(#lesson-print){display:none!important}
+html:has(#prep-root:not([hidden])),body:has(#prep-root:not([hidden])){height:auto!important;overflow:visible!important;background:#fff!important}
+body:has(#prep-root:not([hidden]))>#lesson-print{display:block!important;color:#000;font-size:11pt;line-height:1.5}
+#lesson-print header,#lesson-print h2{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#lesson-print h1{font-size:17pt;margin:0}#lesson-print h2{font-size:12pt;margin:0}#lesson-print h2 span{font-weight:400;font-size:11pt;white-space:nowrap}
+#lesson-print p{margin:3pt 0}#lesson-print section{border-top:1px solid #000;padding:6pt 0;break-inside:avoid}#lesson-print section div{height:40mm}
+@page{size:A4;margin:14mm}
+}
