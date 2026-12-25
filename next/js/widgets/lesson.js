@@ -29,7 +29,7 @@
 
   // ---------- 서버와 맞추기 ----------
   // 화면은 늘 브라우저에 먼저 저장하고 움직인다. 인터넷이 끊겨도 쓰던 글은 남고, 이어지면 저절로 보낸다.
-  const LESSON_SRV_URL = ''; // 시험용 서버 주소. 비어 있으면 서버 없이 돈다.
+  const LESSON_SRV_URL = 'https://script.google.com/macros/s/AKfycbxGH5mObuv3oIA1vYbDF3-pnSYJtWgZNCXqq6OaQpwQq4JoaFBK9LsUH2IdJFCHewEHGw/exec'; // 시험용 서버 주소. 비어 있으면 서버 없이 돈다.
   const LESSON_SRV = !TRIAL ? '' : (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && GAS_PARAMS.lsrv) || LESSON_SRV_URL;
   const LessonNet = {
     token() { return (state.apiToken || GAS_PARAMS.token || '').trim(); },
