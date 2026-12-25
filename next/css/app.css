@@ -409,8 +409,8 @@ mark.notice-hl{background:#ffe48a;color:#16181f;border-radius:4px;padding:1px 5p
 .is-student .ws-main #stu-pane-worksheet{align-self:stretch;height:100%;min-height:0}
 .is-student .ws-main #sws-preview-wrap{flex:1;min-height:0}.is-student .ws-main #sws-preview-wrap iframe{min-height:0}
 .is-student .stu-tabs button{flex:none!important;min-height:54px;text-align:left;padding:0 16px;font-size:17px}
-.is-student .stu-main{padding:24px 28px;display:grid}
-.is-student .stu-main>div{align-self:start;width:100%}
+.is-student .stu-main{padding:24px 28px;display:grid;grid-template-columns:minmax(0,1fr)}
+.is-student .stu-main>div{align-self:start;width:100%;min-width:0}
 .is-student #stu-pane-wait{align-self:center!important}
 .is-student #stu-pane-comm{flex-direction:row!important;gap:32px!important}.is-student #stu-pane-comm>*{flex:1;min-width:0}
 .is-student #stu-poll-q{font-size:24px!important}
@@ -419,11 +419,11 @@ mark.notice-hl{background:#ffe48a;color:#16181f;border-radius:4px;padding:1px 5p
 /* ── 활동지 수업: 학생 ── */
 #lesson-root{display:flex;flex-direction:column;gap:10px;min-width:0}
 .ls-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}.ls-title{font-size:18px;margin-right:auto}
-.ls-steps{display:flex;gap:4px;overflow-x:auto;max-width:100%}
+.ls-steps{display:flex;flex-wrap:wrap;gap:4px;max-width:100%}
 .ls-steps>*{flex:none;border:0;border-radius:8px;padding:7px 12px;background:var(--fill);color:var(--mute);font-size:15px;font-weight:600;line-height:1.5}
 .ls-steps .done{color:var(--ink)}.ls-steps .on{background:var(--on);color:var(--onk)}
 .ls-guide{font-size:16px;color:var(--mute)}.ls-guide b{color:var(--on)}.ls-guide small{font-size:14px}
-.ls-tabs{display:flex;gap:6px;overflow-x:auto;flex:none;padding:2px}
+.ls-tabs{display:flex;flex-wrap:wrap;gap:6px;flex:none;padding:2px}
 .ls-tabs button{flex:1 0 auto;min-height:46px;border:0;border-radius:9px;background:var(--fill);color:var(--ink);font-size:16px;font-weight:600;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
 .ls-tabs small{font-size:14px;color:var(--on);font-weight:700}
 .ls-tabs button.on{background:var(--tint);box-shadow:inset 0 0 0 2px var(--on)}
