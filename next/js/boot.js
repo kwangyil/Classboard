@@ -7,6 +7,7 @@
     if (['student', 'poll', 'voice', 'cam', 'media', 'teacher', 'remote'].includes(mode)) {
       initStudentMode(mode);
     }
+    if (mode === 'prep' && TRIAL) LessonPrep.init();
   };
   if (window.google && google.script && google.script.url && google.script.url.getLocation) {
     google.script.url.getLocation(loc => {
