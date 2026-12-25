@@ -1,8 +1,15 @@
   // === 활동지 수업 (활동지·문제 풀이 두 가지를 한 틀로) ===
-  // 흐름: 혼자 → 모둠 토의 → 쪽지·모둠 완성 → 친구 만나기 → 검사·고마워
+  // 흐름: 혼자 → 모둠 토의 → 쪽지·모둠 완성 → 친구 만나기 → 마무리·고마워
   // 지금은 시험판 전용: 저장소(LessonStore)가 이 브라우저 안에만 있다. 서버를 붙일 때는 LessonStore만 바꾼다.
   // 서버판에서는 아직 열지 않은 쪽지(note)를 학생 기기로 보내지 말 것.
-  const LESSON_STEPS = ['혼자 쓰기', '모둠 토의', '모둠 완성', '친구 만나기', '검사·고마워'];
+  const LESSON_STEPS = ['혼자 쓰기', '모둠 토의', '모둠 완성', '친구 만나기', '마무리·고마워'];
+  const LESSON_MINS = [15, 8, 8, 12, 5]; // 단계마다 걸리는 분. 활동지에 '시간: 15, 8, 8, 12, 5'로 바꿀 수 있다.
+  const lessonClock = (l) => {
+    const ms = l.hold ? l.left : l.endAt ? l.endAt - Date.now() : null;
+    if (ms == null) return '';
+    const s = Math.max(0, Math.ceil(ms / 1000));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  };
   const LessonStore = {
     key: (cls) => `cb_lesson_${cls}_next`,
     workPrefix: (cls, id) => `cb_lessonwork_${cls}_${id}_`,
@@ -111,15 +118,16 @@
 
   // 줄 맨 앞의 말(제목·지문·활동·질문·보기·쪽지)로 나눈다. 다음 말이 나올 때까지는 이어지는 내용이다.
   function parseLessonText(src) {
-    const out = { title: '', passage: '', parts: [] };
+    const out = { title: '', passage: '', parts: [], mins: LESSON_MINS.slice() };
     let put = null;
     const add = (obj, k, txt) => { obj[k] = txt; put = (more) => { obj[k] += '\n' + more; }; };
     String(src || '').split(/\r?\n/).forEach(line => {
-      const m = line.match(/^\s*(제목|지문|활동|문제|질문|보기|쪽지)\s*[:：]\s*(.*)$/);
+      const m = line.match(/^\s*(제목|시간|지문|활동|문제|질문|보기|쪽지)\s*[:：]\s*(.*)$/);
       if (!m) { if (put && (line.trim() || out.parts.length || out.passage)) put(line); return; }
       const [, tag, txt] = m;
       const part = out.parts[out.parts.length - 1], q = part && part.qs[part.qs.length - 1];
       if (tag === '제목') add(out, 'title', txt);
+      else if (tag === '시간') { out.mins = LESSON_MINS.map((d, i) => { const n = parseFloat(txt.split(/[,\s]+/)[i]); return n > 0 ? n : d; }); put = null; }
       else if (tag === '활동' || tag === '문제') { const p = { title: '', passage: '', qs: [], note: '' }; out.parts.push(p); add(p, 'title', txt); }
       else if (tag === '지문') add(part || out, 'passage', txt);
       else if (!part) put = null;
@@ -147,11 +155,12 @@
     return gs.length >= n ? [at % n] : lesson.parts.map((_, i) => i).filter(i => i % gs.length === at);
   }
   const lessonStuNo = (s) => String(s || '').trim().split(/\s+/)[0];
-  const lessonCheck = (lesson, no, w) => {
-    const c = lesson.checks && lesson.checks[no];
-    if (!w.ask) return { st: 'none' };
-    return c && c.at >= w.ask ? { st: c.ok ? 'ok' : 'redo', msg: c.msg || '' } : { st: 'wait' };
-  };
+  // 학생이 채울 곳이 다 찼는지: 학생 화면의 안내와 칠판의 자동 진행이 같은 기준을 쓴다.
+  const lessonHas = (w, k) => !!(w.v[k] || '').trim();
+  const lessonMine = (l, w, i) => l.parts[i].qs.every((_, q) => lessonHas(w, `${i}.${q}.mine`));
+  const lessonFinal = (l, w, i) => l.parts[i].qs.every((_, q) => lessonHas(w, `${i}.${q}.final`));
+  const lessonTalk = (l, w, i) => l.parts[i].qs.every((_, q) => (w.v[`${i}.${q}.talk`] || '').trim().length >= 5);
+  const lessonMet = (w, i) => (w.meets[i] || []).some(m => m.who && (m.memo || '').trim());
   const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
   const lessonNl = (s) => escHtml(s).replace(/\n/g, '<br>');
 
@@ -182,7 +191,9 @@
         root.addEventListener('click', (e) => this.onClick(e));
         root.addEventListener('compositionstart', () => { this.composing = true; });
         root.addEventListener('compositionend', () => { this.composing = false; if (this.stale) setTimeout(() => this.refresh(), 0); });
+        root.addEventListener('focusout', (e) => this.lockLate(e.target));
         window.addEventListener('storage', (e) => { if (e.key === LessonStore.key(this.cls)) this.refresh(); });
+        setInterval(() => { const c = root.querySelector('.ls-clock'); if (c && this.lesson) c.textContent = lessonClock(this.lesson); }, 1000);
       }
       this.refresh();
     },
@@ -214,19 +225,31 @@
         if (step === 0) delete this.work.locked;
         else if (!this.work.locked) {
           this.work.locked = {};
-          Object.keys(this.work.v).forEach(k => { if (/\.mine$/.test(k) && this.work.v[k].trim()) this.work.locked[k] = 1; });
+          // 시간이 다 되어 넘어갈 때 마침 쓰고 있던 칸은 손을 뗄 때 잠근다.
+          const now = document.activeElement;
+          this.typing = now && this.root.contains(now) && /\.mine$/.test(now.dataset.k || '') ? now.dataset.k : '';
+          Object.keys(this.work.v).forEach(k => { if (/\.mine$/.test(k) && k !== this.typing && this.work.v[k].trim()) this.work.locked[k] = 1; });
           this.save();
         }
-        if ((step === 1 || step === 2) && mine.length) this.part = mine[0];
+        if ((step === 1 || step === 2) && mine.length && !mine.includes(this.part)) { if (this.typing) this.jump = mine[0]; else this.part = mine[0]; }
         if (step === 3) this.part = Math.max(0, lesson.parts.findIndex((_, i) => !mine.includes(i)));
         if (step === 4) this.part = lesson.parts.length;
         this.lastStep = step;
       }
       if (this.part > lesson.parts.length || (this.part === lesson.parts.length && step < 4)) this.part = 0;
-      const sig = JSON.stringify([lesson, me, this.part, step]);
+      const tell = me && lesson.tell && lesson.tell[me.no];
+      const sig = JSON.stringify([Object.assign({}, lesson, { endAt: 0, left: 0, hold: 0, tell: tell || 0 }), me, this.part, step]);
       if (sig === this.sig) return;
       this.sig = sig;
       this.draw(g, mine, step);
+    },
+    lockLate(el) {
+      if (!this.typing || !el || el.dataset.k !== this.typing || this.drawing) return;
+      if (this.work.locked && (this.work.v[this.typing] || '').trim()) this.work.locked[this.typing] = 1;
+      this.typing = '';
+      if (this.jump != null) { this.part = this.jump; this.jump = null; }
+      this.save();
+      setTimeout(() => this.redraw(), 150); // 누르려던 단추의 클릭이 먼저 처리되게 한다
     },
     step(g) { return this.lesson.step === 1 && this.lesson.noteOpen[g] ? 2 : this.lesson.step; },
     save() {
@@ -279,21 +302,20 @@
       return h;
     },
     meets(pi) { const l = this.work.meets[pi]; return l && l.length ? l : [{ who: '', memo: '' }]; },
-    has(pi) { const p = this.lesson.parts[pi]; return p.qs.every((_, qi) => (this.work.v[`${pi}.${qi}.mine`] || '').trim()); },
+    has(pi) { return lessonMine(this.lesson, this.work, pi); },
     drawCheck(mine) {
-      const l = this.lesson, W = this.work, c = this.me ? lessonCheck(l, this.me.no, W) : { st: 'none' };
+      const l = this.lesson, W = this.work;
       const label = (i) => escHtml(l.parts[i].title || `활동 ${i + 1}`);
       const left = [];
       l.parts.forEach((p, i) => {
         const no = [];
         if (!this.has(i)) no.push('내 답');
-        if (mine.includes(i)) { if (p.qs.some((_, qi) => !(W.v[`${i}.${qi}.final`] || '').trim())) no.push('모둠 완성'); }
-        else if (!this.meets(i).some(m => m.who && (m.memo || '').trim())) no.push('친구에게 배운 것');
+        if (mine.includes(i)) { if (!lessonFinal(l, W, i)) no.push('모둠 완성'); }
+        else if (!lessonMet(W, i)) no.push('친구에게 배운 것');
         if (no.length) left.push(`${label(i)}: ${no.join(', ')}`);
       });
       const met = [...new Set(Object.values(W.meets).flat().map(m => m.who).filter(Boolean))];
-      const say = { none: '', wait: '선생님 검사를 기다리는 중입니다.', ok: '검사를 통과했습니다.', redo: '다시 써 볼 곳이 있습니다.' + (c.msg ? ' ' + c.msg : '') }[c.st];
-      return `<section class="ls-q"><h4>선생님께 검사받기</h4>${say ? `<div class="ls-state ${c.st}">${escHtml(say)}</div>` : ''}${left.length ? `<div class="ls-left"><b>아직 빈 곳이 있는 ${l.type === 'choice' ? '문제' : '활동'} ${left.length}개</b><ul>${left.map(x => `<li>${x}</li>`).join('')}</ul></div>` : '<p>모두 채웠습니다.</p>'}<button type="button" class="stu-btn" data-act="ask" ${!this.me || c.st === 'wait' || c.st === 'ok' ? 'disabled' : ''}>검사 요청하기</button></section>` +
+      return `<section class="ls-q"><h4>마무리 확인</h4>${left.length ? `<div class="ls-left"><b>아직 빈 곳이 있는 ${l.type === 'choice' ? '문제' : '활동'} ${left.length}개</b><ul>${left.map(x => `<li>${x}</li>`).join('')}</ul></div>` : '<div class="ls-state ok">모두 채웠습니다. 쓴 내용은 저절로 저장되었습니다.</div>'}</section>` +
         `<section class="ls-q"><h4>누구의 설명이 가장 도움이 됐나요?</h4>${W.thanks ? `<div class="ls-state ok">${escHtml(W.thanks.to)}에게 보냈습니다: ${escHtml(W.thanks.text)}</div>` : met.length
           ? `<div class="ls-pick">${met.map(m => `<button type="button" class="stu-btn secondary ${W.v.thx === m ? 'on' : ''}" data-pick="thx" data-v="${escHtml(m)}">${escHtml(m)}</button>`).join('')}</div>${this.field('thxmsg', '고마워! 어떤 설명이 도움이 됐는지 쓰기', 2)}<button type="button" class="stu-btn" data-act="thanks">칠판에 고마워 보내기</button>`
           : '<p>친구 만나기에서 들은 친구를 고르면 여기에 나옵니다.</p>'}</section>`;
@@ -313,11 +335,14 @@
         g ? '우리 모둠이 맡은 활동을 두고 서로의 답을 모아 토의하세요.' : '아직 모둠이 없습니다. 선생님이 모둠을 정하면 맡은 활동이 표시됩니다.',
         '토의한 내용과 선생님 쪽지를 견주어 우리 모둠 답을 완성하세요.',
         '다른 모둠 친구를 만나 서로 설명하고, 들은 내용을 메모하세요.',
-        '빈 곳을 채우고 검사를 받으세요. 도움이 된 친구에게 고마워도 보내세요.'][step];
-      this.root.innerHTML = `<div class="ls-top"><b class="ls-title">${escHtml(l.title || '활동지')}</b><div class="ls-steps">${steps}</div></div>
+        '빈 곳을 마저 채우고, 도움이 된 친구에게 고마워를 보내세요.'][step];
+      const tell = this.me && l.tell && l.tell[this.me.no];
+      this.drawing = true;
+      this.root.innerHTML = `<div class="ls-top"><b class="ls-title">${escHtml(l.title || '활동지')}</b><span class="ls-clock" aria-label="남은 시간">${lessonClock(l)}</span><div class="ls-steps">${steps}</div></div>
         <div class="ls-guide">${g ? `<b>${g}모둠</b> ` : ''}${guide}${l.demo ? ' <small>견본입니다. 위의 단계를 눌러 넘겨 보세요.</small>' : ''}</div>
-        <div class="ls-tabs">${l.parts.map((x, i) => `<button type="button" data-part="${i}" class="${i === this.part ? 'on' : ''} ${mine.includes(i) ? 'ours' : ''}" aria-pressed="${i === this.part}"><span>${escHtml(l.type === 'choice' ? (x.title || `${i + 1}번`) : `활동 ${i + 1}`)}</span>${mine.includes(i) ? '<small>우리 모둠</small>' : ''}<i class="${this.has(i) ? 'full' : ''}"></i></button>`).join('')}${step === 4 ? `<button type="button" data-part="${l.parts.length}" class="${isCheck ? 'on' : ''}"><span>검사·고마워</span></button>` : ''}</div>
+        ${tell ? `<div class="ls-state wait">선생님: ${escHtml(tell)}</div>` : ''}<div class="ls-tabs">${l.parts.map((x, i) => `<button type="button" data-part="${i}" class="${i === this.part ? 'on' : ''} ${mine.includes(i) ? 'ours' : ''}" aria-pressed="${i === this.part}"><span>${escHtml(l.type === 'choice' ? (x.title || `${i + 1}번`) : `활동 ${i + 1}`)}</span>${mine.includes(i) ? '<small>우리 모둠</small>' : ''}<i class="${this.has(i) ? 'full' : ''}"></i></button>`).join('')}${step === 4 ? `<button type="button" data-part="${l.parts.length}" class="${isCheck ? 'on' : ''}"><span>마무리·고마워</span></button>` : ''}</div>
         <div class="ls-body ${passage ? '' : 'solo'}">${passage ? `<div class="ls-text">${lessonNl(passage)}</div>` : ''}<div class="ls-work">${isCheck ? this.drawCheck(mine) : `${l.type === 'choice' ? '' : `<h3>${escHtml(p.title)}</h3>`}${this.drawPart(this.part, g, ours, step)}`}</div></div>`;
+      this.drawing = false;
       const stp = this.root.querySelector('.ls-steps'), on = stp.querySelector('.on');
       if (on) stp.scrollLeft = on.offsetLeft - stp.offsetLeft - 40;
       const nq = this.root.querySelector('.ls-work'), np = this.root.querySelector('.ls-text');
@@ -349,7 +374,6 @@
       else if (b.dataset.part) { this.part = Number(b.dataset.part); this.refresh(); }
       else if (b.dataset.pick) { this.work.v[b.dataset.pick] = b.dataset.v; this.save(); this.redraw(); }
       else if (b.dataset.act === 'more') { this.work.meets[this.part] = this.meets(this.part).concat({ who: '', memo: '' }); this.save(); this.redraw(); }
-      else if (b.dataset.act === 'ask') { this.work.ask = Date.now(); this.save(); this.redraw(); }
       else if (b.dataset.act === 'thanks') {
         const to = this.work.v.thx, text = (this.work.v.thxmsg || '').trim();
         if (!to || !text) { showToast('친구를 고르고 한마디를 써 주세요'); return; }
@@ -370,7 +394,7 @@
       document.getElementById('w-lesson').addEventListener('click', (e) => this.onClick(e));
       document.getElementById('lesson-view-modal').addEventListener('click', (e) => this.onClick(e));
       window.addEventListener('storage', (e) => { if (/^cb_lesson/.test(e.key || '')) this.tick(); });
-      setInterval(() => this.tick(), 1500);
+      setInterval(() => this.tick(), 1000);
       document.getElementById('btn-open-prep').addEventListener('click', () => window.open(`${location.pathname}?mode=prep`, '_blank', 'noopener'));
       this.tick();
     },
@@ -386,11 +410,54 @@
         const nos = getClassGroupNumbers(all);
         if (JSON.stringify([groups, nos]) !== JSON.stringify([l.groups, l.groupNos])) { l.groups = groups; l.groupNos = nos; LessonStore.saveLesson(this.cls, l); }
         this.pullThanks(l);
+        this.auto(l);
+        this.clock(l);
       }
       const cfg = state.widgets['w-lesson'];
       if (cfg && cfg.visible) this.draw(l);
     },
     works(l) { const o = {}; this.roster().forEach(s => { o[s] = LessonStore.work(this.cls, l.id, lessonStuNo(s)); }); return o; },
+    setStep(l, i) {
+      l.step = Math.max(0, Math.min(4, i));
+      l.endAt = l.step < 4 ? Date.now() + l.mins[l.step] * 60000 : 0;
+      l.hold = false; l.left = null;
+      // 토의에 들어가는데 모둠이 없으면 저절로 짠다. 문제 풀이는 처음부터 맡을 문제가 있어야 한다.
+      if ((l.step >= 1 || l.type === 'choice') && !(getClassGroupNumbers(this.roster()) || []).length) {
+        const x = document.getElementById('btn-auto-groups'); if (x) x.click();
+      }
+    },
+    // 수업 중에 선생님이 누르지 않아도 넘어간다: 모두 끝냈거나 시간이 다 되면 다음 단계, 토의를 마친 모둠에는 쪽지.
+    auto(l) {
+      if (l.hold || l.step >= 4 || !l.endAt) return;
+      const over = Date.now() - l.endAt;
+      // 칠판이 꺼져 있던 사이 시간이 지났으면 넘기지 않고 멈춰 둔다.
+      if (over > 60000) { l.hold = true; l.left = 0; LessonStore.saveLesson(this.cls, l); return; }
+      const works = this.works(l), all = this.roster(), on = all.filter(s => works[s].who);
+      let changed = false;
+      if (l.step === 1 || l.step === 2) l.groupNos.forEach(g => {
+        if (l.noteOpen[g]) return;
+        const mine = lessonPartsOf(l, g), mem = on.filter(s => l.groups[s] === g);
+        const done = mem.length && mine.length && mem.every(s => mine.every(i => lessonTalk(l, works[s], i)));
+        if (done || l.step === 2) { l.noteOpen[g] = 1; changed = true; }
+      });
+      const idx = l.parts.map((_, i) => i);
+      const enough = on.length >= Math.ceil(all.length * 0.7); // 결석이 있어도 넘어가되, 몇 명만 들어왔을 때 앞서가지 않게
+      const did = (s) => {
+        const mine = lessonPartsOf(l, l.groups[s]);
+        return l.step === 0 ? idx.every(i => lessonMine(l, works[s], i))
+          : l.step === 1 ? l.noteOpen[l.groups[s]]
+          : l.step === 2 ? mine.every(i => lessonFinal(l, works[s], i))
+          : idx.every(i => mine.includes(i) || lessonMet(works[s], i));
+      };
+      if (over >= 0 || (enough && on.every(did))) { this.setStep(l, l.step + 1); changed = true; showToast(`${LESSON_STEPS[l.step]} 시작`); }
+      if (changed) LessonStore.saveLesson(this.cls, l);
+    },
+    clock(l) {
+      const c = document.getElementById('lesson-clock');
+      if (c) c.textContent = l.step < 4 ? lessonClock(l) : '';
+      const h = document.getElementById('btn-lesson-hold');
+      if (h) { h.textContent = l.hold ? '이어서' : '멈춤'; h.disabled = l.step >= 4; }
+    },
     pullThanks(l) {
       let n = 0;
       Object.entries(this.works(l)).forEach(([s, w]) => {
@@ -412,7 +479,7 @@
           return `<button type="button" class="tool-btn ${on ? 'active' : ''}" data-lb="start" data-id="${it.id}" ${bad ? 'disabled' : ''}><b>${escHtml(p.title || '제목 없음')}</b><small>${on ? '지금 하는 중' : bad || (past ? `이어서: ${LESSON_STEPS[past.step]}` : lessonCount(p))}</small></button>`;
         }).join('') || '<span class="note">준비한 활동지가 없습니다.</span>';
       }
-      const sig = JSON.stringify([this.cls, l, works]);
+      const sig = JSON.stringify([this.cls, l && Object.assign({}, l, { endAt: 0, left: 0, hold: 0 }), works]);
       if (sig === this.sig) return;
       this.sig = sig;
       document.getElementById('lesson-sub').textContent = l ? l.title : '';
@@ -421,8 +488,7 @@
       if (!l) { this.body.innerHTML = '<div class="note">[활동지 고르기]에서 오늘 쓸 활동지를 고르면 학생 화면에 바로 열립니다.</div>'; return; }
       const all = this.roster();
       const filled = (s) => l.parts.filter((p, i) => p.qs.every((_, q) => (works[s].v[`${i}.${q}.mine`] || '').trim())).length;
-      const waits = all.filter(s => lessonCheck(l, lessonStuNo(s), works[s]).st === 'wait').sort((a, b) => works[a].ask - works[b].ask);
-      const oks = all.filter(s => lessonCheck(l, lessonStuNo(s), works[s]).st === 'ok').length;
+      const full = all.filter(s => l.parts.every((_, i) => lessonMine(l, works[s], i) && (lessonPartsOf(l, l.groups[s]).includes(i) ? lessonFinal(l, works[s], i) : lessonMet(works[s], i)))).length;
       const row = (g) => {
         const mem = all.filter(s => l.groups[s] === g), mine = lessonPartsOf(l, g);
         const fin = mem.filter(s => mine.length && mine.every(i => l.parts[i].qs.every((_, q) => (works[s].v[`${i}.${q}.final`] || '').trim()))).length;
@@ -430,10 +496,9 @@
       };
       const loose = all.filter(s => !l.groups[s]);
       this.body.innerHTML = `<div class="seg lb-steps">${LESSON_STEPS.map((s, i) => `<button type="button" class="tool-btn ${i === l.step ? 'active' : ''}" data-lb="step" data-i="${i}">${s}</button>`).join('')}</div>
-        ${waits.length ? `<div class="lb-wait"><b>검사 기다림 ${waits.length}</b>${waits.map(s => `<button type="button" class="tool-btn" data-lb="view" data-s="${escHtml(s)}">${stuHtml(s)}</button>`).join('')}</div>` : ''}
         ${l.groupNos.map(row).join('')}
         ${loose.length ? `<div class="lb-row"><b>${l.groupNos.length ? '모둠 없음' : '전체'}</b><div class="lb-mem">${loose.map(s => this.chip(s, filled(s), l)).join('')}</div>${l.groupNos.length ? '' : '<button type="button" class="tool-btn" data-lb="group">모둠 자동 편성</button>'}</div>` : ''}
-        <div class="note">이름을 누르면 답을 봅니다. 숫자는 다 쓴 활동 수입니다. 검사 통과 ${oks}/${all.length}</div>`;
+        <div class="note">이름을 누르면 답을 봅니다. 숫자는 다 쓴 활동 수입니다. 끝까지 채운 학생 ${full}/${all.length}</div>`;
     },
     chip(s, n, l) { return `<button type="button" class="lb-stu ${n >= l.parts.length ? 'full' : ''}" data-lb="view" data-s="${escHtml(s)}">${stuHtml(s)}<em>${n}/${l.parts.length}</em></button>`; },
     start(id) {
@@ -441,7 +506,9 @@
       const p = parseLessonText(it.src), now = LessonStore.lesson(this.cls);
       if (now && now.id !== id) LessonStore.write(LessonStore.pastKey(this.cls, now.id), now);
       const base = now && now.id === id ? now : LessonStore.read(LessonStore.pastKey(this.cls, id));
-      LessonStore.saveLesson(this.cls, Object.assign(base || { id, step: 0, noteOpen: {}, checks: {}, assign: {}, groups: {}, groupNos: [] }, p, { type: lessonType(p) }));
+      const l = Object.assign(base || { id, step: 0, noteOpen: {}, tell: {}, assign: {}, groups: {}, groupNos: [] }, p, { type: lessonType(p) });
+      if (!(now && now.id === id)) this.setStep(l, l.step); // 다른 시간에 이어서 하면 그 단계의 시간을 새로 준다
+      LessonStore.saveLesson(this.cls, l);
       setWidgetPan(document.getElementById('w-lesson'), null);
       showToast(`${this.cls}반: ${p.title}${base ? ' 이어서' : ''} 시작`);
       this.tick();
@@ -449,7 +516,7 @@
     view(s) {
       const l = LessonStore.lesson(this.cls); if (!l) return;
       this.viewing = s;
-      const w = LessonStore.work(this.cls, l.id, lessonStuNo(s)), mine = lessonPartsOf(l, l.groups[s]), c = lessonCheck(l, lessonStuNo(s), w);
+      const w = LessonStore.work(this.cls, l.id, lessonStuNo(s)), mine = lessonPartsOf(l, l.groups[s]);
       const v = (k) => (w.v[k] || '').trim();
       const line = (n, t) => `<div class="lv-line"><small>${n}</small><span class="${t ? '' : 'none'}">${t ? lessonNl(t) : '비어 있음'}</span></div>`;
       document.getElementById('lesson-view-title').textContent = s;
@@ -460,9 +527,7 @@
           return line(q.opts.length ? '고른 답' : '내 답', q.opts.length ? num(v(k + '.mine')) : v(k + '.mine')) + (o ? (q.opts.length ? line('분석', q.opts.map((_, n) => v(`${k}.r${n + 1}`) && `${CIRCLED[n]} ${v(`${k}.r${n + 1}`)}`).concat(v(k + '.ev') && `근거 ${v(k + '.ev')}`).filter(Boolean).join('\n')) : '') + line('토의', [num(v(k + '.talkpick')), v(k + '.talk')].filter(Boolean).join(' ')) + line('완성', v(k + '.final')) : '');
         }).join('')}${o ? '' : (w.meets[i] || []).filter(m => m.who || m.memo).map(m => line(m.who || '친구', m.memo)).join('')}</section>`;
       }).join('');
-      document.getElementById('lesson-view-state').textContent = { none: '검사를 요청하지 않음', wait: '검사 기다림', ok: '통과함', redo: '다시 쓰기로 돌려보냄' }[c.st];
-      document.getElementById('lesson-view-msg').value = '';
-      document.querySelectorAll('#lesson-view-modal [data-lb=ok],#lesson-view-modal [data-lb=redo]').forEach(b => { b.disabled = c.st !== 'wait'; });
+      document.getElementById('lesson-view-msg').value = (l.tell && l.tell[lessonStuNo(s)]) || '';
       document.getElementById('lesson-view-modal').classList.add('open');
     },
     onClick(e) {
@@ -475,12 +540,19 @@
       if (!l) { showToast('먼저 활동지를 골라 주세요'); return; }
       if (act === 'group') { const x = document.getElementById('btn-auto-groups'); if (x) x.click(); this.tick(); return; }
       if (act === 'view') { this.view(b.dataset.s); return; }
-      if (act === 'step') l.step = i;
-      else if (act === 'next') l.step = Math.min(4, l.step + 1);
+      if (act === 'step') this.setStep(l, i);
+      else if (act === 'next') this.setStep(l, l.step + 1);
+      else if (act === 'more') { if (l.hold) l.left += 180000; else if (l.endAt) l.endAt = Math.max(l.endAt, Date.now()) + 180000; }
+      else if (act === 'hold') {
+        if (l.hold) { l.endAt = Date.now() + Math.max(l.left, 60000); l.hold = false; l.left = null; }
+        else if (l.endAt) { l.left = Math.max(0, l.endAt - Date.now()); l.hold = true; }
+      }
       else if (act === 'note') { if (l.noteOpen[g]) delete l.noteOpen[g]; else l.noteOpen[g] = 1; }
       else if (act === 'assign') { const cur = lessonPartsOf(l, Number(g)); l.assign[g] = cur.includes(i) ? cur.filter(x => x !== i) : cur.concat(i).sort((x, y) => x - y); }
-      else if (act === 'ok' || act === 'redo') {
-        l.checks[lessonStuNo(this.viewing)] = { at: Date.now(), ok: act === 'ok', msg: document.getElementById('lesson-view-msg').value.trim() };
+      else if (act === 'tell') {
+        l.tell = l.tell || {};
+        const msg = document.getElementById('lesson-view-msg').value.trim(), no = lessonStuNo(this.viewing);
+        if (msg) l.tell[no] = msg; else delete l.tell[no];
         document.getElementById('lesson-view-modal').classList.remove('open');
       } else if (act === 'fill') { this.fill(l); }
       LessonStore.saveLesson(this.cls, l);
@@ -504,7 +576,6 @@
           const f = all.find(x => x !== s && lessonPartsOf(l, l.groups[x]).includes(i));
           if (!mine.includes(i) && l.step >= 3 && f) w.meets[i] = [{ who: f, memo: '(보기용) 들은 내용' }];
         });
-        if (l.step >= 4 && n % 2 === 0) w.ask = Date.now() + n;
         w.who = s;
         LessonStore.saveWork(this.cls, l.id, no, w);
       });

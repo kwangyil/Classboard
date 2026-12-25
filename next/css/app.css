@@ -473,3 +473,4 @@ mark.notice-hl{background:#ffe48a;color:#16181f;border-radius:4px;padding:1px 5p
 #w-lesson .w-pan{max-height:78%}
 #lesson-view-body section{border-top:1px solid var(--line);padding:12px 0}#lesson-view-body h4{margin:0 0 6px;font-size:17px}#lesson-view-body h4 small{color:var(--on)}
 .lv-line{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:4px 0;font-size:16px}.lv-line small{font-size:15px;color:var(--mute)}.lv-line .none{color:var(--mute)}
+.ls-clock,.lb-clock{font-weight:700;font-variant-numeric:tabular-nums;color:var(--on)}.ls-clock{font-size:18px}.lb-clock{font-size:calc(24px*var(--fs));min-width:74px;text-align:center}.ls-clock:empty,.lb-clock:empty{display:none}
