@@ -8,6 +8,7 @@
       initStudentMode(mode);
     }
     if (mode === 'prep' && TRIAL) LessonPrep.init();
+    if (mode === 'check' && TRIAL) LessonCheck.init();
   };
   if (window.google && google.script && google.script.url && google.script.url.getLocation) {
     google.script.url.getLocation(loc => {

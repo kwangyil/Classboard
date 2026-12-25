@@ -6,7 +6,7 @@
       const put = Storage.prototype.setItem;
       const live = localStorage.getItem('classboard_v4_complete_state_v1');
       if (live && !localStorage.getItem(STORAGE_KEY)) put.call(localStorage, STORAGE_KEY, live);
-      Storage.prototype.setItem = function (k, v) { if (/_next$/.test(k)) put.call(this, k, v); };
+      Storage.prototype.setItem = function (k, v) { if (k === 'cb_v4_api_token') k += '_next'; if (/_next$/.test(k)) put.call(this, k, v); }; // 토큰은 따로 기억해 새로고침해도 이어진다
     } catch (_) {}
   }
   const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxW0HiNbOKC2ovs_esMDEkcMJ4i0kS299mwvOsgWYqCdJY4mk74g3aqPkRfb9-FyB9_Ig/exec';
@@ -273,7 +273,7 @@
     savedPollQuestions: [],
     pastSessions: [],
     gasUrl: GAS_PARAMS.gas || localStorage.getItem('cb_v4_gas_url') || DEFAULT_GAS_URL,
-    apiToken: GAS_PARAMS.token || localStorage.getItem('cb_v4_api_token') || '',
+    apiToken: GAS_PARAMS.token || (TRIAL && localStorage.getItem('cb_v4_api_token_next')) || localStorage.getItem('cb_v4_api_token') || '',
     sttProvider: (['student', 'poll', 'voice', 'cam', 'media'].includes(String(GAS_PARAMS.mode || '').toLowerCase())) ? 'none' : (GAS_PARAMS.stt || localStorage.getItem('cb_v4_stt_provider') || 'gemini'),
     deletedVoiceKeys: [],
     savedQrUrls: [],
