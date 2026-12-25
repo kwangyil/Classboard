@@ -161,6 +161,7 @@
       document.getElementById('btn-stu-me-change').addEventListener('click', () => {
         if (svSending || (svRec && svRec.state === 'recording')) { setMobMsg('sv-msg', '녹음이나 전송이 끝난 뒤에 바꿔 주세요.', true); return; }
         try { sessionStorage.removeItem(STU_ME_KEY); } catch (_) {}
+        LessonNet.leave(LessonStudent.cls, LessonStudent.me);
         // 앞 학생이 고른 사진·메모·녹음·글이 다음 학생 이름으로 나가지 않게 모두 비운다.
         document.getElementById('btn-stu-reset').click();
         document.getElementById('btn-sv-reset').click();
@@ -794,6 +795,14 @@
     function pollStudentGate(manual) {
       if (isTeacherMode || isDirectUtilityMode) return;
       // 시험판은 서버로 활동을 열 수 없으므로 화면을 볼 수 있게 모든 활동을 보기용으로 연다. (&wait=1 이면 대기 화면)
+      if (TRIAL && LessonNet.on()) {
+        LessonNet.poll(cls).then(now => {
+          gateSeen = true;
+          applyStudentGateUI({ submit: true, poll: true, voice: true, comm: true, pollId: 'demo', worksheet: now ? { fileId: 'lesson', fileName: now.title, updatedAt: now.id } : null });
+          LessonStudent.refresh();
+        }).catch(() => { if (!gateSeen && currentStuTab !== 'wait') applyStudentGateUI({}); });
+        return;
+      }
       if (TRIAL) {
         // &late=1 이면 다른 활동을 하는 중에 활동지가 늦게 들어오는 모습을 볼 수 있다.
         // &file=1 이면 그림·PDF 활동지 화면, &type=choice 이면 문제 풀이 견본을 본다.

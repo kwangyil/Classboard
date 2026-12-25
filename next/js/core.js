@@ -104,6 +104,8 @@
   }
   function apiPost(action, payload) {
     if (TRIAL) {
+      const viaTrial = LessonNet.route(action, payload || {});
+      if (viaTrial) return viaTrial;
       if (['autosave_session', 'save_lesson', 'save_past_session', 'teacher_feedback', 'snapshot'].includes(action)) return Promise.resolve({ ok: true });
       return Promise.reject(new Error('시험판이라 서버에 보내지 않습니다'));
     }

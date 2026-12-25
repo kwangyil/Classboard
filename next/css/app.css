@@ -484,3 +484,4 @@ body:has(#prep-root:not([hidden]))>#lesson-print{display:block!important;color:#
 #lesson-print p{margin:3pt 0}#lesson-print section{border-top:1px solid #000;padding:6pt 0;break-inside:avoid}#lesson-print section div{height:40mm}
 @page{size:A4;margin:14mm}
 }
+#ls-saved{color:var(--mute);font-size:14px}#ls-saved.bad,.lb-bad{background:var(--bad);color:var(--ink);border-radius:8px;padding:4px 10px}
