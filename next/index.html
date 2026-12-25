@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261225-2">
+<link rel="stylesheet" href="css/app.css?v=20261225-3">
 </head>
 <body>
 <header id="topbar">
@@ -552,13 +552,13 @@
     <div class="stu-tabs" id="stu-tabs">
       <button data-smode="remote" style="display:none;">칠판제어</button>
       <button data-smode="teacher" style="display:none;">‍교사피드백</button>
+      <button data-smode="worksheet" style="display:none;">활동지</button>
       <button data-smode="student" class="active">제출</button>
       <button data-smode="poll"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg> 설문</button>
       <button data-smode="voice"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM5 11a7 7 0 0 0 14 0M12 18v3"/></svg> 음성</button>
       <button data-smode="cam">화상기</button>
       <button data-smode="media">매체전송</button>
       <button data-smode="comm" style="display:none;">소통·질문</button>
-      <button data-smode="worksheet" style="display:none;">활동지</button>
     </div>
     </div>
     <div class="stu-main">
@@ -731,10 +731,6 @@
       <div class="stu-section-card">
         <div class="stu-section-title">친구에게 응원·피드백 보내기</div>
         <select id="scomm-to-select" class="stu-field"></select>
-        <input id="scomm-from-input" class="stu-field" autocomplete="off" placeholder="보내는 사람 이름 (익명 체크 시 생략 가능)" />
-        <label style="font-size:13px;font-weight:700;color:var(--mute);display:flex;align-items:center;gap:6px;">
-          <input id="scomm-anon-chk" type="checkbox" /> 익명으로 보내기
-        </label>
         <div id="scomm-preset-row" class="stu-preset-row"></div>
         <input id="scomm-msg-input" class="stu-field" autocomplete="off" placeholder="응원·피드백 메시지 입력..." />
         <button id="btn-scomm-send" type="button" class="stu-btn success">응원 보내기</button>
@@ -743,7 +739,6 @@
 
       <div class="stu-section-card">
         <div class="stu-section-title">선생님께 질문 보내기</div>
-        <input id="sq-name-input" class="stu-field" autocomplete="off" placeholder="이름 (선택 · 비우면 익명 질문)" />
         <textarea id="sq-text-input" class="stu-field" autocomplete="off" rows="3" placeholder="수업 중 궁금한 점을 적어 선생님께 보내세요..."></textarea>
         <button id="btn-sq-send" type="button" class="stu-btn">질문 보내기</button>
         <div id="sq-msg" style="font-size:13px;font-weight:700;color:var(--on);"></div>
@@ -751,16 +746,13 @@
     </div>
 
     <div id="stu-pane-worksheet" style="display:none;flex-direction:column;gap:10px;">
-      <div class="stu-section-card">
-        <div class="stu-section-title">선생님 활동지 확인 · 다운로드</div>
-        <div id="sws-info" style="font-size:13px;color:var(--mute);line-height:1.5;">
-          선생님이 공유한 활동지를 확인하고 기기에 다운로드할 수 있습니다.
-        </div>
-        <div id="sws-preview-wrap" style="text-align:center;"></div>
-        <button id="btn-sws-download" type="button" class="stu-btn success" style="display:none;">활동지 다운로드</button>
-        <a id="link-sws-drive" href="#" target="_blank" rel="noopener noreferrer" class="stu-btn secondary" style="display:none;text-decoration:none;align-items:center;justify-content:center;">새 창에서 열기 / 저장</a>
-        <div id="sws-msg" style="font-size:13px;font-weight:700;color:var(--on);"></div>
+      <div class="sws-head">
+        <b id="sws-info">아직 받은 활동지가 없습니다.</b>
+        <button id="btn-sws-download" type="button" class="stu-btn secondary" style="display:none;">내려받기</button>
+        <a id="link-sws-drive" href="#" target="_blank" rel="noopener noreferrer" class="stu-btn secondary" style="display:none;">새 창</a>
       </div>
+      <div id="sws-msg" class="stu-msg"></div>
+      <div id="sws-preview-wrap"></div>
     </div>
 
     <div id="stu-pane-teacher" style="display:none;flex-direction:column;gap:8px;">
@@ -867,23 +859,23 @@
 </div>
 <div id="toast"></div>
 <script>window.__GAS_PARAMS__ = window.__GAS_PARAMS__ || {};</script>
-<script src="js/core.js?v=20261225-2"></script>
-<script src="js/widgets/groups.js?v=20261225-2"></script>
-<script src="js/widgets/attendance.js?v=20261225-2"></script>
-<script src="js/widgets/poll.js?v=20261225-2"></script>
-<script src="js/widgets/comm.js?v=20261225-2"></script>
-<script src="js/widgets/qr.js?v=20261225-2"></script>
-<script src="js/widgets/timer.js?v=20261225-2"></script>
-<script src="js/shell.js?v=20261225-2"></script>
-<script src="js/widgets/board.js?v=20261225-2"></script>
-<script src="js/widgets/voice.js?v=20261225-2"></script>
-<script src="js/widgets/camera.js?v=20261225-2"></script>
-<script src="js/widgets/screens.js?v=20261225-2"></script>
-<script src="js/widgets/student.js?v=20261225-2"></script>
-<script src="js/boot.js?v=20261225-2"></script>
-<script src="js/widgets/notice.js?v=20261225-2"></script>
-<script src="js/widgets/settings.js?v=20261225-2"></script>
-<script src="js/widgets/remote.js?v=20261225-2"></script>
+<script src="js/core.js?v=20261225-3"></script>
+<script src="js/widgets/groups.js?v=20261225-3"></script>
+<script src="js/widgets/attendance.js?v=20261225-3"></script>
+<script src="js/widgets/poll.js?v=20261225-3"></script>
+<script src="js/widgets/comm.js?v=20261225-3"></script>
+<script src="js/widgets/qr.js?v=20261225-3"></script>
+<script src="js/widgets/timer.js?v=20261225-3"></script>
+<script src="js/shell.js?v=20261225-3"></script>
+<script src="js/widgets/board.js?v=20261225-3"></script>
+<script src="js/widgets/voice.js?v=20261225-3"></script>
+<script src="js/widgets/camera.js?v=20261225-3"></script>
+<script src="js/widgets/screens.js?v=20261225-3"></script>
+<script src="js/widgets/student.js?v=20261225-3"></script>
+<script src="js/boot.js?v=20261225-3"></script>
+<script src="js/widgets/notice.js?v=20261225-3"></script>
+<script src="js/widgets/settings.js?v=20261225-3"></script>
+<script src="js/widgets/remote.js?v=20261225-3"></script>
 
 </body>
 </html>

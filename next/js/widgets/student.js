@@ -39,6 +39,7 @@
         const pane = document.getElementById('stu-pane-' + k);
         if (pane) pane.style.display = (k === m) ? 'flex' : 'none';
       });
+      document.querySelector('.stu-shell').classList.toggle('ws-main', m === 'worksheet');
       document.querySelectorAll('#stu-tabs button').forEach(b => b.classList.toggle('active', b.dataset.smode === m));
     }
     document.querySelectorAll('#stu-tabs button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.smode)));
@@ -125,8 +126,16 @@
     // 학번·이름은 한 번만 받아 제출·설문·음성에 함께 쓴다. 돌려 쓰는 크롬북에 남지 않게 탭을 닫으면 지워진다.
     const STU_ME_KEY = 'cb_v4_stu_me' + (TRIAL ? '_next' : '');
     const meVal = (id) => document.getElementById(id).value.trim();
+    // 응원·질문은 익명 없이 위 칸에 넣은 학번·이름으로 보낸다.
+    function requireStudentMe(msgId) {
+      const no = meVal('stu-no'), name = meVal('stu-name');
+      if (no && name) return `${no} ${name}`;
+      setMobMsg(msgId, '먼저 학번과 이름을 넣고 [확인]을 눌러 주세요.', true);
+      document.getElementById('stu-me-no').focus();
+      return '';
+    }
     function applyStudentMe(no, name) {
-      [['stu-no', no], ['stu-poll-no', no], ['sv-no', no], ['stu-name', name], ['stu-poll-name', name], ['sv-name', name], ['scomm-from-input', name]]
+      [['stu-no', no], ['stu-poll-no', no], ['sv-no', no], ['stu-name', name], ['stu-poll-name', name], ['sv-name', name]]
         .forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
       const has = !!(no && name);
       document.getElementById('stu-me-form').hidden = has;
@@ -144,6 +153,7 @@
         const msg = document.getElementById('stu-me-msg');
         if (!/^\d+$/.test(no) || !name) { msg.textContent = '학번(숫자)과 이름을 모두 넣어 주세요.'; return; }
         msg.textContent = '';
+        ['scomm-msg', 'sq-msg'].forEach(id => setMobMsg(id, '', false));
         try { sessionStorage.setItem(STU_ME_KEY, JSON.stringify({ no, name })); } catch (_) {}
         applyStudentMe(no, name);
       });
@@ -153,8 +163,7 @@
         // 앞 학생이 고른 사진·메모·녹음·글이 다음 학생 이름으로 나가지 않게 모두 비운다.
         document.getElementById('btn-stu-reset').click();
         document.getElementById('btn-sv-reset').click();
-        ['stu-me-no', 'stu-me-name', 'scomm-msg-input', 'sq-name-input', 'sq-text-input'].forEach(id => { document.getElementById(id).value = ''; });
-        document.getElementById('scomm-anon-chk').checked = false;
+        ['stu-me-no', 'stu-me-name', 'scomm-msg-input', 'sq-text-input'].forEach(id => { document.getElementById(id).value = ''; });
         document.querySelectorAll('.stu-preset-chip.active').forEach(b => b.classList.remove('active'));
         ['stu-submit-msg', 'sv-msg', 'scomm-msg', 'sq-msg'].forEach(id => setMobMsg(id, '', false));
         applyStudentMe('', '');
@@ -607,8 +616,8 @@
     if (btnScommSend) {
       btnScommSend.addEventListener('click', () => {
         const toName = (scommToSel && scommToSel.value) || '우리 반 전체';
-        const isAnon = !!(document.getElementById('scomm-anon-chk') && document.getElementById('scomm-anon-chk').checked);
-        const fromName = isAnon ? '익명' : ((document.getElementById('scomm-from-input').value || '').trim() || '친구');
+        const fromName = requireStudentMe('scomm-msg');
+        if (!fromName) return;
         const txt = (document.getElementById('scomm-msg-input').value || '').trim();
         if (!txt) { setMobMsg('scomm-msg', '응원 메시지를 선택하거나 입력해 주세요.', true); return; }
         setMobMsg('scomm-msg', '전송 중...', false);
@@ -616,7 +625,7 @@
           className: cls,
           fromName,
           toName,
-          anonymous: isAnon,
+          anonymous: false,
           text: txt
         }).then(() => {
           document.getElementById('scomm-msg-input').value = '';
@@ -628,7 +637,8 @@
     const btnSqSend = document.getElementById('btn-sq-send');
     if (btnSqSend) {
       btnSqSend.addEventListener('click', () => {
-        const fromName = (document.getElementById('sq-name-input').value || '').trim() || '익명 학생';
+        const fromName = requireStudentMe('sq-msg');
+        if (!fromName) return;
         const qText = (document.getElementById('sq-text-input').value || '').trim();
         if (!qText) { setMobMsg('sq-msg', '선생님께 보낼 질문을 입력해 주세요.', true); return; }
         setMobMsg('sq-msg', '질문 전송 중...', false);
@@ -643,64 +653,77 @@
       });
     }
 
-    let currentSharedWorksheet = null;
-    function renderStudentWorksheet(wsInfo) {
-      currentSharedWorksheet = wsInfo || null;
-      const infoEl = document.getElementById('sws-info');
+    // 활동지: 들어오면 학생 화면의 중심이 된다. 파일은 한 번만 받아 화면에 띄우고 내려받기에도 쓴다.
+    let currentSharedWorksheet = null, wsKey = '', wsData = null, wsBlobUrl = '', wsLoading = false;
+    const demoWorksheet = () => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1130" font-family="sans-serif" fill="#16181f"><rect width="800" height="1130" fill="#fff"/><text x="60" y="90" font-size="32" font-weight="700">보기용 활동지</text><text x="740" y="90" font-size="18" text-anchor="end">학번 ______ 이름 ________</text><path d="M60 115H740" stroke="#16181f" stroke-width="2"/><text x="60" y="170" font-size="21">1. 글쓴이의 주장을 한 문장으로 써 봅시다.</text><path d="M60 230H740M60 280H740" stroke="#bbb"/><text x="60" y="350" font-size="21">2. 주장을 뒷받침하는 근거를 찾아 써 봅시다.</text><path d="M60 380H740V640H60ZM60 430H740M260 380V640" stroke="#777" fill="none"/><text x="160" y="412" font-size="18" text-anchor="middle">근거</text><text x="500" y="412" font-size="18" text-anchor="middle">타당한가? 그렇게 본 까닭</text><text x="60" y="710" font-size="21">3. 내 생각을 써 봅시다.</text><path d="M60 770H740M60 820H740M60 870H740M60 920H740M60 970H740M60 1020H740" stroke="#bbb"/></svg>');
+    function loadStudentWorksheet() {
+      const ws = currentSharedWorksheet, key = wsKey;
       const prevEl = document.getElementById('sws-preview-wrap');
-      const dlBtn = document.getElementById('btn-sws-download');
-      const drvLink = document.getElementById('link-sws-drive');
-      if (!infoEl || !dlBtn) return;
-      if (!wsInfo || !wsInfo.fileId) {
-        infoEl.textContent = '아직 공유된 활동지가 없습니다.';
-        if (prevEl) prevEl.innerHTML = '';
-        dlBtn.style.display = 'none';
-        if (drvLink) drvLink.style.display = 'none';
-        return;
-      }
-      infoEl.innerHTML = `<b>${escHtml(wsInfo.fileName || '활동지')}</b><br/><span style="font-size:11.5px;color:#64748b;">배포 시각: ${escHtml(wsInfo.updatedAt || '')}</span>`;
-      dlBtn.style.display = 'block';
-      if (drvLink && wsInfo.downloadUrl) {
-        drvLink.href = /^https:\/\/drive\.google\.com\//.test(wsInfo.downloadUrl) ? wsInfo.downloadUrl : '#';
-        drvLink.style.display = 'flex';
-      } else if (drvLink) {
-        drvLink.style.display = 'none';
-      }
-    }
-
-    const btnSwsDownload = document.getElementById('btn-sws-download');
-    if (btnSwsDownload) {
-      btnSwsDownload.addEventListener('click', () => {
-        if (!currentSharedWorksheet || !currentSharedWorksheet.fileId) return;
-        setMobMsg('sws-msg', '활동지 파일을 준비하는 중...', false);
-        apiGet('snapshot_img', { fileId: currentSharedWorksheet.fileId }).then(rr => {
-          if (rr && rr.dataUrl) {
-            const a = document.createElement('a');
-            a.href = rr.dataUrl;
-            a.download = currentSharedWorksheet.fileName || 'classboard_worksheet';
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); }, 300);
-            setMobMsg('sws-msg', '활동지 다운로드가 시작되었습니다. (사파리 등에서는 아래 [새 창에서 열기]를 이용하세요)', false);
-          } else if (currentSharedWorksheet.downloadUrl) {
-            window.open(currentSharedWorksheet.downloadUrl, '_blank', 'noopener');
-            setMobMsg('sws-msg', '새 창에서 활동지를 열었습니다.', false);
-          } else {
-            setMobMsg('sws-msg', '활동지 파일을 불러오지 못했습니다.', true);
-          }
-        }).catch(e => {
-          if (currentSharedWorksheet && currentSharedWorksheet.downloadUrl) {
-            window.open(currentSharedWorksheet.downloadUrl, '_blank', 'noopener');
-            setMobMsg('sws-msg', '새 창에서 활동지를 열었습니다.', false);
-          } else {
-            setMobMsg('sws-msg', '다운로드 실패: ' + e.message, true);
-          }
-        });
+      if (!ws || wsData || wsLoading || !prevEl) return;
+      const say = (txt) => { prevEl.innerHTML = '<p></p>'; prevEl.firstChild.textContent = txt; };
+      wsLoading = true;
+      say('활동지를 불러오는 중...');
+      const get = (TRIAL && ws.fileId === 'demo') ? Promise.resolve({ dataUrl: demoWorksheet() }) : apiGet('snapshot_img', { fileId: ws.fileId });
+      get.then(async (rr) => {
+        const url = (rr && rr.dataUrl) || '';
+        if (!url) throw new Error('파일이 비어 있습니다');
+        const isPdf = /^data:application\/pdf/i.test(url) || (/\.pdf$/i.test(ws.fileName || '') && !/^data:image\//i.test(url));
+        const blob = isPdf ? new Blob([await (await fetch(url)).arrayBuffer()], { type: 'application/pdf' }) : null;
+        if (key !== wsKey) return;
+        wsData = url;
+        if (isPdf) {
+          if (navigator.pdfViewerEnabled === false) { say('이 기기에서는 화면에 바로 띄울 수 없습니다. [내려받기]로 열어 주세요.'); return; }
+          wsBlobUrl = URL.createObjectURL(blob);
+          const f = document.createElement('iframe');
+          f.title = '활동지';
+          f.src = wsBlobUrl + '#navpanes=0&view=FitH';
+          prevEl.replaceChildren(f);
+        } else if (/^data:image\//i.test(url)) {
+          const im = document.createElement('img');
+          im.alt = ws.fileName || '활동지';
+          im.src = url;
+          prevEl.replaceChildren(im);
+        } else say('화면에 바로 띄울 수 없는 파일입니다. [내려받기]로 열어 주세요.');
+      }).catch(() => {
+        if (key === wsKey) say('활동지를 불러오지 못했습니다. [활동지]를 다시 눌러 주세요.');
+      }).finally(() => {
+        wsLoading = false;
+        if (key !== wsKey) loadStudentWorksheet();
       });
     }
+    // 새 활동지가 들어왔으면 true
+    function renderStudentWorksheet(wsInfo) {
+      const ws = wsInfo && wsInfo.fileId ? wsInfo : null;
+      const key = ws ? ws.fileId + '|' + (ws.updatedAt || '') : '';
+      if (key === wsKey) return false;
+      wsKey = key;
+      currentSharedWorksheet = ws;
+      wsData = null;
+      if (wsBlobUrl) { URL.revokeObjectURL(wsBlobUrl); wsBlobUrl = ''; }
+      document.getElementById('sws-preview-wrap').innerHTML = '';
+      document.getElementById('sws-msg').textContent = '';
+      document.getElementById('sws-info').textContent = ws ? (ws.fileName || '활동지').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/_/g, ' ') : '아직 받은 활동지가 없습니다.';
+      document.getElementById('btn-sws-download').style.display = ws ? '' : 'none';
+      const drv = document.getElementById('link-sws-drive');
+      const okLink = !!ws && /^https:\/\/drive\.google\.com\//.test(ws.downloadUrl || '');
+      drv.href = okLink ? ws.downloadUrl : '#';
+      drv.style.display = okLink ? 'inline-flex' : 'none';
+      return !!ws;
+    }
+    document.getElementById('btn-sws-download').addEventListener('click', () => {
+      if (!currentSharedWorksheet) return;
+      if (!wsData) { setMobMsg('sws-msg', '활동지를 불러온 뒤에 다시 눌러 주세요.', true); loadStudentWorksheet(); return; }
+      const a = document.createElement('a');
+      a.href = wsBlobUrl || wsData;
+      a.download = currentSharedWorksheet.fileName || '활동지';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setMobMsg('sws-msg', '', false);
+    });
 
     let currentStuTab = mode;
-    let lastGatePollId = '';
+    let lastGatePollId = '', firstGate = true, gateSeen = false;
     function applyStudentGateUI(gate) {
       if (isTeacherMode || isDirectUtilityMode) return;
       const openMap = {
@@ -722,9 +745,9 @@
         }
       }
       pollIdEl.hidden = !!pollIdEl.value.trim();
-      renderStudentWorksheet(gate && gate.worksheet);
+      const newSheet = renderStudentWorksheet(gate && gate.worksheet);
 
-      const allowed = ['student', 'poll', 'voice', 'comm', 'worksheet'].filter(k => openMap[k]);
+      const allowed = ['worksheet', 'student', 'poll', 'voice', 'comm'].filter(k => openMap[k]);
       document.querySelectorAll('#stu-tabs button').forEach(b => {
         const k = b.dataset.smode;
         b.style.display = allowed.includes(k) ? '' : 'none';
@@ -737,9 +760,21 @@
         switchTab('wait');
         return;
       }
+      const wsTab = document.querySelector('#stu-tabs button[data-smode="worksheet"]');
+      if (!openMap.worksheet) wsTab.classList.remove('fresh');
+      // 새 활동지가 오면 그 화면으로 옮긴다. 쓰던 글은 그대로 남고, 녹음·전송 중이거나 설문·음성 QR로 막 들어온 때는 표시만 한다.
+      const busy = svSending || mobilePollBusy || (svRec && svRec.state === 'recording');
+      const cameForOther = firstGate && mode !== 'student' && allowed.includes(mode);
+      if (gate) firstGate = false;
+      if (newSheet && !busy && !cameForOther) {
+        currentStuTab = 'worksheet';
+        switchTab('worksheet');
+      } else if (newSheet && currentStuTab !== 'worksheet') wsTab.classList.add('fresh');
+      if (currentStuTab === 'worksheet' && openMap.worksheet && !wsData) loadStudentWorksheet();
       if (!allowed.includes(currentStuTab)) {
-        currentStuTab = allowed[0];
+        currentStuTab = cameForOther ? mode : allowed[0];
         switchTab(currentStuTab);
+        if (currentStuTab === 'worksheet') loadStudentWorksheet();
         if (currentStuTab === 'poll' && document.getElementById('stu-poll-id').value.trim()) {
           loadStuPoll();
         }
@@ -750,10 +785,14 @@
       if (isTeacherMode || isDirectUtilityMode) return;
       // 시험판은 서버로 활동을 열 수 없으므로 화면을 볼 수 있게 모든 활동을 보기용으로 연다. (&wait=1 이면 대기 화면)
       if (TRIAL) {
-        applyStudentGateUI(GAS_PARAMS.wait ? {} : { submit: true, poll: true, voice: true, comm: true, pollId: 'demo', worksheet: { fileId: 'demo', fileName: '보기용 활동지.pdf', updatedAt: '시험판' } });
+        // &late=1 이면 다른 활동을 하는 중에 활동지가 늦게 들어오는 모습을 볼 수 있다.
+        const sheet = (GAS_PARAMS.late && !gateSeen) ? null : { fileId: 'demo', fileName: '보기용 활동지.svg', updatedAt: '시험판' };
+        gateSeen = true;
+        applyStudentGateUI(GAS_PARAMS.wait ? {} : { submit: true, poll: true, voice: true, comm: true, pollId: 'demo', worksheet: sheet });
         return;
       }
       apiGet('student_gate_get', { className: cls }).then(r => {
+        gateSeen = true;
         applyStudentGateUI((r && r.gate) || {});
         if (manual) {
           const wd = document.getElementById('stu-wait-desc');
@@ -762,7 +801,8 @@
           }
         }
       }).catch(() => {
-        if (!GAS_PARAMS.pollId && currentStuTab !== 'wait') {
+        // 잠깐 끊겼다고 보던 활동지를 닫지 않는다. 한 번이라도 받은 뒤에는 마지막 화면을 그대로 둔다.
+        if (!gateSeen && !GAS_PARAMS.pollId && currentStuTab !== 'wait') {
           applyStudentGateUI({});
         }
       });
@@ -772,12 +812,13 @@
       document.querySelectorAll('#stu-tabs button').forEach(b => {
         b.addEventListener('click', () => {
           currentStuTab = b.dataset.smode;
+          if (currentStuTab === 'worksheet') { b.classList.remove('fresh'); loadStudentWorksheet(); }
           if (currentStuTab === 'poll' && !activeMobilePoll && document.getElementById('stu-poll-id').value.trim()) loadStuPoll();
         });
       });
       const btnGateRefresh = document.getElementById('btn-stu-gate-refresh');
       if (btnGateRefresh) btnGateRefresh.addEventListener('click', () => pollStudentGate(true));
-      applyStudentGateUI({});
+      applyStudentGateUI(null);
       pollStudentGate(false);
       const stuGateJitterBase = 9000 + Math.floor(Math.random() * 3000);
       function scheduleNextStudentGatePoll() {

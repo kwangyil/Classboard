@@ -388,14 +388,27 @@ mark.notice-hl{background:#ffe48a;color:#16181f;border-radius:4px;padding:1px 5p
 .stu-preset-row{display:flex;flex-wrap:wrap;gap:6px}
 .stu-preset-chip{padding:0 14px;border-radius:9px;border:0;background:var(--fill);font-size:15px;font-weight:600;min-height:44px}
 .stu-preset-chip.active{background:var(--on);color:var(--onk)}
+.stu-tabs button[data-smode=worksheet]{flex:1 0 100%;font-weight:700}
+.stu-tabs button.fresh::after{content:"새로 옴";margin-left:8px;color:var(--red);font-size:14px;font-weight:700}
+.sws-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.sws-head b{flex:1 1 160px;min-width:0;font-size:17px;overflow-wrap:anywhere}
+.sws-head a.stu-btn{text-decoration:none;align-items:center}
+#sws-preview-wrap{min-height:200px;border-radius:10px;overflow:auto;background:var(--fill)}
+#sws-preview-wrap img{display:block;width:100%;height:auto;background:#fff}
+#sws-preview-wrap iframe{display:block;width:100%;height:100%;min-height:70dvh;border:0}
+#sws-preview-wrap p{padding:40px 16px;margin:0;text-align:center;color:var(--mute);font-weight:600}
 /* 크롬북·컴퓨터: 왼쪽 활동 목록, 오른쪽 작업 칸 */
 @media (min-width:860px){
 .is-student .stu-shell{max-width:1240px;min-height:calc(100dvh - 24px);display:grid;grid-template-columns:260px minmax(0,1fr);grid-template-rows:auto 1fr}
 .is-student .stu-head{grid-column:1/-1}
 .is-student .stu-me form{grid-template-columns:minmax(0,1fr)}
 .is-student #stu-me-done{flex-direction:column;align-items:stretch}
-.is-student .stu-tabs{flex-direction:column}
-.is-student .stu-tabs button{flex:none;min-height:54px;text-align:left;padding:0 16px;font-size:17px}
+.is-student .stu-tabs{flex-direction:column;flex-wrap:nowrap}
+.is-student .stu-shell.ws-main{max-width:none;height:calc(100dvh - 24px);grid-template-columns:220px minmax(0,1fr)}
+.is-student .ws-main .stu-side{overflow:auto;min-height:0;padding:1px}
+.is-student .ws-main .stu-main{padding:12px;min-height:0}
+.is-student .ws-main #stu-pane-worksheet{align-self:stretch;height:100%;min-height:0}
+.is-student .ws-main #sws-preview-wrap{flex:1;min-height:0}.is-student .ws-main #sws-preview-wrap iframe{min-height:0}
+.is-student .stu-tabs button{flex:none!important;min-height:54px;text-align:left;padding:0 16px;font-size:17px}
 .is-student .stu-main{padding:24px 28px;display:grid}
 .is-student .stu-main>div{align-self:start;width:100%}
 .is-student #stu-pane-wait{align-self:center!important}
