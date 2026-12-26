@@ -540,3 +540,23 @@ body:has(#prep-root:not([hidden]))>#lesson-print{display:block!important;color:#
 #day-pop small{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .lv-hints{background:var(--tint);border-radius:10px;padding:10px 14px;margin:8px 0;font-size:16px}.lv-hints ul{margin:4px 0 0;padding-left:20px}.lv-hints li{margin:4px 0}
+
+/* 선생님 화면: 훑고 힌트 보내기 */
+#ck-tabs{display:flex;gap:6px;overflow-x:auto;flex:none}#ck-tabs:empty{display:none}#ck-tabs button{border:0;border-radius:9px;background:var(--paper);color:var(--ink);min-height:44px;padding:0 14px;font-size:16px;font-weight:600;white-space:nowrap;flex:none}#ck-tabs button.on{background:var(--on);color:var(--onk)}
+#check-root.ck-scan:not(.ck-open) .ck-cols{grid-template-columns:minmax(0,1fr)}#check-root.ck-scan:not(.ck-open) #ck-view{display:none}#check-root.ck-scan .ck-back{display:inline-flex}
+#check-root.ck-locked .ck-cols{display:none}#ck-lock{flex:1;background:var(--paper);border-radius:12px;padding:32px 24px;font-size:18px;line-height:1.6}#ck-lock[hidden]{display:none}#ck-lock h3{margin:0 0 8px;font-size:24px}#ck-lock p{margin:0 0 12px;max-width:42em}
+.ck-head2{background:var(--paper);border-radius:12px;padding:10px 12px;font-size:17px}.ck-head2 small{color:var(--mute);font-size:14px}.ck-head2 p{margin:4px 0 8px;font-size:15px;color:var(--mute)}.ck-gs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ck-gs .tool-btn{padding:0 12px}
+.ck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;align-items:stretch}
+.ck-cell{position:relative;background:var(--paper);border-radius:10px;display:flex}.ck-cell.on{background:var(--tint);box-shadow:inset 0 0 0 2px var(--on)}
+.ck-hit{flex:1;min-width:0;min-height:44px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:10px 12px;display:flex;flex-direction:column;gap:4px;border-radius:10px}
+.ck-name{font-size:15px;font-weight:700;padding-right:70px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}.ck-name em{font-style:normal;font-size:13px;font-weight:600;background:var(--warn);border-radius:6px;padding:2px 6px;display:inline-block;white-space:nowrap}
+.ck-txt{font-size:16px;line-height:1.5;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}.ck-txt small{font-size:14px;color:var(--mute)}.ck-n{font-size:13px;font-weight:700;color:var(--mute);margin-right:6px}
+.ck-got{font-size:14px;color:var(--on);overflow-wrap:anywhere}
+.ck-more{position:absolute;top:0;right:0;border:0;background:none;color:var(--mute);font-size:13px;min-height:44px;padding:0 12px}
+#ck-send{flex:none;background:var(--paper);border-radius:12px;padding:10px 12px;display:grid;gap:8px;box-shadow:var(--shade)}#ck-send[hidden]{display:none}.ck-to{display:flex;align-items:center;gap:8px;font-size:16px}.ck-to b{flex:1;min-width:0}
+#ck-ready{display:flex;flex-wrap:wrap;gap:6px;max-height:112px;overflow-y:auto}#ck-ready:empty{display:none}#ck-ready button{border:0;border-radius:9px;background:var(--fill);color:var(--ink);font-size:15px;line-height:1.4;text-align:left;min-height:44px;padding:6px 12px}#ck-ready small{color:var(--mute)}
+.ck-write{display:flex;gap:8px;align-items:stretch}.ck-write textarea{flex:1;min-width:0;font-size:17px;resize:none}.ck-write .go{min-width:84px}
+.lv-sent{display:flex;align-items:center;gap:10px;background:var(--fill);border-radius:9px;padding:6px 6px 6px 12px;margin:8px 0;font-size:15px}.lv-sent span{flex:1;min-width:0;overflow-wrap:anywhere}.lv-sent small{color:var(--mute)}.lv-steps .hint{background:var(--tint);border-radius:8px;padding:6px 10px}
+.ls-hint{background:var(--tint)}.ls-hint p{margin:0;font-size:18px;line-height:1.6}
+.lb-prog{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:calc(16px*var(--fs));padding:2px 4px}.lb-row>b+.lb-parts+.lb-mem{grid-column:auto/-1}
+@media (max-width:480px){.ck-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ck-cell.has{grid-column:1/-1}.ck-cell:not(.has) .ck-more{display:none}.ck-cell:not(.has) .ck-name{padding-right:0}.ck-top{flex-wrap:nowrap}#ck-at{white-space:nowrap}}
