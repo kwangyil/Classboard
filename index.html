@@ -16,7 +16,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261226-13">
+<link rel="stylesheet" href="css/app.css?v=20261226-14">
 </head>
 <body>
 <header id="topbar">
@@ -354,6 +354,11 @@
           <div style="font-weight:800;font-size:13px;">한국어 받아쓰기 (말을 글로)</div>
           <div id="stt-state" class="note"></div>
           <div><button id="btn-stt-install" type="button" class="tool-btn" hidden>내려받기</button></div>
+        </div>
+        <div class="info-card" style="display:flex;flex-direction:column;gap:6px;">
+          <div style="font-weight:800;font-size:13px;">AI 정리</div>
+          <div id="ai-state" class="note">이름과 학번을 뗀 글만 AI에게 맡깁니다. 비공개 메모는 맡기지 않습니다. 저절로 맞춰지고, 급하면 누르세요</div>
+          <div><button id="btn-ai-sync" type="button" class="tool-btn">지금 맞추기</button></div>
         </div>
       </div>
 
@@ -890,26 +895,26 @@
 </div>
 <div id="toast"></div>
 <script>window.__GAS_PARAMS__ = window.__GAS_PARAMS__ || {};</script>
-<script src="js/core.js?v=20261226-13"></script>
-<script src="js/widgets/groups.js?v=20261226-13"></script>
-<script src="js/widgets/attendance.js?v=20261226-13"></script>
-<script src="js/widgets/poll.js?v=20261226-13"></script>
-<script src="js/widgets/comm.js?v=20261226-13"></script>
-<script src="js/widgets/qr.js?v=20261226-13"></script>
-<script src="js/widgets/timer.js?v=20261226-13"></script>
-<script src="js/shell.js?v=20261226-13"></script>
-<script src="js/widgets/board.js?v=20261226-13"></script>
-<script src="js/widgets/voice.js?v=20261226-13"></script>
-<script src="js/widgets/camera.js?v=20261226-13"></script>
-<script src="js/widgets/screens.js?v=20261226-13"></script>
-<script src="js/widgets/student.js?v=20261226-13"></script>
-<script src="js/widgets/lesson.js?v=20261226-13"></script>
-<script src="js/widgets/join.js?v=20261226-13"></script>
-<script src="js/widgets/day.js?v=20261226-13"></script>
-<script src="js/boot.js?v=20261226-13"></script>
-<script src="js/widgets/notice.js?v=20261226-13"></script>
-<script src="js/widgets/settings.js?v=20261226-13"></script>
-<script src="js/widgets/remote.js?v=20261226-13"></script>
+<script src="js/core.js?v=20261226-14"></script>
+<script src="js/widgets/groups.js?v=20261226-14"></script>
+<script src="js/widgets/attendance.js?v=20261226-14"></script>
+<script src="js/widgets/poll.js?v=20261226-14"></script>
+<script src="js/widgets/comm.js?v=20261226-14"></script>
+<script src="js/widgets/qr.js?v=20261226-14"></script>
+<script src="js/widgets/timer.js?v=20261226-14"></script>
+<script src="js/shell.js?v=20261226-14"></script>
+<script src="js/widgets/board.js?v=20261226-14"></script>
+<script src="js/widgets/voice.js?v=20261226-14"></script>
+<script src="js/widgets/camera.js?v=20261226-14"></script>
+<script src="js/widgets/screens.js?v=20261226-14"></script>
+<script src="js/widgets/student.js?v=20261226-14"></script>
+<script src="js/widgets/lesson.js?v=20261226-14"></script>
+<script src="js/widgets/join.js?v=20261226-14"></script>
+<script src="js/widgets/day.js?v=20261226-14"></script>
+<script src="js/boot.js?v=20261226-14"></script>
+<script src="js/widgets/notice.js?v=20261226-14"></script>
+<script src="js/widgets/settings.js?v=20261226-14"></script>
+<script src="js/widgets/remote.js?v=20261226-14"></script>
 
 </body>
 </html>

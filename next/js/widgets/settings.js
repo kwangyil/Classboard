@@ -271,6 +271,11 @@
     paintStt('내려받는 중입니다. 몇 분 걸릴 수 있습니다'); document.getElementById('btn-stt-install').hidden = true;
     const ok = await LocalStt.install(); paintStt(ok ? '' : '내려받지 못했습니다. 인터넷을 확인하고 다시 해 주세요'); if (ok) SttLoop.kick();
   });
+  document.getElementById('btn-ai-sync').addEventListener('click', async (e) => {
+    const b = e.currentTarget, st = document.getElementById('ai-state'); b.disabled = true; st.textContent = '맞추는 중입니다';
+    const r = await AiTidy.sync(); b.disabled = false;
+    st.textContent = r.error ? '맞추지 못했습니다: ' + r.error : r.busy ? '이미 맞추고 있습니다. 잠시 뒤에 다시 눌러 주세요' : `이름을 뗀 글 ${r.sent}개를 두었습니다. ` + (r.back ? `돌아온 정리 ${r.back}개에 이름을 붙여 'AI 정리' 탭에 옮겼습니다` : '새로 돌아온 정리는 없습니다');
+  });
   const openSettingsModal = () => {
     document.getElementById('setting-gas-url').value = state.gasUrl || '';
     document.getElementById('setting-api-token').value = state.apiToken || '';

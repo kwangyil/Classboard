@@ -69,6 +69,7 @@
       this.busy = true;
       try { while (!Say.rec) { const x = await apiPost('voice_next', {}); if (!x.id || !await this.one(x)) break; } } catch (_) { this.kick(60); }
       this.busy = false; this.now = '';
+      if (this.did) { this.did = false; AiTidy.sync(); }
     },
     // 하나 바꾸기. 못 바꾸면 돌려놓고 false
     async one(x, redo) {
@@ -82,7 +83,8 @@
         renderVoiceNotes(); return false;
       }
       this.stuck = '';
-      this.got(await apiPost('voice_put', { id: x.id, kind: x.kind, text: r.text || '', fail, redo: !!redo, rosters: state.rosters }));
+      this.got(await apiPost('voice_put', { id: x.id, kind: x.kind, text: r.text || '', fail, redo: !!redo, rosters: state.rosters, groups: state.groupAssignments }));
+      this.did = true;
       return true;
     },
     got(r) {
@@ -92,6 +94,12 @@
       renderVoiceNotes();
     }
   };
+  // AI에게 맡기는 정리: 서버가 이름과 학번을 떼어 'AI에게 맡길 글' 파일에 비춰 두고, 돌아온 글은 이름을 붙여 수업 시트의 'AI 정리' 탭에 옮긴다.
+  const AiTidy = {
+    async sync() { return SttLoop.can() ? apiPost('ai_sync', {}).catch(e => ({ error: e.message })) : { error: '서버에 이어져 있지 않습니다' }; }
+  };
+  setTimeout(() => AiTidy.sync(), 25000);
+  setInterval(() => { if (document.visibilityState === 'visible') AiTidy.sync(); }, 1200000);
   setTimeout(() => { if (SttLoop.can()) LocalStt.check().then(() => SttLoop.kick()); }, 6000);
   setInterval(() => { if (document.visibilityState === 'visible') SttLoop.kick(); }, 180000);
   ['cb_v4_stt_key', 'cb_v4_stt_provider', 'cb_v4_stt_profile_synced'].forEach(k => localStorage.removeItem(k)); // 전사 키는 이제 쓰지 않는다
