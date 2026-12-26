@@ -325,7 +325,7 @@
   function setAutoSaveBadge(status, detail) {
     const b = document.getElementById('autosave-badge');
     if (!b) return;
-    if (TRIAL) { document.getElementById('autosave-badge').textContent = '시험판 · 수업 기록 안 남음'; return; }
+    if (TRIAL) { document.getElementById('autosave-badge').textContent = '시험판 · 기록은 시험용 시트에 남음'; return; }
     b.classList.remove('saving', 'err');
     if (status === 'saving') {
       b.classList.add('saving');
