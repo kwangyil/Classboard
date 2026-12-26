@@ -964,15 +964,29 @@
       this.src = document.getElementById('pr-src');
       this.src.addEventListener('input', () => this.show());
       this.root.addEventListener('click', (e) => this.onClick(e));
+      // 폰은 .hwp를 몰라 고르지 못하게 막기도 해서 종류를 묻지 않는다
+      const f = document.getElementById('pr-hwp-file'); if (/Android|iPhone|iPad/.test(navigator.userAgent)) f.removeAttribute('accept');
+      f.addEventListener('change', () => { if (f.files[0]) this.hwp(f.files[0]); f.value = ''; });
+      ['dragover', 'dragleave', 'drop'].forEach(t => this.root.addEventListener(t, (e) => { if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return; e.preventDefault(); this.root.classList.toggle('drop', t === 'dragover'); if (t === 'drop' && e.dataTransfer.files[0]) this.hwp(e.dataTransfer.files[0]); }));
       window.addEventListener('beforeunload', (e) => { if (this.dirty()) e.preventDefault(); });
       const first = () => { const l = LessonStore.library(); this.load(l.length ? l[0].id : ''); };
       first();
       if (LessonNet.on()) LessonNet.asTeacher('lesson_open', '', {}).then(r => { if (Array.isArray(r.lib) && !this.dirty()) { LessonStore.write('cb_lessonlib' + SFX, r.lib); first(); } }).catch(() => showToast('드라이브의 활동지 목록을 불러오지 못했습니다'));
     },
     dirty() { return this.src.value !== this.saved; },
+    note(t) { const n = document.getElementById('pr-note'); n.textContent = t || ''; n.hidden = !t; },
+    // 한글 활동지를 편집 칸에 채운다. 저장은 선생님이 보고 누른다.
+    async hwp(file) {
+      if (!this.leave()) return;
+      try {
+        const r = hwpToLesson(await Hwp.read(new Uint8Array(await file.arrayBuffer())), file.name);
+        this.id = ''; this.saved = ''; this.src.value = r.src; this.src.scrollTop = 0; this.list(); this.show();
+        this.note('저장하기 전에 살펴봐 주세요. 답이 적혀 있으면 학생에게도 보이니 지워 주세요.' + (r.notes.length ? ' ' + r.notes.join('. ') + '.' : ''));
+      } catch (e) { this.note('이 파일을 읽지 못했습니다. ' + (/[가-힣]/.test(e.message) ? e.message : '한글에서 다시 저장한 뒤 넣어 주세요') + '.'); }
+    },
     load(id) {
       const it = LessonStore.library().find(x => x.id === id);
-      this.id = it ? id : '';
+      this.id = it ? id : ''; this.note('');
       this.src.value = this.saved = it ? it.src : '';
       this.src.scrollTop = 0;
       this.list(); this.show();
@@ -1006,11 +1020,12 @@
     onClick(e) {
       const b = e.target.closest('[data-pr]'); if (!b) return;
       const act = b.dataset.pr;
-      if (act === 'pick') { if (this.leave()) this.load(b.dataset.id); }
+      if (act === 'hwp') document.getElementById('pr-hwp-file').click();
+      else if (act === 'pick') { if (this.leave()) this.load(b.dataset.id); }
       else if (act === 'new') {
         if (!this.leave()) return;
         const c = b.dataset.type === 'choice';
-        this.id = ''; this.saved = '';
+        this.id = ''; this.saved = ''; this.note('');
         this.src.value = '제목: \n지문: \n' + Array.from({ length: 6 }, (_, i) => c ? `활동: ${i + 1}번\n질문: \n보기: \n보기: \n보기: \n보기: \n보기: \n쪽지: \n힌트: ` : '활동: \n질문: \n쪽지: \n힌트: ').join('\n');
         this.list(); this.show(); this.src.focus(); this.src.setSelectionRange(4, 4);
       }

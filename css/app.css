@@ -476,6 +476,8 @@ mark.notice-hl{background:#ffe48a;color:#16181f;border-radius:4px;padding:1px 5p
 .pr-list,.pr-view{padding:14px;overflow:auto}.pr-list .tool-btn{flex:1}
 #pr-items{display:grid;gap:6px;margin-top:12px}#pr-items button{border:0;border-radius:9px;background:var(--fill);color:var(--ink);padding:10px 12px;text-align:left;display:grid;gap:2px}#pr-items small{color:var(--mute);font-size:14px}#pr-items .on{background:var(--tint);box-shadow:inset 0 0 0 2px var(--on)}
 .pr-edit{padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.pr-note{background:var(--fill);border-radius:9px;padding:10px 14px;font-size:16px;line-height:1.5}
+#prep-root.drop{outline:3px dashed var(--blue);outline-offset:-6px}
 #pr-src{flex:1;min-height:240px;width:100%;border:1px solid var(--line);border-radius:9px;padding:14px;font-size:16px;line-height:1.7;font-family:inherit;background:var(--paper);color:var(--ink);resize:none}
 .pr-view{display:flex;flex-direction:column;gap:14px;font-size:16px}.pr-view>*{flex:none}.pr-view h3,.pr-view h4,.pr-view p,.pr-view ul{margin:0}.pr-view h3{font-size:20px}.pr-view h4{font-size:17px}.pr-view ul{list-style:none;padding-left:8px}.pr-view section{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px}
 @media (max-width:1000px){#prep-root{overflow:auto}.pr-cols{display:flex;flex-direction:column;flex:none}.pr-view,.pr-list{overflow:visible}#pr-src{min-height:60dvh}}

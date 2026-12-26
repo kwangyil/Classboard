@@ -16,7 +16,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261226-14">
+<link rel="stylesheet" href="css/app.css?v=20261227-1">
 </head>
 <body>
 <header id="topbar">
@@ -816,8 +816,8 @@
 <div id="prep-root" hidden>
   <div class="pr-top"><b>활동지 준비</b><span class="note">여기서 저장해 두면 수업 때 칠판의 '활동지'에서 고릅니다</span></div>
   <div class="pr-cols">
-    <div class="pr-list"><div class="p-g"><button type="button" class="tool-btn" data-pr="new" data-type="activity">새 활동지</button><button type="button" class="tool-btn" data-pr="new" data-type="choice">새 문제 풀이</button></div><div id="pr-items"></div></div>
-    <div class="pr-edit"><textarea id="pr-src" spellcheck="false" aria-label="활동지 내용"></textarea><div class="p-g"><button type="button" id="btn-pr-save" class="tool-btn go" data-pr="save">저장</button><span id="pr-count" class="note"></span><button type="button" class="tool-btn push" data-pr="print">만나기용 종이 인쇄</button><button type="button" class="tool-btn" data-pr="copy">복사본 만들기</button><button type="button" class="tool-btn del" data-pr="del">지우기</button></div></div>
+    <div class="pr-list"><div class="p-g"><button type="button" class="tool-btn" data-pr="new" data-type="activity">새 활동지</button><button type="button" class="tool-btn" data-pr="new" data-type="choice">새 문제 풀이</button></div><button type="button" id="btn-pr-hwp" class="tool-btn" style="width:100%;margin-top:6px;" data-pr="hwp">한글 파일 넣기</button><input id="pr-hwp-file" type="file" accept=".hwp,.hwpx" hidden /><div id="pr-items"></div></div>
+    <div class="pr-edit"><div id="pr-note" class="pr-note" aria-live="polite" hidden></div><textarea id="pr-src" spellcheck="false" aria-label="활동지 내용"></textarea><div class="p-g"><button type="button" id="btn-pr-save" class="tool-btn go" data-pr="save">저장</button><span id="pr-count" class="note"></span><button type="button" class="tool-btn push" data-pr="print">만나기용 종이 인쇄</button><button type="button" class="tool-btn" data-pr="copy">복사본 만들기</button><button type="button" class="tool-btn del" data-pr="del">지우기</button></div></div>
     <div class="pr-view" id="pr-view"></div>
   </div>
 </div>
@@ -895,26 +895,27 @@
 </div>
 <div id="toast"></div>
 <script>window.__GAS_PARAMS__ = window.__GAS_PARAMS__ || {};</script>
-<script src="js/core.js?v=20261226-14"></script>
-<script src="js/widgets/groups.js?v=20261226-14"></script>
-<script src="js/widgets/attendance.js?v=20261226-14"></script>
-<script src="js/widgets/poll.js?v=20261226-14"></script>
-<script src="js/widgets/comm.js?v=20261226-14"></script>
-<script src="js/widgets/qr.js?v=20261226-14"></script>
-<script src="js/widgets/timer.js?v=20261226-14"></script>
-<script src="js/shell.js?v=20261226-14"></script>
-<script src="js/widgets/board.js?v=20261226-14"></script>
-<script src="js/widgets/voice.js?v=20261226-14"></script>
-<script src="js/widgets/camera.js?v=20261226-14"></script>
-<script src="js/widgets/screens.js?v=20261226-14"></script>
-<script src="js/widgets/student.js?v=20261226-14"></script>
-<script src="js/widgets/lesson.js?v=20261226-14"></script>
-<script src="js/widgets/join.js?v=20261226-14"></script>
-<script src="js/widgets/day.js?v=20261226-14"></script>
-<script src="js/boot.js?v=20261226-14"></script>
-<script src="js/widgets/notice.js?v=20261226-14"></script>
-<script src="js/widgets/settings.js?v=20261226-14"></script>
-<script src="js/widgets/remote.js?v=20261226-14"></script>
+<script src="js/core.js?v=20261227-1"></script>
+<script src="js/widgets/groups.js?v=20261227-1"></script>
+<script src="js/widgets/attendance.js?v=20261227-1"></script>
+<script src="js/widgets/poll.js?v=20261227-1"></script>
+<script src="js/widgets/comm.js?v=20261227-1"></script>
+<script src="js/widgets/qr.js?v=20261227-1"></script>
+<script src="js/widgets/timer.js?v=20261227-1"></script>
+<script src="js/shell.js?v=20261227-1"></script>
+<script src="js/widgets/board.js?v=20261227-1"></script>
+<script src="js/widgets/voice.js?v=20261227-1"></script>
+<script src="js/widgets/camera.js?v=20261227-1"></script>
+<script src="js/widgets/screens.js?v=20261227-1"></script>
+<script src="js/widgets/student.js?v=20261227-1"></script>
+<script src="js/widgets/hwp.js?v=20261227-1"></script>
+<script src="js/widgets/lesson.js?v=20261227-1"></script>
+<script src="js/widgets/join.js?v=20261227-1"></script>
+<script src="js/widgets/day.js?v=20261227-1"></script>
+<script src="js/boot.js?v=20261227-1"></script>
+<script src="js/widgets/notice.js?v=20261227-1"></script>
+<script src="js/widgets/settings.js?v=20261227-1"></script>
+<script src="js/widgets/remote.js?v=20261227-1"></script>
 
 </body>
 </html>
