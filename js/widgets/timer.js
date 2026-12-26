@@ -151,5 +151,12 @@
     if (sRow) sRow.style.display = timerMode === 'timer' ? 'flex' : 'none';
     if (dWrap) dWrap.style.display = timerMode === 'timer' ? 'inline-flex' : 'none';
     document.getElementById('btn-timer-toggle').textContent = timerRunning ? '멈춤' : '시작';
+    // 창이 닫혀 있어도 아래 줄의 [알람]에서 남은 시간이 보인다
+    const dock = document.querySelector('.icon-btn[data-toggle-widget="w-timer"]');
+    if (dock) {
+      dock.querySelector('.dock-lbl').textContent = timerRunning ? `${m}:${String(s).padStart(2, '0')}` : '알람';
+      dock.classList.toggle('ticking', timerRunning);
+      dock.classList.toggle('soon', timerRunning && timerMode === 'timer' && timerSec <= 30);
+    }
     if (window.__cbRemoteNotify) window.__cbRemoteNotify();
   }

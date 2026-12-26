@@ -192,7 +192,7 @@
   const isNarrowBoard = () => (document.getElementById('workspace').clientWidth || window.innerWidth) < 900;
   // 노트북처럼 낮은 화면은 오른쪽에 작은 창을 하나만 둔다
   const isShortBoard = () => (document.getElementById('workspace').clientHeight || window.innerHeight) < 640;
-  // 새로 열린 창에 자리를 주고, 그 자리에 있던 창은 접어 아래 줄로 보낸다.
+  // 새로 열린 창에 자리를 주고, 그 자리에 있던 창은 접어 아래 줄로 보낸다. 돌아가는 알람은 밀어내지 않는다.
   function assignWidgetSlots() {
     const all = Object.entries(state.widgets);
     all.forEach(([, c]) => { if (!c.visible) delete c.slot; });
@@ -204,7 +204,7 @@
       else {
         const used = cur.filter(([, o]) => o.visible).map(([, o]) => o.slot);
         c.slot = isShortBoard() || !used.includes('s1') ? 's1' : !used.includes('s2') ? 's2'
-          : cur.filter(([, o]) => o.slot !== 'main').sort((a, b) => (a[1].z || 0) - (b[1].z || 0))[0][1].slot;
+          : cur.filter(([k, o]) => o.slot !== 'main' && !(k === 'w-timer' && document.getElementById(k).classList.contains('timer-running'))).sort((a, b) => (a[1].z || 0) - (b[1].z || 0))[0][1].slot;
       }
       cur.forEach(([, o]) => { if (o.slot === c.slot) { o.visible = false; delete o.slot; } });
     });
@@ -342,7 +342,7 @@
     const b = document.getElementById('autosave-badge');
     if (!b) return;
     if (TRIAL) { document.getElementById('autosave-badge').textContent = '시험판 · 기록은 시험용 시트에 남음'; return; }
-    b.classList.remove('saving', 'err');
+    b.classList.remove('saving', 'err', 'off');
     if (status === 'saving') {
       b.classList.add('saving');
       b.textContent = '저장 중...';
@@ -350,6 +350,10 @@
     } else if (status === 'ok') {
       b.textContent = `저장됨 ${detail || formatNowKstHm()}`;
       b.title = '기기 및 서버 자동 저장 완료 (눌러서 지금 다시 저장)';
+    } else if (status === 'off') {
+      b.classList.add('off');
+      b.textContent = '이 기기에만 저장 중';
+      b.title = '눌러서 서버에 연결하기';
     } else if (status === 'err') {
       b.classList.add('err');
       b.textContent = '저장 안 됨';
@@ -417,7 +421,7 @@
     });
     if (!force && sig === lastAutoSaveSig) return;
     if (!hasGasServer() && (!state.gasUrl || !state.apiToken)) {
-      setAutoSaveBadge('err', '서버 연결(교사 코드/토큰) 필요');
+      setAutoSaveBadge('off');
       return;
     }
     serverAutoSaveBusy = true;
@@ -871,6 +875,8 @@
     }
   }
   function applyWidgets() {
+    const bd = state.widgets['w-board'];
+    document.body.classList.toggle('board-max', !!(bd && bd.visible && bd.maximized));
     layoutWidgetSlots();
     Object.keys(state.widgets).forEach(applyWidgetGeom);
     document.querySelectorAll('[data-toggle-widget]').forEach(btn => {

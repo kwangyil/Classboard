@@ -31,7 +31,7 @@
           <button class="tool-btn" data-sc-dup="${idx}" title="복제">복제</button>
           <button class="tool-btn" data-sc-up="${idx}" title="위로">▲</button>
           <button class="tool-btn" data-sc-dn="${idx}" title="아래로">▼</button>
-          <button class="tool-btn" data-sc-del="${idx}" title="삭제">삭제</button>
+          <button class="tool-btn" data-sc-del="${idx}" title="이 화면 없애기">이 화면 없애기</button>
         </div>`;
       box.appendChild(row);
     });

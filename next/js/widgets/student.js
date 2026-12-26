@@ -98,6 +98,12 @@
       return sr;
     }
 
+    const showPicked = () => document.querySelectorAll('.stu-file').forEach(l => {
+      const f = l.querySelector('input').files, sp = l.querySelector('span');
+      if (!l.dataset.none) l.dataset.none = sp.textContent;
+      sp.textContent = !f.length ? l.dataset.none : f.length === 1 ? f[0].name : `${f.length}장 골랐습니다`;
+    });
+    document.querySelectorAll('.stu-file input').forEach(i => i.addEventListener('change', showPicked));
     document.getElementById('btn-stu-submit').addEventListener('click', async () => {
       const stuNo = document.getElementById('stu-no').value.trim();
       const stuName = document.getElementById('stu-name').value.trim();
@@ -119,6 +125,7 @@
     });
     document.getElementById('btn-stu-reset').addEventListener('click', () => {
       ['stu-no', 'stu-name', 'stu-memo', 'stu-files'].forEach(id => { document.getElementById(id).value = ''; });
+      showPicked();
       setMobMsg('stu-submit-msg', '입력창이 초기화되었습니다. 다음 친구가 입력해 주세요.', false);
       document.getElementById('btn-stu-reset').style.display = 'none';
     });

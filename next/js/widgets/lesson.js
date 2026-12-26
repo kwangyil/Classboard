@@ -543,7 +543,7 @@
         const h = lines.length * lh + 6, r = window.devicePixelRatio || 1;
         c.width = w * r; c.height = h * r; c.style.width = w + 'px'; c.style.height = h + 'px';
         x.scale(r, r); x.font = font; x.fillStyle = css.color; x.textBaseline = 'middle';
-        x.save(); x.globalAlpha = 0.1; x.font = `600 15px ${css.fontFamily}`;
+        x.save(); x.globalAlpha = 0.055; x.font = `600 15px ${css.fontFamily}`;
         const mark = this.me ? `${this.me.no} ${this.me.name}` : '견본';
         for (let yy = 14, n = 0; yy < h; yy += 34, n++) for (let xx = n % 2 ? 60 : 0; xx < w; xx += 150) x.fillText(mark, xx, yy);
         x.restore();
@@ -560,7 +560,7 @@
       const guide = !this.me ? '학번과 이름을 넣고 [확인]을 누르면 쓸 수 있습니다.' : '';
       this.root.innerHTML = `<div class="ls-top"><b class="ls-title">${escHtml(l.title || '활동지')}</b>${g ? `<b class="ls-grp">${g}모둠</b>` : ''}${LessonNet.on() && this.me ? `<small id="ls-saved" class="${LessonNet.bad ? 'bad' : ''}" role="status">${escHtml(LessonNet.saved)}</small>` : ''}</div>
         ${guide || l.demo ? `<div class="ls-guide">${guide}${l.demo ? ' <small>견본입니다.</small>' : ''}</div>` : ''}
-        <div class="ls-tabs">${l.parts.concat(0).map((x, i) => `<button type="button" data-part="${i}" class="${i === this.part ? 'on' : ''}" aria-pressed="${i === this.part}"><span>${escHtml(this.tab(i))}</span>${notes.includes(i) ? '<small>쪽지</small>' : ''}${this.hints().some(x => x.i === i) ? '<small>힌트</small>' : ''}<i class="${this.has(i) ? 'full' : ''}"></i></button>`).join('')}</div>
+        <div class="ls-tabs">${l.parts.concat(0).map((x, i) => `<button type="button" data-part="${i}" class="${i === this.part ? 'on' : ''}" aria-pressed="${i === this.part}"><span>${escHtml(this.tab(i))}</span>${notes.includes(i) ? '<small>쪽지</small>' : ''}${this.hints().some(x => x.i === i) ? '<small>힌트</small>' : ''}<i class="${this.mark(i)}"></i></button>`).join('')}</div>
         <div class="ls-body ${passage ? '' : 'solo'}">${passage ? `<div class="ls-text">${lessonNl(passage)}</div>` : ''}<div class="ls-work">${isSum
           ? `${this.hintBox(l.parts.length)}<section class="ls-q"><h3>친구들을 만난 뒤 내 정리</h3>${this.field('sum', '친구들과 설명을 주고받고 나서 알게 된 것을 내 말로 정리하세요', 12)}</section>`
           : `${l.type === 'choice' ? '' : `<h3>${escHtml(p.title)}</h3>`}${this.drawPart(this.part, notes)}`}</div></div>`;
@@ -572,6 +572,8 @@
         if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(keep.s, keep.e); } catch (_) {} }
       }
     },
+    // 활동 이름 옆 표시: 다 썼으면 full, 쓰는 중이면 half
+    mark(i) { return this.has(i) ? 'full' : Object.keys(this.work.v).some(k => k.indexOf(i + '.') === 0 && lessonHas(this.work, k)) ? 'half' : ''; },
     has(i) { return i === this.lesson.parts.length ? lessonHas(this.work, 'sum') : lessonMine(this.lesson, this.work, i); },
     redraw() { this.sig = ''; this.refresh(); },
     onInput(e) {
@@ -580,7 +582,7 @@
       this.work.v[k] = e.target.value;
       this.save();
       const dot = this.root.querySelector(`.ls-tabs [data-part="${this.part}"] i`);
-      if (dot) dot.classList.toggle('full', this.has(this.part));
+      if (dot) dot.className = this.mark(this.part);
     },
     onClick(e) {
       const b = e.target.closest('button');
@@ -601,6 +603,7 @@
       const body = document.getElementById('lesson-body');
       if (!body) return;
       this.body = body;
+      if (!TRIAL) document.querySelectorAll('[data-lb=fill]').forEach(x => x.remove()); // 시험용
       this.modal = document.getElementById('lesson-view-modal');
       document.getElementById('w-lesson').addEventListener('click', (e) => this.onClick(e));
       this.modal.addEventListener('click', (e) => this.onClick(e));

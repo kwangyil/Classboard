@@ -541,6 +541,7 @@
   const autoSaveBadgeEl = document.getElementById('autosave-badge');
   if (autoSaveBadgeEl) {
     autoSaveBadgeEl.addEventListener('click', () => {
+      if (autoSaveBadgeEl.classList.contains('off')) { document.querySelector('.settings-tab-btn[data-stab=conn]').click(); document.getElementById('btn-settings').click(); return; }
       runServerAutoSave(true);
     });
   }

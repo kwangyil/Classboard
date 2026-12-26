@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261226-9">
+<link rel="stylesheet" href="css/app.css?v=20261226-10">
 </head>
 <body>
 <header id="topbar">
@@ -281,7 +281,6 @@
     <button id="btn-scene-prev" class="icon-btn" title="이전 수업 화면"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="dock-lbl">이전</span></button>
     <button id="btn-screens" class="icon-btn" title="수업 화면 목록"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="dock-lbl">화면 <span id="scene-nav-label">1/3</span></span></button>
     <button id="btn-scene-next" class="icon-btn" title="다음 수업 화면"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span class="dock-lbl">다음</span></button>
-    <button id="btn-scene-del" class="icon-btn" title="이 수업 화면 없애기"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg><span class="dock-lbl">지우기</span></button>
   </div>
   <div class="dock-group">
     <button id="btn-global-undo" class="icon-btn disabled-dim" title="실행취소 (Ctrl+Z)"><svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="dock-lbl">취소</span></button>
@@ -684,10 +683,11 @@
     </div>
 
     <div id="stu-pane-student" style="display:flex;flex-direction:column;gap:8px;">
+      <h2 class="stu-pane-title">사진 제출</h2>
       <input id="stu-no" class="stu-field" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric" placeholder="학번 4자리 (예: 2801) *" />
       <input id="stu-name" class="stu-field" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="이름 *" />
       <input id="stu-act" class="stu-field" autocomplete="off" value="활동지" placeholder="활동 이름" />
-      <input id="stu-files" class="stu-field" type="file" accept="image/*" multiple />
+      <label class="stu-file"><input id="stu-files" type="file" accept="image/*" multiple /><b>사진 고르기</b><span>고른 사진이 없습니다</span></label>
       <textarea id="stu-memo" class="stu-field" autocomplete="off" rows="2" placeholder="한 줄 메모 (선택)"></textarea>
       <button id="btn-stu-submit" class="stu-btn">제출하기</button>
       <div id="stu-submit-msg" style="font-size:13px;font-weight:700;color:var(--on);"></div>
@@ -695,6 +695,7 @@
     </div>
 
     <div id="stu-pane-poll" style="display:none;flex-direction:column;gap:8px;">
+      <h2 class="stu-pane-title">설문</h2>
       <input id="stu-poll-id" class="stu-field" autocomplete="off" placeholder="설문 ID (QR 접속 시 자동 입력)" />
       <button id="btn-stu-poll-load" class="stu-btn secondary">설문 불러오기</button>
       <div id="stu-poll-id-wrap" style="display:none;flex-direction:column;gap:6px;">
@@ -709,6 +710,7 @@
     </div>
 
     <div id="stu-pane-voice" style="display:none;flex-direction:column;gap:8px;">
+      <h2 class="stu-pane-title">음성 제출</h2>
       <input id="sv-group" class="stu-field" autocomplete="off" placeholder="모둠명 (선택 · 예: 1조)" />
       <input id="sv-no" class="stu-field" autocomplete="off" inputmode="numeric" placeholder="학번 4자리 (필수 · 예: 2801) *" />
       <input id="sv-name" class="stu-field" autocomplete="off" placeholder="이름 (필수) *" />
@@ -735,7 +737,7 @@
 
     <div id="stu-pane-media" style="display:none;flex-direction:column;gap:8px;">
       <input id="smedia-peer-id" class="stu-field" autocomplete="off" placeholder="칠판 매체 ID (QR 접속 시 자동 입력)" />
-      <input id="smedia-file" class="stu-field" type="file" accept="image/*,video/*" />
+      <label class="stu-file"><input id="smedia-file" type="file" accept="image/*,video/*" /><b>파일 고르기</b><span>고른 파일이 없습니다</span></label>
       <button id="btn-smedia-send" class="stu-btn success">전자칠판으로 파일 보내기</button>
       <div id="smedia-msg" style="font-size:13px;font-weight:700;color:var(--on);">사진이나 동영상을 선택해 전자칠판 매체 위젯으로 보냅니다.</div>
     </div>
@@ -902,26 +904,26 @@
 </div>
 <div id="toast"></div>
 <script>window.__GAS_PARAMS__ = window.__GAS_PARAMS__ || {};</script>
-<script src="js/core.js?v=20261226-9"></script>
-<script src="js/widgets/groups.js?v=20261226-9"></script>
-<script src="js/widgets/attendance.js?v=20261226-9"></script>
-<script src="js/widgets/poll.js?v=20261226-9"></script>
-<script src="js/widgets/comm.js?v=20261226-9"></script>
-<script src="js/widgets/qr.js?v=20261226-9"></script>
-<script src="js/widgets/timer.js?v=20261226-9"></script>
-<script src="js/shell.js?v=20261226-9"></script>
-<script src="js/widgets/board.js?v=20261226-9"></script>
-<script src="js/widgets/voice.js?v=20261226-9"></script>
-<script src="js/widgets/camera.js?v=20261226-9"></script>
-<script src="js/widgets/screens.js?v=20261226-9"></script>
-<script src="js/widgets/student.js?v=20261226-9"></script>
-<script src="js/widgets/lesson.js?v=20261226-9"></script>
-<script src="js/widgets/join.js?v=20261226-9"></script>
-<script src="js/widgets/day.js?v=20261226-9"></script>
-<script src="js/boot.js?v=20261226-9"></script>
-<script src="js/widgets/notice.js?v=20261226-9"></script>
-<script src="js/widgets/settings.js?v=20261226-9"></script>
-<script src="js/widgets/remote.js?v=20261226-9"></script>
+<script src="js/core.js?v=20261226-10"></script>
+<script src="js/widgets/groups.js?v=20261226-10"></script>
+<script src="js/widgets/attendance.js?v=20261226-10"></script>
+<script src="js/widgets/poll.js?v=20261226-10"></script>
+<script src="js/widgets/comm.js?v=20261226-10"></script>
+<script src="js/widgets/qr.js?v=20261226-10"></script>
+<script src="js/widgets/timer.js?v=20261226-10"></script>
+<script src="js/shell.js?v=20261226-10"></script>
+<script src="js/widgets/board.js?v=20261226-10"></script>
+<script src="js/widgets/voice.js?v=20261226-10"></script>
+<script src="js/widgets/camera.js?v=20261226-10"></script>
+<script src="js/widgets/screens.js?v=20261226-10"></script>
+<script src="js/widgets/student.js?v=20261226-10"></script>
+<script src="js/widgets/lesson.js?v=20261226-10"></script>
+<script src="js/widgets/join.js?v=20261226-10"></script>
+<script src="js/widgets/day.js?v=20261226-10"></script>
+<script src="js/boot.js?v=20261226-10"></script>
+<script src="js/widgets/notice.js?v=20261226-10"></script>
+<script src="js/widgets/settings.js?v=20261226-10"></script>
+<script src="js/widgets/remote.js?v=20261226-10"></script>
 
 </body>
 </html>

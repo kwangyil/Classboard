@@ -809,9 +809,6 @@
         return { ok: true, message: '실행취소 완료' };
       }
     };
-    document.getElementById('btn-scene-del').addEventListener('click', () => {
-      deleteSceneAt(state.sceneIdx);
-    });
     document.getElementById('btn-board-clear').addEventListener('click', () => {
       const sIdx = state.sceneIdx; const pIdx = state.scenes[sIdx] ? (state.scenes[sIdx].pageIdx || 0) : 0;
       const sc = curScene();
