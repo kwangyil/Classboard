@@ -240,69 +240,15 @@
       showToast('리모컨 요청으로 실물화상기 위젯이 열렸습니다.');
       return { ok: true, cmd, reqId, camPeerId: readyId, message: '칠판 화상기 실행됨', state: buildRemoteState() };
     }
-    if (cmd === 'open_voice') {
-      const vCfg = state.widgets['w-voice'];
-      if (vCfg) {
-        vCfg.visible = true;
-        vCfg.minimized = false;
-        bringToFront('w-voice');
-        persistLocal();
-        applyWidgets();
-      }
-      if (typeof syncRemoteVoices === 'function') syncRemoteVoices(false);
-      showToast('리모컨 요청으로 음성 위젯이 열렸습니다.');
-      return { ok: true, cmd, reqId, message: '칠판 음성 위젯 열림', state: buildRemoteState() };
+    if (cmd === 'open_voice') { // 학생이 녹음을 냈다는 알림
+      if (state.submitKind === 'voice') loadVoiceSubs(true);
+      return { ok: true, cmd, reqId, message: '제출 창 새로 받음', state: buildRemoteState() };
     }
     if (cmd === 'remote_voice_send') {
-      const vCfg = state.widgets['w-voice'];
-      if (vCfg) {
-        vCfg.visible = true;
-        vCfg.minimized = false;
-        bringToFront('w-voice');
-        persistLocal();
-        applyWidgets();
-      }
       const p = msg.payload || {};
-      const b64 = String(p.audioBase64 || '');
-      const mime = String(p.audioMime || 'audio/webm');
-      const rawTxt = String(p.text || '').trim();
-      const note = {
-        scope: 'public',
-        ai: 'remote',
-        targetName: '교사 리모컨',
-        text: rawTxt || (b64 ? '교사 리모컨 음성 전사 중...' : '(빈 음성)'),
-        driveUrl: ''
-      };
-      state.voiceNotes.push(note);
-      persistLocal();
-      renderVoiceNotes();
-      showToast('리모컨 음성이 칠판에 도착했습니다.');
-      if (b64) {
-        const player = document.getElementById('voice-audio-player');
-        if (player) {
-          player.src = 'data:' + mime + ';base64,' + b64;
-          player.style.display = 'block';
-        }
-        if (state.sttApiKey && state.sttProvider !== 'none' && typeof transcribeAudioOnTeacher === 'function') {
-          transcribeAudioOnTeacher(b64, mime).then(res => {
-            if (res && res.text) {
-              note.text = res.text;
-              note.ai = res.provider || state.sttProvider || 'gemini';
-              note.transcribed = true;
-            } else {
-              note.text = rawTxt || '[리모컨 음성 녹음됨]';
-              note.transcribeErr = (res && res.error) || '';
-            }
-            persistLocal();
-            renderVoiceNotes();
-          }).catch(() => {});
-        } else {
-          note.text = rawTxt || '[리모컨 음성 녹음됨]';
-          persistLocal();
-          renderVoiceNotes();
-        }
-      }
-      return { ok: true, cmd, reqId, message: '칠판 음성 위젯에 반영됨', state: buildRemoteState() };
+      if (!p.audioBase64) return { ok: false, cmd, reqId, error: '빈 녹음입니다.', state: buildRemoteState() };
+      Say.send(String(p.audioBase64), String(p.audioMime || 'audio/webm'), String(p.text || '').trim());
+      return { ok: true, cmd, reqId, message: Say.vis() === 'private' ? '비공개로 남기는 중' : '공개로 남기는 중', state: buildRemoteState() };
     }
 
     return { ok: false, cmd, reqId, error: '허용되지 않은 명령입니다.', state: buildRemoteState() };
@@ -565,8 +511,6 @@
       savedLayouts: state.savedLayouts,
       savedPollQuestions: state.savedPollQuestions,
       savedQrUrls: state.savedQrUrls,
-      sttProvider: state.sttProvider || 'gemini',
-      sttApiKey: state.sttApiKey || '',
       pinLinked: !!linkPin
     };
     const r = await apiPost('save_teacher_profile', {
@@ -626,16 +570,6 @@
     if (Array.isArray(prof.savedLayouts)) state.savedLayouts = prof.savedLayouts;
     if (Array.isArray(prof.savedPollQuestions)) state.savedPollQuestions = prof.savedPollQuestions;
     if (Array.isArray(prof.savedQrUrls)) state.savedQrUrls = prof.savedQrUrls;
-    if (typeof prof.sttApiKey === 'string' && prof.sttApiKey.trim()) {
-      state.sttApiKey = prof.sttApiKey.trim();
-      state.sttProvider = ['gemini', 'groq', 'none'].includes(prof.sttProvider) ? prof.sttProvider : 'gemini';
-      localStorage.setItem('cb_v4_stt_key', state.sttApiKey);
-      localStorage.setItem('cb_v4_stt_provider', state.sttProvider);
-      const sttKeyEl = document.getElementById('setting-stt-key');
-      if (sttKeyEl) { sttKeyEl.value = state.sttApiKey; sttKeyEl.type = 'password'; }
-      const sttProvEl = document.getElementById('setting-stt-provider');
-      if (sttProvEl) sttProvEl.value = state.sttProvider;
-    }
     if (linkPin || prof.pinLinked) {
       state.teacherPin = code;
       const pinIn = document.getElementById('setting-pin-input');
@@ -643,29 +577,10 @@
     }
     persistLocal();
     renderRoster(); renderAttendance(); renderComm(); renderPickerExcludePanel();
-    refreshVoiceStudentSelect(); refreshQr();
+    refreshQr();
     if (typeof refreshRemoteSettingsUI === 'function') refreshRemoteSettingsUI();
     return res;
   }
-
-  // 전사 키가 교사 코드 프로필에 없던 시절 저장된 경우, 키가 있는 교사 기기에서 한 번만 자동 재저장
-  (function autoSyncSttKeyToProfile(){
-    try{
-      const stuRoot=document.getElementById('student-mode-root');
-      if(stuRoot && stuRoot.classList.contains('open')) return;
-      if(!state.sttApiKey || !state.teacherPin || String(state.teacherPin).length<4) return;
-      if(!state.apiToken || !state.gasUrl) return;
-      let h=0; const k=String(state.sttApiKey);
-      for(let i=0;i<k.length;i++) h=((h<<5)-h+k.charCodeAt(i))|0;
-      const marker=(state.sttProvider||'gemini')+':'+k.length+':'+h;
-      if(localStorage.getItem('cb_v4_stt_profile_synced')===marker) return;
-      setTimeout(()=>{
-        saveTeacherProfileWithCode(state.teacherPin,true)
-          .then(()=>localStorage.setItem('cb_v4_stt_profile_synced',marker))
-          .catch(()=>{});
-      },2500);
-    }catch(_){}
-  })();
 
   const btnOpenTcode = document.getElementById('btn-teacher-code-open');
   if (btnOpenTcode) {
@@ -753,12 +668,12 @@
     const stuRoot = document.getElementById('student-mode-root');
     if (stuRoot && stuRoot.classList.contains('open')) return;
     if (!hasGasServer() && (!state.gasUrl || !state.apiToken)) return;
-    const w = state.widgets || {};
+    const w = state.widgets || {}, submitOpen = !!(w['w-submit'] && w['w-submit'].visible && !w['w-submit'].minimized);
     const gate = {
-      submit: !!(w['w-submit'] && w['w-submit'].visible && !w['w-submit'].minimized),
+      submit: submitOpen && state.submitKind !== 'voice',
       poll: !!(w['w-poll'] && w['w-poll'].visible && !w['w-poll'].minimized && state.remotePollId),
       pollId: (w['w-poll'] && w['w-poll'].visible && state.remotePollId) ? state.remotePollId : '',
-      voice: !!(w['w-voice'] && w['w-voice'].visible && !w['w-voice'].minimized),
+      voice: submitOpen && state.submitKind === 'voice',
       comm: !!(w['w-comm'] && w['w-comm'].visible && !w['w-comm'].minimized),
       worksheet: sharedWorksheetMeta || null
     };

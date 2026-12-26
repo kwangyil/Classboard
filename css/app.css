@@ -171,7 +171,7 @@ mark.notice-hl{background:#ffe48a;color:#16181f;border-radius:4px;padding:1px 5p
 #fb-preset-bar.editing{flex-wrap:wrap;overflow:visible}
 .fb-preset-chip.moving{opacity:.45;outline:2px dashed var(--on)}
 .fb-preset-edit{position:sticky;right:0;margin-left:auto;flex:none}.w-pan .fb-preset-edit.tool-btn:not(.active){box-shadow:-8px 0 8px var(--fill)}
-.fb-preset-del,.fb-del-btn,.comm-msg-del,.voice-del-btn{border:0;background:none;color:var(--mute);min-width:38px;height:40px;font-size:18px;padding:0}
+.fb-preset-del,.fb-del-btn,.comm-msg-del{border:0;background:none;color:var(--mute);min-width:38px;height:40px;font-size:18px;padding:0}
 .fb-log{font-size:15px;max-height:110px;overflow:auto}.fb-log:empty{display:none}
 .fb-log-item{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .fb-batch-undo-btn{border:0;border-radius:8px;background:var(--paper);min-height:38px;padding:0 12px;font-size:15px}
@@ -225,12 +225,13 @@ mark.notice-hl{background:#ffe48a;color:#16181f;border-radius:4px;padding:1px 5p
 #poll-blind-status{margin-top:10px}
 .qr-box{text-align:center;padding:8px 0 14px}.qr-box .tool-btn{margin-left:6px}
 .qr-box img,.peer-box img{width:150px;height:150px;background:#fff;border-radius:8px;cursor:pointer}
-.voice-qr-box{display:none}.voice-qr-box.open{display:block}
 
-/* 음성 · 제출 · QR · 화상기 · 매체 */
-#voice-status-text{margin-bottom:10px}
-#btn-voice-toggle.recording{background:var(--red);color:#fff}
-.voice-item-row{display:flex;justify-content:space-between;gap:8px}
+/* 말로 남기기 · 제출 · QR · 화상기 · 매체 */
+#btn-say.recording{background:var(--red);color:#fff}
+.say-status{flex:1 1 240px;align-self:center;font-size:17px;line-height:1.4}.say-status.bad{color:var(--red)}
+.sub-group{margin:14px 0 6px;font-size:19px;font-weight:700}.sub-group:first-child{margin-top:0}
+.sub-voice{margin-bottom:8px}.sub-voice-h span{color:var(--mute);font-size:15px}
+.sub-voice p{margin:6px 0 10px;font-size:calc(18px*var(--fs));line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}.sub-voice p.wait{color:var(--mute)}
 .who{max-width:150px}
 .submit-missing-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px;margin-bottom:10px}
 .missing-stu-chip{background:var(--warn);border-radius:8px;padding:5px 11px;font-weight:600}

@@ -186,7 +186,6 @@
         if (id === 'w-qr') refreshQr();
         if (id === 'w-attendance') renderAttendance();
         if (id === 'w-submit' && typeof loadSubmissions === 'function') loadSubmissions(true);
-        if (id === 'w-voice') { refreshVoiceStudentSelect(); if (typeof syncRemoteVoices === 'function') syncRemoteVoices(true); }
         persistLocal();
         applyWidgets();
         return;

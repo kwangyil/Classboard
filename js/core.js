@@ -119,8 +119,10 @@
   const SIDE_PAGE = /^(prep|check)$/i.test(String(GAS_PARAMS.mode || ''));
   function apiPost(action, payload) {
     if (SIDE_PAGE) return Promise.resolve({ ok: true });
-    if (!TRIAL && action === 'teacher_feedback') LessonNet.route(action, payload || {}); // 피드백 시트와 함께 학생기록에도 남긴다
+    const spoken = action === 'teacher_feedback' && !!payload && (payload.audioBase64 || payload.names); // 말로 남긴 것은 서버가 이름을 찾아 학생기록에 적는다
+    if (!TRIAL && action === 'teacher_feedback' && !spoken) LessonNet.route(action, payload || {}); // 피드백 시트와 함께 학생기록에도 남긴다
     if (TRIAL) {
+      if (spoken) return Promise.reject(new Error('시험판이라 서버에 보내지 않습니다'));
       const viaTrial = LessonNet.route(action, payload || {});
       if (viaTrial) return viaTrial;
       if (['autosave_session', 'save_lesson', 'save_past_session', 'teacher_feedback', 'snapshot'].includes(action)) return Promise.resolve({ ok: true });
@@ -179,7 +181,7 @@
   };
   // 창 자리: 큰 창은 왼쪽 main, 작은 창은 오른쪽 s1·s2. 끌어서 옮긴 창(free)만 제멋대로 놓인다.
   const BIG_WIDGETS = ['w-board', 'w-groups', 'w-lesson', 'w-attendance', 'w-poll', 'w-submit', 'w-cam', 'w-media'];
-  const SMALL_WIDGETS = ['w-notice', 'w-timer', 'w-picker', 'w-voice', 'w-qr', 'w-comm'];
+  const SMALL_WIDGETS = ['w-notice', 'w-timer', 'w-picker', 'w-qr', 'w-comm'];
   const defaultWidgets = () => {
     const out = {};
     BIG_WIDGETS.concat(SMALL_WIDGETS).forEach((id, i) => {
@@ -189,6 +191,8 @@
     [['w-groups', 'main'], ['w-timer', 's1'], ['w-comm', 's2']].forEach(([id, slot]) => { out[id].visible = true; out[id].slot = slot; });
     return out;
   };
+  // 없앤 창이 예전 배치에 남아 있으면 뺀다
+  const dropOldWidgets = (w) => { if (w) { delete w['w-mask']; delete w['w-voice']; } };
   const isNarrowBoard = () => (document.getElementById('workspace').clientWidth || window.innerWidth) < 900;
   // 노트북처럼 낮은 화면은 오른쪽에 작은 창을 하나만 둔다
   const isShortBoard = () => (document.getElementById('workspace').clientHeight || window.innerHeight) < 640;
@@ -291,12 +295,10 @@
     pastSessions: [],
     gasUrl: (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && GAS_PARAMS.lsrv) || GAS_PARAMS.gas || localStorage.getItem('cb_v4_gas_url') || DEFAULT_GAS_URL,
     apiToken: GAS_PARAMS.token || (TRIAL && localStorage.getItem('cb_v4_api_token_next')) || localStorage.getItem('cb_v4_api_token') || '',
-    sttProvider: (['student', 'poll', 'voice', 'cam', 'media'].includes(String(GAS_PARAMS.mode || '').toLowerCase())) ? 'none' : (GAS_PARAMS.stt || localStorage.getItem('cb_v4_stt_provider') || 'gemini'),
-    deletedVoiceKeys: [],
+    submitKind: 'photo',
     savedQrUrls: [],
     qrCustomUrl: '',
     savedLayouts: [],
-    sttApiKey: (['student', 'poll', 'voice', 'cam', 'media'].includes(String(GAS_PARAMS.mode || '').toLowerCase())) ? '' : (GAS_PARAMS.sttkey || localStorage.getItem('cb_v4_stt_key') || ''),
     rosters: JSON.parse(JSON.stringify(DEFAULT_ROSTERS)),
     classLayouts: {},
     classStates: {},
@@ -463,8 +465,6 @@
         state.classLayouts[state.selectedClass] = JSON.parse(JSON.stringify(state.widgets));
         snapshotCurrentClass();
         const toSave = Object.assign({}, state);
-        delete toSave.sttApiKey;
-        delete toSave.sttProvider;
         delete toSave.apiToken;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
       } catch (_) {}
@@ -526,10 +526,6 @@
     const payload = {};
     if (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) payload.gas = state.gasUrl;
     if (state.apiToken) payload.token = state.apiToken;
-    if (state.sttApiKey) {
-      payload.stt = state.sttProvider || 'gemini';
-      payload.sttkey = state.sttApiKey;
-    }
     return Object.keys(payload).length ? encodeBase64UrlJson(payload) : '';
   }
   function decodeTeacherAuthHash(str) {
@@ -538,9 +534,7 @@
       if (!obj || typeof obj !== 'object') return null;
       return {
         gas: typeof obj.gas === 'string' ? obj.gas.trim() : '',
-        token: typeof obj.token === 'string' ? obj.token.trim() : '',
-        stt: typeof obj.stt === 'string' ? obj.stt.trim() : '',
-        sttkey: typeof obj.sttkey === 'string' ? obj.sttkey.trim() : ''
+        token: typeof obj.token === 'string' ? obj.token.trim() : ''
       };
     } catch (_) { return null; }
   }
@@ -591,7 +585,7 @@
           rosters: savedRosters
         });
         if (!state.rosters[state.selectedClass]) state.selectedClass = Object.keys(state.rosters)[0] || '1-1';
-        if (state.widgets && 'w-mask' in state.widgets) delete state.widgets['w-mask'];
+        dropOldWidgets(state.widgets);
         if (!state.attendanceMemo) state.attendanceMemo = {};
         const legacyStage = Math.max(2, Math.min(6, Number(saved.stageCount || state.stageCount) || 3));
         state.studentStageCount = Math.max(2, Math.min(6, Number(saved.studentStageCount) || legacyStage));
@@ -638,14 +632,13 @@
           state.feedbacks.forEach((f, idx) => { if (f && !f.id) f.id = 'fb_old_' + idx; });
         }
         // 3차 신규 필드 옛 저장본 방어
-        if (!Array.isArray(state.deletedVoiceKeys)) state.deletedVoiceKeys = [];
         if (!Array.isArray(state.savedQrUrls)) state.savedQrUrls = [];
         if (typeof state.qrCustomUrl !== 'string') state.qrCustomUrl = '';
         if (!Array.isArray(state.savedLayouts)) state.savedLayouts = [];
       }
       const urlMode = String(GAS_PARAMS.mode || '').toLowerCase();
       const isTeacherUrlMode = (urlMode === 'teacher' || urlMode === 'remote');
-      // 교사 전용 해시(#rpair=...&tauth=...)에서 리모컨 연결 정보 + 토큰·전사 키를 한 번에 복원 (학생 모드에서는 절대 저장 금지)
+      // 교사 전용 해시(#rpair=...&tauth=...)에서 리모컨 연결 정보 + 토큰을 한 번에 복원 (학생 모드에서는 절대 저장 금지)
       let hashStripped = false;
       let cleanHash = window.location.hash || '';
       try {
@@ -659,12 +652,6 @@
               if (auth) {
                 if (auth.gas) { state.gasUrl = auth.gas; localStorage.setItem('cb_v4_gas_url', state.gasUrl); }
                 if (auth.token) { state.apiToken = auth.token; localStorage.setItem('cb_v4_api_token', state.apiToken); }
-                if (auth.sttkey) {
-                  state.sttApiKey = auth.sttkey;
-                  state.sttProvider = auth.stt || 'gemini';
-                  localStorage.setItem('cb_v4_stt_key', state.sttApiKey);
-                  localStorage.setItem('cb_v4_stt_provider', state.sttProvider);
-                }
               }
             }
             const rpairVal = hParams.get('rpair');
@@ -680,18 +667,8 @@
           hashStripped = true;
         }
       } catch (_) {}
-      const isStudentOnlyUrlMode = ['student', 'poll', 'voice', 'cam', 'media'].includes(urlMode);
       if (GAS_PARAMS.gas) { state.gasUrl = GAS_PARAMS.gas; localStorage.setItem('cb_v4_gas_url', state.gasUrl); }
       if (GAS_PARAMS.token) { state.apiToken = GAS_PARAMS.token; localStorage.setItem('cb_v4_api_token', state.apiToken); }
-      if (isStudentOnlyUrlMode) {
-        state.sttApiKey = '';
-        state.sttProvider = 'none';
-      } else if (GAS_PARAMS.sttkey) {
-        state.sttApiKey = GAS_PARAMS.sttkey;
-        state.sttProvider = GAS_PARAMS.stt || 'gemini';
-        localStorage.setItem('cb_v4_stt_key', state.sttApiKey);
-        localStorage.setItem('cb_v4_stt_provider', state.sttProvider);
-      }
       try {
         if (window.history && window.history.replaceState && (window.location.search || hashStripped)) {
           const cleanSp = new URLSearchParams(window.location.search || '');
@@ -747,7 +724,7 @@
     const saved = state.classStates && state.classStates[cls];
     if (saved) {
       state.widgets = Object.assign(defaultWidgets(), saved.widgets ? JSON.parse(JSON.stringify(saved.widgets)) : {});
-      if ('w-mask' in state.widgets) delete state.widgets['w-mask'];
+      dropOldWidgets(state.widgets);
       state.scenes = (Array.isArray(saved.scenes) && saved.scenes.length) ? JSON.parse(JSON.stringify(saved.scenes)) : [makeScene('화면 1'), makeScene('화면 2'), makeScene('화면 3')];
       state.sceneIdx = Math.max(0, Math.min(saved.sceneIdx || 0, state.scenes.length - 1));
       state.noticeText = saved.noticeText || '';
@@ -768,7 +745,7 @@
       state.voiceNotes = Array.isArray(saved.voiceNotes) ? JSON.parse(JSON.stringify(saved.voiceNotes)) : [];
     } else {
       state.widgets = state.classLayouts[cls] ? Object.assign(defaultWidgets(), JSON.parse(JSON.stringify(state.classLayouts[cls]))) : defaultWidgets();
-      if ('w-mask' in state.widgets) delete state.widgets['w-mask'];
+      dropOldWidgets(state.widgets);
       state.scenes = [makeScene('화면 1'), makeScene('화면 2'), makeScene('화면 3')];
       state.sceneIdx = 0;
       state.noticeText = '';

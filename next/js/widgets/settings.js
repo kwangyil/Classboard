@@ -260,26 +260,21 @@
     persistLocal();
     showToast('교사 PIN 해제됨');
   });
-  const sttKeyToggleBtn = document.getElementById('btn-stt-key-toggle');
-  if (sttKeyToggleBtn) {
-    sttKeyToggleBtn.addEventListener('click', () => {
-      const inp = document.getElementById('setting-stt-key');
-      if (!inp) return;
-      const show = inp.type === 'password';
-      inp.type = show ? 'text' : 'password';
-      sttKeyToggleBtn.textContent = show ? '🙈 가리기' : '보기';
-    });
-  }
+  const paintSttKey = (r) => { document.getElementById('stt-key-state').textContent = !r ? '서버에 이어지면 알 수 있습니다' : r.has ? '키가 들어 있습니다. 모든 기기에서 함께 씁니다' : '아직 키가 없습니다. 녹음만 남고 글로 바뀌지 않습니다'; };
+  document.getElementById('btn-stt-key-save').addEventListener('click', async () => {
+    const inp = document.getElementById('setting-stt-key'), key = inp.value.trim(), st = document.getElementById('stt-key-state');
+    if (!key) { st.textContent = 'gsk_ 로 시작하는 키를 넣어 주세요'; return; }
+    st.textContent = '확인하는 중';
+    try { paintSttKey(await apiPost('stt_key_set', { key })); inp.value = ''; SttLoop.noKey = false; SttLoop.kick(); } catch (e) { st.textContent = e.message; }
+  });
   const openSettingsModal = () => {
     document.getElementById('setting-gas-url').value = state.gasUrl || '';
     document.getElementById('setting-api-token').value = state.apiToken || '';
     document.getElementById('setting-rosters-text').value = Object.entries(state.rosters).map(([k, arr]) => `${k}: ${arr.join(', ')}`).join('\n');
     document.getElementById('setting-pin-input').value = state.teacherPin || '';
-    document.getElementById('setting-stt-provider').value = ['gemini','groq','none'].includes(state.sttProvider) ? state.sttProvider : 'gemini';
-    const sttKeyIn = document.getElementById('setting-stt-key');
-    if (sttKeyIn) { sttKeyIn.value = state.sttApiKey || ''; sttKeyIn.type = 'password'; }
-    const sttToggleBtn = document.getElementById('btn-stt-key-toggle');
-    if (sttToggleBtn) sttToggleBtn.textContent = '보기';
+    document.getElementById('setting-stt-key').value = '';
+    paintSttKey(null);
+    if (state.apiToken && !TRIAL) apiPost('stt_status', {}).then(paintSttKey).catch(() => {});
     const copySrc = document.getElementById('copy-src-class');
     copySrc.innerHTML = Object.keys(state.rosters).map(k => `<option value="${escHtml(k)}">${escHtml(k)}반</option>`).join('');
     copySrc.value = state.selectedClass;
@@ -358,7 +353,7 @@
         copySrc.value = state.selectedClass;
       }
       rebuildClassSelect(); persistLocal();
-      renderRoster(); renderAttendance(); renderComm(); renderPickerExcludePanel(); refreshVoiceStudentSelect(); refreshQr();
+      renderRoster(); renderAttendance(); renderComm(); renderPickerExcludePanel(); refreshQr();
       showToast('시트 명렬 불러오기 완료');
     }).catch(e => showToast('명렬 불러오기 실패: ' + e.message));
   });
@@ -381,11 +376,6 @@
       alert('PIN 최초 설정 안내\n\nPIN은 이 기기의 브라우저에만 저장됩니다.\nPIN을 잊어버리면 브라우저의 사이트 저장 데이터를 지워야 잠금이 풀리며, 이때 기기에 저장된 설정도 함께 초기화됩니다.');
     }
     if (pinVal) state.teacherPin = pinVal;
-    state.sttProvider = document.getElementById('setting-stt-provider').value || 'none';
-    state.sttApiKey = document.getElementById('setting-stt-key').value.trim();
-    localStorage.setItem('cb_v4_stt_provider', state.sttProvider);
-    localStorage.setItem('cb_v4_stt_key', state.sttApiKey);
-    if (typeof renderVoiceNotes === 'function') renderVoiceNotes();
     const lines = document.getElementById('setting-rosters-text').value.split('\n');
     const nextRosters = {};
     lines.forEach(line => {
@@ -408,7 +398,7 @@
       if (e) r.end = e.value.trim();
     });
     persistLocal();
-    renderRoster(); renderAttendance(); renderComm(); renderPickerExcludePanel(); refreshVoiceStudentSelect(); refreshQr();
+    renderRoster(); renderAttendance(); renderComm(); renderPickerExcludePanel(); refreshQr();
     if (typeof refreshRemoteSettingsUI === 'function') refreshRemoteSettingsUI();
     document.getElementById('modal-settings').classList.remove('open');
     showToast('설정 저장 완료');
@@ -434,7 +424,7 @@
       `- 설문 참여: ${(state.pollVotes || []).length}명`,
       `- 발표 뽑기: ${(state.pickedList || []).join(', ') || '(없음)'}`,
       `- 긍정 소통: ${(state.commMessages || []).length}건`,
-      `- 음성/관찰 메모: ${(state.voiceNotes || []).length}건`,
+      `- 낸 녹음: ${(state.voiceNotes || []).length}건`,
       `- 명렬 수: ${list.length}명`
     ].join('\n');
     document.getElementById('save-meta-line').textContent = `${state.selectedClass}반 · ${state.selectedPeriod} · ${state.lessonId}`;
@@ -484,10 +474,10 @@
       const grpNo = state.groupAssignments[key];
       const groupName = grpNo ? (grpNo + '조') : '';
       const gStage = grpNo ? String(state.groupStage[state.selectedClass + '_G' + grpNo] || 0) : '';
-      const stuFbs = clsFbs.filter(f => f.targetType === 'student' && f.targetName === stu && f.visibility !== 'private').map(f => f.text).join(' | ');
+      const stuFbs = clsFbs.filter(f => f.targetType === 'student' && String(f.targetName).split(', ').includes(stu) && f.visibility !== 'private').map(f => f.text).join(' | ');
       const grpFbs = groupName ? clsFbs.filter(f => f.targetType === 'group' && f.targetName === groupName).map(f => f.text).join(' | ') : '';
-      const privMemos = clsFbs.filter(f => f.targetName === stu && f.visibility === 'private').map(f => f.text).join(' | ');
-      const voiceMatch = (state.voiceNotes || []).find(v => v.text && (v.text.includes(id) || v.text.includes(name)) && v.driveUrl);
+      const privMemos = clsFbs.filter(f => String(f.targetName).split(', ').includes(stu) && f.visibility === 'private').map(f => f.text).join(' | ');
+      const voiceMatch = (state.voiceNotes || []).find(v => v.targetName === stu && v.driveUrl);
       return {
         id, name,
         attendance: (state.attendanceMap[key] || '출석') + ((state.attendanceMemo && state.attendanceMemo[key]) ? `(${state.attendanceMemo[key]})` : ''),

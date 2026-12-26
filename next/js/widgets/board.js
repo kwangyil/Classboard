@@ -571,7 +571,7 @@
     }
     function loadSceneLayout() {
       const sc = state.scenes[state.sceneIdx]; if (!sc) return;
-      if (sc.widgets) { state.widgets = Object.assign(defaultWidgets(), JSON.parse(JSON.stringify(sc.widgets))); if ('w-mask' in state.widgets) delete state.widgets['w-mask']; }
+      if (sc.widgets) { state.widgets = Object.assign(defaultWidgets(), JSON.parse(JSON.stringify(sc.widgets))); dropOldWidgets(state.widgets); }
       if (sc.noticeItems) { state.noticeItems = JSON.parse(JSON.stringify(sc.noticeItems)); state.noticeText = sc.noticeText || ''; if (typeof syncNoticeWidgetsFromState === 'function') syncNoticeWidgetsFromState(); }
       applyWidgets();
       selectedTbId = null;

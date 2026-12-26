@@ -64,20 +64,6 @@
     sel.innerHTML = opts;
     if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
   }
-  function buildVoiceQrUrl() {
-    // 학생용 음성 QR에는 전사 키(sttApiKey)나 리모컨 키(rpair/tauth)를 절대 포함하지 않는다.
-    return studentQrUrl('voice');
-  }
-  function renderVoiceQr() {
-    const box = document.getElementById('voice-qr-box');
-    const img = document.getElementById('voice-qr-img');
-    if (!box || !img) return;
-    const url = buildVoiceQrUrl();
-    img.dataset.rawUrl = url;
-    if (box.classList.contains('open')) {
-      renderQrLocal('voice-qr-img', url, 170);
-    }
-  }
   function refreshQr() {
     refreshSavedQrSelect();
     if (!['normal', 'teacher', 'custom'].includes(state.qrMode)) {
@@ -91,7 +77,7 @@
       title = '웹 주소 QR';
       url = raw || 'https://';
     } else if (state.qrMode === 'teacher') {
-      title = '교사 리모컨 연결 QR (리모컨·피드백·전사)';
+      title = '교사 리모컨 연결 QR (리모컨·피드백)';
       url = buildTeacherUnifiedQrUrl('remote', typeof remoteHostCfg !== 'undefined' ? remoteHostCfg : null);
     } else {
       url = studentQrUrl('student');
@@ -100,12 +86,11 @@
     const qrUrlEl = document.getElementById('qr-url-text');
     qrUrlEl.dataset.rawUrl = url;
     qrUrlEl.textContent = (state.qrMode === 'teacher' || /[?&#](sttkey|rkey|rpair|tauth)=/i.test(url))
-      ? '교사 전용 주소 (리모컨 키·토큰·전사키 숨김 — QR 촬영 또는 [주소 복사] 사용)'
+      ? '교사 전용 주소 (리모컨 키·토큰 숨김 — QR 촬영 또는 [주소 복사] 사용)'
       : (/[?&#]token=/i.test(url)
         ? '접속 주소 (인증 토큰 숨김 — QR 촬영 또는 [주소 복사] 사용)'
         : url);
     if (ClassJoin.is(url)) qrUrlEl.innerHTML = ClassJoin.html(url);
     else if (!url) ClassJoin.paintAll();
     renderQrLocal('qr-img', url, 176);
-    renderVoiceQr();
   }

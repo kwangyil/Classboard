@@ -435,6 +435,11 @@
     if (!txt) return;
     const [targetType, ...rest] = sel.split(':');
     const targetName = rest.join(':') || '전체';
+    if (type === 'memo') { // 비공개 메모: 칠판에는 남기지 않고 시트에만 적는다
+      apiPost('teacher_feedback', { className: state.selectedClass, lessonId: state.lessonId, targetType: targetType || 'student', targetName, type: 'memo', visibility: 'private', text: txt })
+        .then(() => showToast('비공개로 적었습니다')).catch(e => showToast('적지 못했습니다: ' + e.message));
+      return;
+    }
     const prefix = type === 'warn' ? '[주의] ' : '[칭찬] ';
     const item = {
       id: 'fb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
@@ -724,7 +729,7 @@
         const srvTime = it.time || it.timestamp || it.createdAt || '';
         const srvId = it.id ? String(it.id) : '';
         const srvKey = srvId ? ('id:' + srvId) : (`srv:${reqClass}|${it.targetType || 'student'}|${it.targetName || ''}|${it.text || ''}|${srvTime}`);
-        if (deleted.has(srvKey)) return;
+        if (deleted.has(srvKey) || STT_PENDING(it.text)) return; // 아직 글이 안 된 녹음은 글이 된 뒤에 받는다
         const cand = {
           id: srvId || ('fb_srv_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5)),
           srvKey,
@@ -739,7 +744,7 @@
         const exists = state.feedbacks.some(f => (srvId && f.id === srvId) || (f.srvKey && f.srvKey === srvKey) || (!srvId && !srvTime && makeFeedbackSig(f) === makeFeedbackSig(cand)));
         if (!exists) {
           state.feedbacks.push(cand);
-          added++;
+          if (cand.visibility !== 'private') added++; else persistLocal();
         }
       });
       const badge = document.getElementById('fb-sync-badge');
@@ -1200,15 +1205,37 @@
     return '';
   }
   let submitFetchBusy = false;
+  function bindSubmitFeedback(box) {
+    box.querySelectorAll('[data-sub-fb-toggle]').forEach(b => b.addEventListener('click', () => {
+      const row = document.getElementById('sub-fb-row-' + b.dataset.subFbToggle);
+      if (row) {
+        row.classList.toggle('open');
+        const inp = document.getElementById('sub-fb-inp-' + b.dataset.subFbToggle);
+        if (row.classList.contains('open') && inp) inp.focus();
+      }
+    }));
+    box.querySelectorAll('[data-sub-fb-send]').forEach(b => b.addEventListener('click', () => {
+      const idx = b.dataset.subFbSend;
+      const inp = document.getElementById('sub-fb-inp-' + idx);
+      const txt = inp && inp.value.trim();
+      if (!txt) return;
+      recordFeedbackItem('praise', txt, 'student:' + b.dataset.subStu, true);
+      inp.value = '';
+      const row = document.getElementById('sub-fb-row-' + idx);
+      if (row) row.classList.remove('open');
+    }));
+  }
   function loadSubmissions(silent) {
+    if (state.submitKind === 'voice') { loadVoiceSubs(silent); return; }
     if (submitFetchBusy) return;
     if (!hasGasServer() && !state.gasUrl) return;
     submitFetchBusy = true;
     const box = document.getElementById('submit-items-box');
     const missBar = document.getElementById('submit-missing-bar');
     const statPill = document.getElementById('submit-stat-pill');
-    if (!silent) box.innerHTML = '<div class="info-card">제출물을 불러오는 중...</div>';
+    if (!silent) box.innerHTML = '<div class="info-card">불러오는 중</div>';
     apiGet('submissions', {}).then(r => {
+      if (state.submitKind === 'voice' || (silent && box.querySelector('.submit-fb-inline.open'))) return; // 그사이 [녹음]으로 바꿨거나 피드백을 쓰는 중
       const todayStr = new Date().toLocaleDateString('sv-SE');
       const rawItems = ((r && r.items) || []).filter(it => normalizeRosterClassName(it.className) === normalizeRosterClassName(state.selectedClass));
       let items = rawItems.filter(it => {
@@ -1237,7 +1264,7 @@
         }
       }
       if (!items.length) {
-        box.innerHTML = '<div class="info-card">오늘 제출된 학생 활동지가 없습니다.</div>';
+        box.innerHTML = '<div class="info-card">오늘 낸 사진이 여기에 모입니다</div>';
         return;
       }
       box.innerHTML = items.map((it, idx) => {
@@ -1245,7 +1272,7 @@
         const stuLabel = `${it.studentNo || ''} ${it.studentName || '무명'}`.trim();
         return `
         <div class="info-card" style="margin-bottom:6px;">
-          <div style="font-weight:800;">${escHtml(stuLabel)} · ${escHtml(formatSubmitTime(it.submittedAt || it.time || ''))} (${it.pageCount || it.count || 1}장)</div>
+          <div style="font-weight:800;">${escHtml(stuLabel)} · ${escHtml(formatSubmitTime(it.submittedAt || it.time || ''))} (${it.pageCount || it.count || 1}장)${it.activity && it.activity !== '활동지' ? ' · ' + escHtml(it.activity) : ''}</div>
           ${it.memo ? `<div style="font-size:12px;color:#475569;margin-top:2px;">${escHtml(it.memo)}</div>` : ''}
           <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;">
             ${fid ? `<button class="tool-btn active" data-sub-big="${escHtml(fid)}" data-sub-title="${escHtml(stuLabel)}">크게 보기</button>` : ''}
@@ -1278,24 +1305,7 @@
           }
         }).catch(e => showToast('이미지 불러오기 실패: ' + e.message));
       }));
-      box.querySelectorAll('[data-sub-fb-toggle]').forEach(b => b.addEventListener('click', () => {
-        const row = document.getElementById('sub-fb-row-' + b.dataset.subFbToggle);
-        if (row) {
-          row.classList.toggle('open');
-          const inp = document.getElementById('sub-fb-inp-' + b.dataset.subFbToggle);
-          if (row.classList.contains('open') && inp) inp.focus();
-        }
-      }));
-      box.querySelectorAll('[data-sub-fb-send]').forEach(b => b.addEventListener('click', () => {
-        const idx = b.dataset.subFbSend;
-        const inp = document.getElementById('sub-fb-inp-' + idx);
-        const txt = inp && inp.value.trim();
-        if (!txt) return;
-        recordFeedbackItem('praise', txt, 'student:' + b.dataset.subStu, true);
-        inp.value = '';
-        const row = document.getElementById('sub-fb-row-' + idx);
-        if (row) row.classList.remove('open');
-      }));
+      bindSubmitFeedback(box);
     }).catch(e => {
       if (!silent) box.innerHTML = `<div class="info-card">불러오기 실패: ${escHtml(e.message)}</div>`;
     }).finally(() => { submitFetchBusy = false; });
@@ -1331,37 +1341,6 @@
   if (qrBtnTeach) qrBtnTeach.addEventListener('click', () => setQrMode('teacher'));
   if (qrBtnCust) qrBtnCust.addEventListener('click', () => setQrMode('custom'));
 
-  // 음성 위젯 내부 학생 음성 제출 QR 토글 및 크게 보기
-  function openVoiceQrBigModal() {
-    const img = document.getElementById('voice-qr-img');
-    const url = (img && img.dataset.rawUrl) || buildVoiceQrUrl();
-    document.getElementById('qr-big-title').textContent = `학생 음성 제출 QR (${state.selectedClass}반)`;
-    paintQrBigUrl(url, false);
-    renderQrLocal('qr-big-img', url, 340);
-    document.getElementById('qr-big-modal').classList.add('open');
-  }
-  const voiceQrToggleBtn = document.getElementById('btn-voice-qr-toggle');
-  if (voiceQrToggleBtn) {
-    voiceQrToggleBtn.addEventListener('click', () => {
-      const box = document.getElementById('voice-qr-box');
-      if (!box) return;
-      const open = box.classList.toggle('open');
-      voiceQrToggleBtn.classList.toggle('active', open);
-      if (open) renderVoiceQr();
-    });
-  }
-  const voiceQrImgEl = document.getElementById('voice-qr-img');
-  if (voiceQrImgEl) voiceQrImgEl.addEventListener('click', openVoiceQrBigModal);
-  const voiceQrBigBtn = document.getElementById('btn-voice-qr-big');
-  if (voiceQrBigBtn) voiceQrBigBtn.addEventListener('click', openVoiceQrBigModal);
-  const voiceQrCloseBtn = document.getElementById('btn-voice-qr-close');
-  if (voiceQrCloseBtn) {
-    voiceQrCloseBtn.addEventListener('click', () => {
-      const box = document.getElementById('voice-qr-box');
-      if (box) box.classList.remove('open');
-      if (voiceQrToggleBtn) voiceQrToggleBtn.classList.remove('active');
-    });
-  }
   document.getElementById('btn-qr-custom-apply').addEventListener('click', () => {
     let u = (document.getElementById('qr-custom-url-input').value || '').trim();
     if (!u) { showToast('웹 주소를 입력해 주세요.'); return; }
@@ -1409,7 +1388,7 @@
   });
   function formatQrDisplayUrl(url, forceMask) {
     if (forceMask || /[?&#](sttkey|rkey|rpair|tauth)=/i.test(url || '')) {
-      return '교사 전용 주소 (리모컨 키·토큰·전사키 숨김 — QR 촬영 또는 [주소 복사] 사용)';
+      return '교사 전용 주소 (리모컨 키·토큰 숨김 — QR 촬영 또는 [주소 복사] 사용)';
     }
     if (/[?&#]token=/i.test(url || '')) {
       return '접속 주소 (인증 토큰 숨김 — QR 촬영 또는 [주소 복사] 사용)';

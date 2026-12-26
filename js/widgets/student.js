@@ -16,6 +16,7 @@
     const pollTabBtn = document.querySelector('#stu-tabs button[data-smode="poll"]');
     if (studentTabBtn) studentTabBtn.style.display = isTeacherMode ? 'none' : '';
     if (pollTabBtn) pollTabBtn.style.display = isTeacherMode ? 'none' : '';
+    document.querySelector('#stu-tabs button[data-smode="voice"]').style.display = mode === 'voice' ? '' : 'none'; // 선생님이 [녹음]을 받을 때 켜진다
     // [5묶음] 학생 화면에서는 화상기·매체·교사·리모컨 탭 제거 (제출·설문·음성·소통·활동지 중심)
     const camTabBtn = document.querySelector('#stu-tabs button[data-smode="cam"]');
     const mediaTabBtn = document.querySelector('#stu-tabs button[data-smode="media"]');
@@ -98,6 +99,8 @@
       return sr;
     }
 
+    // 활동지가 열려 있을 때 낸 것에는 그 활동지 이름을 붙인다
+    const openSheetTitle = () => (currentSharedWorksheet && currentSharedWorksheet.fileId === 'lesson' && currentSharedWorksheet.fileName) || '';
     const showPicked = () => document.querySelectorAll('.stu-file').forEach(l => {
       const f = l.querySelector('input').files, sp = l.querySelector('span');
       if (!l.dataset.none) l.dataset.none = sp.textContent;
@@ -108,7 +111,7 @@
       const stuNo = document.getElementById('stu-no').value.trim();
       const stuName = document.getElementById('stu-name').value.trim();
       if (!stuNo || !stuName) { setMobMsg('stu-submit-msg', '학번과 이름을 모두 입력해 주세요.', true); return; }
-      const activity = document.getElementById('stu-act').value.trim() || '활동지';
+      const activity = document.getElementById('stu-act').value.trim().replace(/^활동지$/, '') || openSheetTitle() || '활동지';
       const memo = document.getElementById('stu-memo').value.trim();
       const files = Array.from(document.getElementById('stu-files').files || []);
       if (!files.length) { setMobMsg('stu-submit-msg', '제출할 사진을 선택해 주세요.', true); return; }
@@ -369,12 +372,12 @@
           svRecBtn.disabled = false;
           svStopBtn.disabled = true;
           svSendBtn.disabled = false;
-          setMobMsg('sv-msg', '녹음 완료! 위 재생기로 들어본 뒤 [음성 제출하기]를 누르세요.', false);
+          setMobMsg('sv-msg', '녹음했습니다. 들어 보고 [제출하기]를 누르세요.', false);
         };
         svRec.start();
         svRecBtn.disabled = true;
         svStopBtn.disabled = false;
-        setMobMsg('sv-msg', '녹음 중... 다 말하면 [■ 중지]를 누르세요.', false);
+        setMobMsg('sv-msg', '녹음 중입니다. 다 말하면 [그만]을 누르세요.', false);
       } catch (_) { setMobMsg('sv-msg', '마이크 권한이 필요합니다.', true); }
     });
     svStopBtn.addEventListener('click', () => {
@@ -386,7 +389,7 @@
       const sName = document.getElementById('sv-name').value.trim();
       const grp = document.getElementById('sv-group').value.trim();
       if (!sNo || !sName) { setMobMsg('sv-msg', '학번과 이름은 필수입니다.', true); return; }
-      if (!svBlob) { setMobMsg('sv-msg', '먼저 음성을 녹음해 주세요.', true); return; }
+      if (!svBlob) { setMobMsg('sv-msg', '먼저 녹음해 주세요.', true); return; }
       svSending = true;
       svSendBtn.disabled = true;
       setMobMsg('sv-msg', '전송 중...', false);
@@ -394,12 +397,11 @@
       fr.onload = () => {
         const b64 = String(fr.result || '').split(',')[1] || '';
         const mime = svBlob.type || 'audio/webm';
-        // 학생 기기는 녹음 파일만 제출하며, 전사 API 키는 절대 학생 기기에 두거나 전송하지 않음 (전사는 교사 화면에서 처리)
         apiPost('voice_submit', {
           className: cls, groupName: grp, studentNo: sNo, studentName: sName,
-          transcript: '', audioBase64: b64, audioMime: mime
+          category: openSheetTitle() || '발표', transcript: '', audioBase64: b64, audioMime: mime
         }).then(() => {
-          setMobMsg('sv-msg', '음성 제출 완료! 선생님 칠판으로 전달되었습니다.', false);
+          setMobMsg('sv-msg', '냈습니다. 선생님 칠판에 보입니다.', false);
           if (typeof window.__cbNotifyRemoteOpenVoice === 'function') window.__cbNotifyRemoteOpenVoice();
           document.getElementById('btn-sv-reset').style.display = 'block';
         }).catch(e => {
@@ -510,11 +512,12 @@
         .catch(e => { setMobMsg('scam-msg', '전송 실패: ' + e.message, true); });
     });
 
-    let tfbVis = 'public', tfbRec = null, tfbChunks = [], tfbB64 = '', tfbStt = null;
+    let tfbVis = 'public', tfbRec = null, tfbChunks = [], tfbB64 = '', tfbMime = '', tfbNames = [], tfbStt = null;
     const tfbSel = document.getElementById('tfb-target-select');
     const populateTfbTargets = (arr) => {
       const groups = ['1조', '2조', '3조', '4조', '5조', '6조'];
-      tfbSel.innerHTML = groups.map(g => `<option value="group:${g}">[모둠] ${g}</option>`).join('') +
+      tfbNames = arr;
+      tfbSel.innerHTML = '<option value="auto:">말한 이름으로 붙이기</option>' + groups.map(g => `<option value="group:${g}">[모둠] ${g}</option>`).join('') +
         arr.map(s => `<option value="student:${escHtml(s)}">${escHtml(s)}</option>`).join('');
     };
     populateTfbTargets(state.rosters[cls] || DEFAULT_ROSTERS['1-1']);
@@ -526,27 +529,25 @@
     }).catch(() => {});
 
     const setTfbVis = (v) => {
-      tfbVis = v;
+      tfbVis = v; localStorage.setItem(Say.visKey, v); // 다음에도 고른 대로
       document.getElementById('tfb-vis-public').className = 'stu-btn ' + (v === 'public' ? 'on' : 'secondary');
       document.getElementById('tfb-vis-private').className = 'stu-btn ' + (v === 'private' ? 'on' : 'secondary');
     };
     document.getElementById('tfb-vis-public').addEventListener('click', () => setTfbVis('public'));
     document.getElementById('tfb-vis-private').addEventListener('click', () => setTfbVis('private'));
 
+    setTfbVis(Say.vis());
     const sendTeacherFb = (textVal, audioB64) => {
-      const sel = tfbSel.value || 'class:전체';
-      const [tType, ...rest] = sel.split(':');
-      const tName = rest.join(':');
-      setMobMsg('tfb-msg', '전송 중...', false);
-      apiPost('teacher_feedback', {
-        className: cls, targetType: tType, targetName: tName,
-        type: tfbVis === 'private' ? 'memo' : 'praise', visibility: tfbVis,
-        text: textVal, audioBase64: audioB64 || '', audioMime: 'audio/webm',
-        sttProvider: state.sttProvider || 'none', sttApiKey: state.sttApiKey || ''
-      }).then(() => {
-        setMobMsg('tfb-msg', `${tName} (${tfbVis === 'private' ? '비공개 시트전용' : '공개'}) 전송 완료!`, false);
+      const [tType, ...rest] = String(tfbSel.value).split(':'), auto = tType === 'auto', priv = tfbVis === 'private';
+      setMobMsg('tfb-msg', '보내는 중', false);
+      apiPost('teacher_feedback', Object.assign({
+        className: cls, targetType: auto ? 'class' : tType, targetName: auto ? cls + '반' : rest.join(':'),
+        type: priv ? 'memo' : 'praise', visibility: tfbVis, text: textVal, audioBase64: audioB64 || '', audioMime: tfbMime || 'audio/webm'
+      }, auto ? { names: tfbNames } : {})).then(r => {
+        const who = auto ? (r.sure || []).map(getShortName).join(', ') : rest.join(':');
+        setMobMsg('tfb-msg', (r.pending ? '녹음을 남겼습니다. 글과 이름은 잠시 뒤에 채워집니다' : who ? `${who}에게 남겼습니다` : '남겼습니다. 이름을 정하지 못해 학생에게는 붙이지 않았습니다') + (priv ? ' (비공개)' : ''), false);
         document.getElementById('tfb-text').value = ''; tfbB64 = '';
-      }).catch(e => { setMobMsg('tfb-msg', '전송 실패: ' + e.message, true); });
+      }).catch(e => { setMobMsg('tfb-msg', '보내지 못했습니다: ' + e.message, true); });
     };
 
     const qChips = document.getElementById('tfb-quick-chips');
@@ -554,7 +555,7 @@
       const b = document.createElement('button');
       b.className = 'tool-btn';
       b.textContent = c;
-      b.addEventListener('click', () => sendTeacherFb(c, ''));
+      b.addEventListener('click', () => { if (/^auto:/.test(tfbSel.value)) { setMobMsg('tfb-msg', '받을 학생이나 모둠을 고른 뒤 눌러 주세요', true); return; } sendTeacherFb(c, ''); });
       qChips.appendChild(b);
     });
 
@@ -565,13 +566,14 @@
         tfbRec = new MediaRecorder(st);
         tfbRec.ondataavailable = ev => { if (ev.data.size) tfbChunks.push(ev.data); };
         tfbRec.onstop = () => {
-          const blob = new Blob(tfbChunks, { type: tfbRec.mimeType || 'audio/webm' });
+          tfbMime = tfbRec.mimeType || 'audio/webm';
+          const blob = new Blob(tfbChunks, { type: tfbMime });
           const fr = new FileReader();
           fr.onloadend = async () => { tfbB64 = String(fr.result || '').split(',')[1] || ''; };
           fr.readAsDataURL(blob);
           st.getTracks().forEach(t => t.stop());
           if (tfbStt) { try { tfbStt.stop(); } catch (_) {} tfbStt = null; }
-          setMobMsg('tfb-msg', '녹음 완료! 내용 확인 후 [즉시 시트 전송]을 누르세요.', false);
+          setMobMsg('tfb-msg', '글을 확인하고 [남기기]를 누르세요. 비어 있으면 녹음을 듣고 채웁니다', false);
         };
         tfbRec.start();
         tfbStt = startBrowserSTT(txt => { document.getElementById('tfb-text').value = txt; });
@@ -807,7 +809,7 @@
       if (TRIAL && LessonNet.on()) {
         LessonNet.poll(cls).then(now => {
           gateSeen = true;
-          applyStudentGateUI({ submit: true, poll: true, voice: true, comm: true, pollId: 'demo', worksheet: now ? { fileId: 'lesson', fileName: now.title, updatedAt: now.id } : null });
+          applyStudentGateUI({ submit: true, poll: true, comm: true, pollId: 'demo', worksheet: now ? { fileId: 'lesson', fileName: now.title, updatedAt: now.id } : null });
           LessonStudent.refresh();
         }).catch(() => { if (!gateSeen && currentStuTab !== 'wait') applyStudentGateUI({}); });
         return;
@@ -820,7 +822,7 @@
           : GAS_PARAMS.file ? { fileId: 'demo', fileName: '보기용 활동지.svg', updatedAt: '시험판' }
           : { fileId: 'lesson', fileName: ls.title, updatedAt: ls.id };
         gateSeen = true;
-        applyStudentGateUI(GAS_PARAMS.wait ? {} : { submit: true, poll: true, voice: true, comm: true, pollId: 'demo', worksheet: sheet });
+        applyStudentGateUI(GAS_PARAMS.wait ? {} : { submit: true, poll: true, comm: true, pollId: 'demo', worksheet: sheet });
         return;
       }
       const ask = LessonNet.on() ? LessonNet.poll(cls).then(now => [{ gate: LessonNet.gate }, now]) : apiGet('student_gate_get', { className: cls }).then(r => [r, null]);
@@ -1381,13 +1383,13 @@
           remVoiceRec = new MediaRecorder(stream);
           remVoiceRec.ondataavailable = (ev) => { if (ev.data.size) remVoiceChunks.push(ev.data); };
           remVoiceRec.onstop = () => {
-            remVoiceRecBtn.textContent = '음성 녹음·전송';
+            remVoiceRecBtn.textContent = '말로 남기기';
             remVoiceRecBtn.classList.remove('danger');
             remVoiceRecBtn.classList.add('warn');
             const mime = remVoiceRec.mimeType || 'audio/webm';
             const blob = new Blob(remVoiceChunks, { type: mime });
             stream.getTracks().forEach(t => t.stop());
-            if (remVoiceStatus) remVoiceStatus.textContent = '칠판 음성 위젯으로 전송 중...';
+            if (remVoiceStatus) remVoiceStatus.textContent = '보내는 중';
             const fr = new FileReader();
             fr.onloadend = () => {
               const b64 = String(fr.result || '').split(',')[1] || '';
@@ -1396,13 +1398,13 @@
                 return;
               }
               sendRemBoardPacket('remote_voice_send', { audioBase64: b64, audioMime: mime, text: '' });
-              if (remVoiceStatus) remVoiceStatus.textContent = '칠판 음성 위젯에 전송 완료!';
-              if (remAckLine) remAckLine.textContent = '✓ 칠판 음성 위젯 자동 열림 · 전송됨';
+              if (remVoiceStatus) remVoiceStatus.textContent = '보냈습니다. 말한 이름의 학생에게 붙습니다';
+              if (remAckLine) remAckLine.textContent = '✓ 말한 것을 보냄';
             };
             fr.readAsDataURL(blob);
           };
           remVoiceRec.start();
-          remVoiceRecBtn.textContent = '■ 중지 후 칠판 전송';
+          remVoiceRecBtn.textContent = '그만하고 보내기';
           remVoiceRecBtn.classList.remove('warn');
           remVoiceRecBtn.classList.add('danger');
           if (remVoiceStatus) remVoiceStatus.textContent = '녹음 중... 다 말하면 버튼을 다시 누르세요.';
