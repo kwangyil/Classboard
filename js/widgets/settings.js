@@ -260,21 +260,23 @@
     persistLocal();
     showToast('교사 PIN 해제됨');
   });
-  const paintSttKey = (r) => { document.getElementById('stt-key-state').textContent = !r ? '서버에 이어지면 알 수 있습니다' : r.has ? '키가 들어 있습니다. 모든 기기에서 함께 씁니다' : '아직 키가 없습니다. 녹음만 남고 글로 바뀌지 않습니다'; };
-  document.getElementById('btn-stt-key-save').addEventListener('click', async () => {
-    const inp = document.getElementById('setting-stt-key'), key = inp.value.trim(), st = document.getElementById('stt-key-state');
-    if (!key) { st.textContent = 'gsk_ 로 시작하는 키를 넣어 주세요'; return; }
-    st.textContent = '확인하는 중';
-    try { paintSttKey(await apiPost('stt_key_set', { key })); inp.value = ''; SttLoop.noKey = false; SttLoop.kick(); } catch (e) { st.textContent = e.message; }
+  const paintStt = (msg) => {
+    const st = LocalStt.state, b = document.getElementById('btn-stt-install');
+    document.getElementById('stt-state').textContent = msg || (st === 'available' ? '이 컴퓨터 안에서 글로 바꿉니다. 녹음 원본은 선생님 드라이브에만 남습니다'
+      : st === 'downloadable' ? '한국어 받아쓰기를 한 번 내려받으면 쓸 수 있습니다' : st === 'downloading' ? '내려받는 중입니다'
+      : '이 기기에서는 되지 않습니다(컴퓨터용 크롬 139판부터). 여기서 한 녹음은 교탁 PC가 글로 바꿉니다');
+    b.hidden = st !== 'downloadable';
+  };
+  document.getElementById('btn-stt-install').addEventListener('click', async () => {
+    paintStt('내려받는 중입니다. 몇 분 걸릴 수 있습니다'); document.getElementById('btn-stt-install').hidden = true;
+    const ok = await LocalStt.install(); paintStt(ok ? '' : '내려받지 못했습니다. 인터넷을 확인하고 다시 해 주세요'); if (ok) SttLoop.kick();
   });
   const openSettingsModal = () => {
     document.getElementById('setting-gas-url').value = state.gasUrl || '';
     document.getElementById('setting-api-token').value = state.apiToken || '';
     document.getElementById('setting-rosters-text').value = Object.entries(state.rosters).map(([k, arr]) => `${k}: ${arr.join(', ')}`).join('\n');
     document.getElementById('setting-pin-input').value = state.teacherPin || '';
-    document.getElementById('setting-stt-key').value = '';
-    paintSttKey(null);
-    if (state.apiToken && !TRIAL) apiPost('stt_status', {}).then(paintSttKey).catch(() => {});
+    LocalStt.check().then(() => paintStt());
     const copySrc = document.getElementById('copy-src-class');
     copySrc.innerHTML = Object.keys(state.rosters).map(k => `<option value="${escHtml(k)}">${escHtml(k)}반</option>`).join('');
     copySrc.value = state.selectedClass;

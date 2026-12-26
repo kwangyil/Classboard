@@ -85,20 +85,6 @@
       });
     }
 
-    function startBrowserSTT(onText) {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return null;
-      const sr = new SR();
-      sr.lang = 'ko-KR'; sr.continuous = true; sr.interimResults = true;
-      sr.onresult = (ev) => {
-        let full = '';
-        for (let i = 0; i < ev.results.length; i++) full += ev.results[i][0].transcript;
-        if (onText) onText(full.trim());
-      };
-      try { sr.start(); } catch (_) {}
-      return sr;
-    }
-
     // 활동지가 열려 있을 때 낸 것에는 그 활동지 이름을 붙인다
     const openSheetTitle = () => (currentSharedWorksheet && currentSharedWorksheet.fileId === 'lesson' && currentSharedWorksheet.fileName) || '';
     const showPicked = () => document.querySelectorAll('.stu-file').forEach(l => {
@@ -545,7 +531,7 @@
         type: priv ? 'memo' : 'praise', visibility: tfbVis, text: textVal, audioBase64: audioB64 || '', audioMime: tfbMime || 'audio/webm'
       }, auto ? { names: tfbNames } : {})).then(r => {
         const who = auto ? (r.sure || []).map(getShortName).join(', ') : rest.join(':');
-        setMobMsg('tfb-msg', (r.pending ? '녹음을 남겼습니다. 글과 이름은 잠시 뒤에 채워집니다' : who ? `${who}에게 남겼습니다` : '남겼습니다. 이름을 정하지 못해 학생에게는 붙이지 않았습니다') + (priv ? ' (비공개)' : ''), false);
+        setMobMsg('tfb-msg', (r.pending ? '녹음을 남겼습니다. 글과 이름은 교탁 PC의 칠판이 채웁니다' : who ? `${who}에게 남겼습니다` : '남겼습니다. 이름을 정하지 못해 학생에게는 붙이지 않았습니다') + (priv ? ' (비공개)' : ''), false);
         document.getElementById('tfb-text').value = ''; tfbB64 = '';
       }).catch(e => { setMobMsg('tfb-msg', '보내지 못했습니다: ' + e.message, true); });
     };
@@ -572,11 +558,11 @@
           fr.onloadend = async () => { tfbB64 = String(fr.result || '').split(',')[1] || ''; };
           fr.readAsDataURL(blob);
           st.getTracks().forEach(t => t.stop());
-          if (tfbStt) { try { tfbStt.stop(); } catch (_) {} tfbStt = null; }
-          setMobMsg('tfb-msg', '글을 확인하고 [남기기]를 누르세요. 비어 있으면 녹음을 듣고 채웁니다', false);
+          if (tfbStt) { const e = tfbStt; tfbStt = null; e.stop().then(r => { if (r.text) document.getElementById('tfb-text').value = r.text; }); }
+          setMobMsg('tfb-msg', '녹음했습니다. [남기기]를 누르세요. 글은 교탁 PC의 칠판이 채웁니다', false);
         };
         tfbRec.start();
-        tfbStt = startBrowserSTT(txt => { document.getElementById('tfb-text').value = txt; });
+        tfbStt = await LocalStt.check() === 'available' ? LocalStt.listen(null, t => { document.getElementById('tfb-text').value = t; }) : null; // 기기 안에서 되는 때만
         setMobMsg('tfb-msg', '말하기 녹음 중...', false);
       } catch (_) { setMobMsg('tfb-msg', '마이크 권한이 필요합니다.', true); }
     });

@@ -1,5 +1,5 @@
   // === 8. 말을 글로 ===
-  // 전사 키는 서버에만 있다(classboard-gas의 Voice.js). 화면은 녹음을 보내고, 밀린 것을 차례로 바꿔 달라고 부르기만 한다.
+  // 전사는 이 컴퓨터의 크롬 안에서만 한다(processLocally). 소리를 바깥 전사 서비스로 보내지 않는다.
   function getLocalDateYmd(d) {
     return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d instanceof Date ? d : new Date());
   }
@@ -10,46 +10,95 @@
   const STT_PENDING = (s) => !String(s || '').trim() || /확인필요|^\(음성\)$/.test(s);
   const voicePeriod = () => (typeof LessonDay === 'object' && (LessonDay.lesson() || {}).p) || '';
 
-  // 밀린 녹음 바꾸기. 순서와 한도는 서버가 정한다. 여러 건이면 둘이 나눠 한다.
-  const SttLoop = {
-    n: 0, t: 0, noKey: false,
-    can() { return !SIDE_PAGE && !TRIAL && !document.getElementById('student-mode-root').classList.contains('open') && (hasGasServer() || !!(state.gasUrl && state.apiToken)); },
-    kick(sec) { clearTimeout(this.t); this.t = setTimeout(() => { if (this.can() && !this.n) this.work(); }, (sec || 0) * 1000); },
-    async work() {
-      this.n++;
+  // 크롬에 들어 있는 한국어 받아쓰기. 기기 안에서 되지 않으면 아예 켜지 않는다(그냥 켜면 소리가 바깥으로 나간다).
+  const LocalStt = {
+    SR: window.SpeechRecognition || window.webkitSpeechRecognition, opt: { langs: ['ko-KR'], processLocally: true }, state: 'unknown',
+    get ready() { return this.state === 'available'; },
+    // 묻는 것만으로 화면이 죽는 브라우저가 있다(12-26 시험). 학생 화면과 폰에서는 묻지 않고, 물었다가 죽은 적이 있으면 하루 동안 묻지 않는다.
+    async check() {
+      const S = this.SR, key = 'cb_stt_probe', phone = (navigator.userAgentData || {}).mobile || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent), teacher = !/^(student|poll|voice|cam|media)$/i.test(String(GAS_PARAMS.mode || '')) && !/\/s\/?$/.test(location.pathname);
+      if (phone || !teacher || Date.now() - (Number(localStorage.getItem(key)) || 0) < 864e5) return this.state = 'unavailable';
+      localStorage.setItem(key, String(Date.now()));
+      try { this.state = S && typeof S.available === 'function' && 'processLocally' in S.prototype ? await S.available(this.opt) : 'unavailable'; } catch (_) { this.state = 'unavailable'; }
+      localStorage.removeItem(key);
+      return this.state;
+    },
+    async install() { this.state = 'downloading'; let ok = false; try { ok = await this.SR.install(this.opt); } catch (_) {} await this.check(); return ok && this.ready; },
+    // 듣기 시작. track을 주면 마이크 대신 그 소리를 듣는다. 말이 끊겨 멈추면 이어서 다시 듣는다.
+    listen(track, onText) {
+      const done = []; let last = '', over = false, bad = '', sr = null, tries = 0, finish;
+      const ended = new Promise(r => { finish = r; }), text = () => done.concat(last).join(' ').replace(/\s+/g, ' ').trim();
+      const go = () => {
+        sr = new this.SR(); sr.lang = 'ko-KR'; sr.processLocally = true; sr.continuous = true; sr.interimResults = true;
+        sr.onresult = (e) => { last = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript.trim(); if (e.results[i].isFinal) done.push(t); else last += ' ' + t; } tries = 0; if (onText) onText(text()); };
+        sr.onerror = (e) => { if (!['no-speech', 'aborted'].includes(e.error)) bad = e.error || 'error'; };
+        sr.onend = () => { if (last) { done.push(last.trim()); last = ''; } if (over || bad || ++tries > 200) finish(); else setTimeout(() => { if (over) finish(); else go(); }, 60); };
+        try { if (track) sr.start(track); else sr.start(); } catch (e) { bad = e.name || 'start'; finish(); }
+      };
+      go();
+      return { stop: async () => { over = true; try { sr.stop(); } catch (_) {} await Promise.race([ended, new Promise(r => setTimeout(r, 4000))]); return { text: text(), bad }; }, abort: () => { over = true; try { sr.abort(); } catch (_) {} return Promise.race([ended, new Promise(r => setTimeout(r, 1000))]); } };
+    },
+    // 녹음 파일을 소리 내지 않고 처음부터 들려주며 받아쓴다. 녹음 길이만큼 걸린다.
+    async file(dataUrl, job) {
+      const cx = new (window.AudioContext || window.webkitAudioContext)();
       try {
-        for (;;) {
-          const r = await apiPost('voice_text', { id: 'next', rosters: state.rosters });
-          const had = this.noKey; this.noKey = !!r.noKey;
-          if (had !== this.noKey) renderVoiceNotes();
-          if (r.wait || r.pending) { this.kick((r.wait || 60) + 1); break; }
-          if (!r.id || r.noKey) break;
-          this.got(r);
-          if (r.left > 0 && this.n < 2) this.work();
-        }
-      } catch (_) { this.kick(60); }
-      this.n--;
+        const buf = await cx.decodeAudioData(await (await fetch(dataUrl)).arrayBuffer());
+        if (cx.state === 'suspended') await Promise.race([cx.resume(), new Promise(r => setTimeout(r, 1500))]);
+        if (cx.state !== 'running') return { later: true };   // 화면을 한 번 눌러야 소리를 다룰 수 있다
+        if (job.off) return { later: true };
+        const out = cx.createMediaStreamDestination(), src = cx.createBufferSource(); src.buffer = buf; src.connect(out);
+        const ear = this.listen(out.stream.getAudioTracks()[0]); job.abort = () => { job.off = true; try { src.stop(); } catch (_) {} return ear.abort(); };
+        const ended = new Promise(r => { src.onended = r; }); src.start(cx.currentTime + 0.3); await ended;
+        if (job.off) return { later: true };
+        await new Promise(r => setTimeout(r, 900));
+        const r = await ear.stop();
+        return r.bad && !r.text ? { bad: r.bad } : { text: r.text };
+      } finally { cx.close().catch(() => {}); }
+    }
+  };
+
+  // 글이 안 된 녹음을 서버에서 하나씩 받아 이 컴퓨터가 바꾼다. 선생님이 말하는 동안에는 비켜 준다.
+  const SttLoop = {
+    busy: false, now: '', job: null, t: 0, stuck: '',
+    can() { return !SIDE_PAGE && !TRIAL && !document.getElementById('student-mode-root').classList.contains('open') && (hasGasServer() || !!(state.gasUrl && state.apiToken)); },
+    kick(sec) { clearTimeout(this.t); this.t = setTimeout(() => this.run(), (sec || 0) * 1000); },
+    async hold() { clearTimeout(this.t); if (this.job) { this.job.off = true; if (this.job.abort) await this.job.abort(); } },
+    async run() {
+      if (this.busy || Say.rec || !this.can()) return;
+      if (!LocalStt.ready && await LocalStt.check() !== 'available') { renderVoiceNotes(); return; }
+      this.busy = true;
+      try { while (!Say.rec) { const x = await apiPost('voice_next', {}); if (!x.id || !await this.one(x)) break; } } catch (_) { this.kick(60); }
+      this.busy = false; this.now = '';
+    },
+    // 하나 바꾸기. 못 바꾸면 돌려놓고 false
+    async one(x, redo) {
+      const job = this.job = {}; this.now = x.id; renderVoiceNotes();
+      let r = {}, fail = false;
+      try { const f = await apiGet('snapshot_img', { fileId: x.fileId }); if (!f || !f.dataUrl) fail = true; else r = await LocalStt.file(f.dataUrl, job); } catch (e) { if (e && e.name === 'EncodingError') fail = true; else r = { bad: String((e && e.message) || e) }; }
+      this.job = null; this.now = '';
+      if (r.later || r.bad) {
+        this.stuck = r.bad || ''; if (!redo) await apiPost('voice_next', { free: x.id }).catch(() => {});
+        if (r.bad) this.kick(300); else if (!Say.rec) document.addEventListener('pointerdown', () => this.kick(1), { once: true });
+        renderVoiceNotes(); return false;
+      }
+      this.stuck = '';
+      this.got(await apiPost('voice_put', { id: x.id, kind: x.kind, text: r.text || '', fail, redo: !!redo, rosters: state.rosters }));
+      return true;
     },
     got(r) {
       if (r.kind === 'tfb') { Say.show(r); return; }
       const v = (state.voiceNotes || []).find(x => x.remoteId === r.id);
-      if (v) { v.text = r.text; v.pending = false; persistLocal(); renderVoiceNotes(); }
+      if (v) { v.text = r.text; v.pending = false; persistLocal(); }
+      renderVoiceNotes();
     }
   };
-  setTimeout(() => SttLoop.kick(), 6000);
+  setTimeout(() => { if (SttLoop.can()) LocalStt.check().then(() => SttLoop.kick()); }, 6000);
   setInterval(() => { if (document.visibilityState === 'visible') SttLoop.kick(); }, 180000);
-
-  // 예전에 이 기기에 넣어 둔 전사 키: Groq 키면 서버로 옮기고, 기기에서는 지운다.
-  (function moveOldSttKey() {
-    const key = (localStorage.getItem('cb_v4_stt_key') || '').trim();
-    const drop = () => ['cb_v4_stt_key', 'cb_v4_stt_provider', 'cb_v4_stt_profile_synced'].forEach(k => localStorage.removeItem(k));
-    if (!/^gsk_/.test(key)) { drop(); return; }
-    setTimeout(() => { if (SttLoop.can()) apiPost('stt_status', {}).then(r => r.has ? r : apiPost('stt_key_set', { key })).then(r => { if (r.has) { drop(); SttLoop.kick(); } }).catch(() => {}); }, 3500);
-  })();
+  ['cb_v4_stt_key', 'cb_v4_stt_provider', 'cb_v4_stt_profile_synced'].forEach(k => localStorage.removeItem(k)); // 전사 키는 이제 쓰지 않는다
 
   // ----- 선생님이 말로 남기기 (활동 창, 폰 리모컨) -----
   const Say = {
-    rec: null, at: 0, clock: 0, hint: '', sr: null,
+    rec: null, at: 0, clock: 0, ear: null,
     visKey: 'cb_say_vis' + SFX,
     vis() { return localStorage.getItem(this.visKey) === 'public' ? 'public' : 'private'; },
     msg(t, bad) { const el = document.getElementById('say-status'); el.textContent = t; el.classList.toggle('bad', !!bad); },
@@ -65,35 +114,34 @@
       setWidgetPan(document.getElementById('w-groups'), 'say');
       let st;
       try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (_) { this.msg('마이크를 쓸 수 없습니다. 주소창 옆에서 마이크를 허용해 주세요', true); return; }
+      const tick = () => { if (!this.rec) return; const s = Math.floor((Date.now() - this.at) / 1000); this.msg(`듣고 있습니다 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` + (this.heard && this.vis() === 'public' ? '  ' + this.heard : '')); }; // 비공개는 받아 적는 글도 띄우지 않는다
+      await SttLoop.hold(); // 녹음 파일을 바꾸던 중이면 잠시 비켜 준다
       const chunks = [], rec = new MediaRecorder(st);
       rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
       rec.onstop = async () => {
         st.getTracks().forEach(t => t.stop()); clearInterval(this.clock);
-        try { if (this.sr) this.sr.stop(); } catch (_) {}
-        const drop = rec.dropped; this.rec = null; this.paint();
-        if (drop) { this.msg('버렸습니다'); return; }
+        const drop = rec.dropped, ear = this.ear; this.rec = null; this.ear = null; this.paint();
+        if (drop) { if (ear) ear.abort(); this.msg('버렸습니다'); SttLoop.kick(2); return; }
         this.msg('저장하는 중');
-        await new Promise(r => setTimeout(r, 400));   // 브라우저가 들은 마지막 말을 기다린다
-        this.send(await blobToB64(new Blob(chunks, { type: rec.mimeType || 'audio/webm' })), rec.mimeType, this.hint, this.cls);
+        const heard = ear ? await ear.stop() : { text: '' };
+        await this.send(await blobToB64(new Blob(chunks, { type: rec.mimeType || 'audio/webm' })), rec.mimeType, heard.text, this.cls);
+        SttLoop.kick(1);
       };
-      this.hint = '';
-      try {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SR) { const sr = this.sr = new SR(); sr.lang = 'ko-KR'; sr.continuous = true; sr.interimResults = true; sr.onresult = (e) => { this.hint = Array.from(e.results).map(r => r[0].transcript).join(' ').trim(); }; sr.start(); }
-      } catch (_) {}
+      if (LocalStt.state === 'unknown') await LocalStt.check();
+      this.heard = '';
+      if (LocalStt.ready) this.ear = LocalStt.listen(null, (t) => { this.heard = t; tick(); });
       rec.start(); this.rec = rec; this.cls = state.selectedClass; this.at = Date.now(); this.paint();
-      const tick = () => { const s = Math.floor((Date.now() - this.at) / 1000); this.msg(`듣고 있습니다 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); };
       tick(); clearInterval(this.clock); this.clock = setInterval(tick, 1000);
     },
     cancel() { if (this.rec) { this.rec.dropped = true; this.rec.stop(); } },
-    async send(b64, mime, hint, at) {
+    async send(b64, mime, text, at) {
       const cls = at || state.selectedClass, visibility = this.vis();
       try {
         const r = await apiPost('teacher_feedback', {
           className: cls, lessonId: state.lessonId, targetType: 'class', targetName: cls + '반', type: visibility === 'private' ? 'memo' : 'praise', visibility,
-          text: '', hint: hint || '', audioBase64: b64, audioMime: mime || 'audio/webm', names: state.rosters[cls] || [], p: voicePeriod()
+          text: text || '', audioBase64: b64, audioMime: mime || 'audio/webm', names: state.rosters[cls] || [], p: voicePeriod()
         });
-        if (r.pending) { SttLoop.noKey = !!r.noKey; this.msg(r.noKey ? '녹음은 남겼습니다. [설정]에 전사 키를 넣으면 글이 됩니다' : '녹음을 남겼습니다. 글은 잠시 뒤에 채워집니다'); if (!r.noKey) SttLoop.kick((r.wait || 5) + 1); }
+        if (r.pending) this.msg(LocalStt.ready ? '녹음을 남겼습니다. 글은 잠시 뒤에 채워집니다' : '녹음만 남겼습니다. [설정]에서 한국어 받아쓰기를 준비하면 글이 됩니다');
         else this.show(Object.assign({ className: cls, visibility }, r));
         return r;
       } catch (e) { this.msg('저장하지 못했습니다: ' + e.message, true); showToast('말한 것을 저장하지 못했습니다'); return null; }
@@ -128,7 +176,7 @@
         targetName: `${it.studentNo || ''} ${it.studentName || ''}`.trim(), pending: STT_PENDING(it.transcript), text: STT_PENDING(it.transcript) ? '' : it.transcript
       }));
       persistLocal();
-      if (state.voiceNotes.some(v => v.pending)) SttLoop.kick();
+      if (state.voiceNotes.some(v => v.pending) && !SttLoop.busy) SttLoop.kick();
       renderVoiceNotes(silent);
     }).catch(e => { voiceLoadErr = e.message; if (!silent) renderVoiceNotes(); }).finally(() => { voiceLoadBusy = false; });
   }
@@ -145,8 +193,8 @@
     bar.innerHTML = miss.length ? `<span>안 낸 ${byG ? '모둠' : '학생'}</span>` + miss.map(s => `<span class="missing-stu-chip">${escHtml(s)}</span>`).join('') : '<span>모두 냈습니다</span>';
     const card = (v, i) => `<div class="info-card sub-voice">
         <div class="sub-voice-h"><b>${escHtml(v.targetName || '이름 없음')}</b> <span>${escHtml((String(v.time || '').match(/(오[전후]\s*)?\d{1,2}:\d{2}/) || [''])[0])}${v.category && v.category !== '발표' ? ' · ' + escHtml(v.category) : ''}</span></div>
-        <p${v.pending ? ' class="wait"' : ''}>${escHtml(v.pending ? (SttLoop.noKey ? '전사 키가 없어 글로 바꾸지 못했습니다. 들을 수는 있습니다' : '글로 바꾸는 중') : v.text)}</p>
-        <div class="p-g"><button type="button" class="tool-btn" data-voice-play="${i}">듣기</button>${v.pending ? '' : `<button type="button" class="tool-btn" data-voice-redo="${i}">글로 다시</button>`}<button type="button" class="tool-btn" data-sub-fb-toggle="v${i}">피드백</button></div>
+        <p${v.pending ? ' class="wait"' : ''}>${escHtml(!v.pending ? v.text : v.remoteId === SttLoop.now ? '글로 바꾸는 중' : !LocalStt.ready ? '글로 바꾸려면 [설정]에서 한국어 받아쓰기를 준비해 주세요. 들을 수는 있습니다' : SttLoop.stuck ? '지금은 글로 바꾸지 못합니다. 들을 수는 있습니다' : '차례를 기다리는 중')}</p>
+        <div class="p-g"><button type="button" class="tool-btn" data-voice-play="${i}">듣기</button>${v.pending || !LocalStt.ready ? '' : `<button type="button" class="tool-btn" data-voice-redo="${i}">글로 다시</button>`}<button type="button" class="tool-btn" data-sub-fb-toggle="v${i}">피드백</button></div>
         <div class="submit-fb-inline" id="sub-fb-row-v${i}"><input class="tool-btn" id="sub-fb-inp-v${i}" style="flex:1;text-align:left;" placeholder="${escHtml(v.targetName)} 피드백" /><button type="button" class="tool-btn active" data-sub-fb-send="v${i}" data-sub-stu="${escHtml(v.targetName)}">전송</button></div>
       </div>`;
     const by = {}; notes.forEach((v, i) => { (by[voiceGroupNo(v)] = by[voiceGroupNo(v)] || []).push(card(v, i)); });
@@ -155,8 +203,10 @@
     bindSubmitFeedback(box);
     box.querySelectorAll('[data-voice-play]').forEach(b => b.addEventListener('click', () => playVoice(notes[b.dataset.voicePlay], b)));
     box.querySelectorAll('[data-voice-redo]').forEach(b => b.addEventListener('click', () => {
-      const v = notes[b.dataset.voiceRedo]; b.disabled = true; b.textContent = '바꾸는 중';
-      apiPost('voice_text', { kind: 'voice', id: v.remoteId, redo: true }).then(r => { if (r.text) { v.text = r.text; persistLocal(); } else showToast(r.noKey ? '[설정]에 전사 키를 넣어 주세요' : '지금은 한도가 찼습니다. 잠시 뒤에 다시 눌러 주세요'); }).catch(e => showToast('다시 바꾸지 못했습니다: ' + e.message)).finally(() => renderVoiceNotes());
+      const v = notes[b.dataset.voiceRedo];
+      if (SttLoop.busy) { showToast('다른 녹음을 바꾸고 있습니다. 끝나면 다시 눌러 주세요'); return; }
+      SttLoop.busy = true; b.disabled = true; b.textContent = '바꾸는 중';
+      SttLoop.one({ id: v.remoteId, kind: 'voice', fileId: v.fileId }, true).then(ok => { if (!ok) showToast('다시 바꾸지 못했습니다'); }).catch(e => showToast('다시 바꾸지 못했습니다: ' + e.message)).finally(() => { SttLoop.busy = false; renderVoiceNotes(); SttLoop.kick(1); });
     }));
     paintVoicePlay();
   }

@@ -16,7 +16,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261226-12">
+<link rel="stylesheet" href="css/app.css?v=20261226-13">
 </head>
 <body>
 <header id="topbar">
@@ -308,7 +308,7 @@
     </div>
   </div>
 </div>
-<!-- 설정 모달 (구분 탭 정리 + PIN 확인/복구 안내 + 전사 키) -->
+<!-- 설정 모달 (구분 탭 정리 + PIN 확인/복구 안내 + 받아쓰기) -->
 <div id="modal-settings" class="modal-backdrop">
   <div class="modal-box">
     <div class="modal-header">
@@ -351,12 +351,9 @@
           <input id="setting-api-token" type="password" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" class="code-preview" style="min-height:36px;" placeholder="Apps Script 스크립트 속성에 설정한 비밀 토큰" />
         </div>
         <div class="info-card" style="display:flex;flex-direction:column;gap:6px;">
-          <label for="setting-stt-key" style="font-weight:800;font-size:13px;">말을 글로 바꾸는 키 (Groq, 무료)</label>
-          <div id="stt-key-state" class="note"></div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <input id="setting-stt-key" type="password" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" class="tool-btn" style="flex:1;min-width:160px;text-align:left;" placeholder="gsk_ 로 시작하는 새 키" />
-            <button id="btn-stt-key-save" type="button" class="tool-btn">서버에 저장</button>
-          </div>
+          <div style="font-weight:800;font-size:13px;">한국어 받아쓰기 (말을 글로)</div>
+          <div id="stt-state" class="note"></div>
+          <div><button id="btn-stt-install" type="button" class="tool-btn" hidden>내려받기</button></div>
         </div>
       </div>
 
@@ -893,26 +890,26 @@
 </div>
 <div id="toast"></div>
 <script>window.__GAS_PARAMS__ = window.__GAS_PARAMS__ || {};</script>
-<script src="js/core.js?v=20261226-12"></script>
-<script src="js/widgets/groups.js?v=20261226-12"></script>
-<script src="js/widgets/attendance.js?v=20261226-12"></script>
-<script src="js/widgets/poll.js?v=20261226-12"></script>
-<script src="js/widgets/comm.js?v=20261226-12"></script>
-<script src="js/widgets/qr.js?v=20261226-12"></script>
-<script src="js/widgets/timer.js?v=20261226-12"></script>
-<script src="js/shell.js?v=20261226-12"></script>
-<script src="js/widgets/board.js?v=20261226-12"></script>
-<script src="js/widgets/voice.js?v=20261226-12"></script>
-<script src="js/widgets/camera.js?v=20261226-12"></script>
-<script src="js/widgets/screens.js?v=20261226-12"></script>
-<script src="js/widgets/student.js?v=20261226-12"></script>
-<script src="js/widgets/lesson.js?v=20261226-12"></script>
-<script src="js/widgets/join.js?v=20261226-12"></script>
-<script src="js/widgets/day.js?v=20261226-12"></script>
-<script src="js/boot.js?v=20261226-12"></script>
-<script src="js/widgets/notice.js?v=20261226-12"></script>
-<script src="js/widgets/settings.js?v=20261226-12"></script>
-<script src="js/widgets/remote.js?v=20261226-12"></script>
+<script src="js/core.js?v=20261226-13"></script>
+<script src="js/widgets/groups.js?v=20261226-13"></script>
+<script src="js/widgets/attendance.js?v=20261226-13"></script>
+<script src="js/widgets/poll.js?v=20261226-13"></script>
+<script src="js/widgets/comm.js?v=20261226-13"></script>
+<script src="js/widgets/qr.js?v=20261226-13"></script>
+<script src="js/widgets/timer.js?v=20261226-13"></script>
+<script src="js/shell.js?v=20261226-13"></script>
+<script src="js/widgets/board.js?v=20261226-13"></script>
+<script src="js/widgets/voice.js?v=20261226-13"></script>
+<script src="js/widgets/camera.js?v=20261226-13"></script>
+<script src="js/widgets/screens.js?v=20261226-13"></script>
+<script src="js/widgets/student.js?v=20261226-13"></script>
+<script src="js/widgets/lesson.js?v=20261226-13"></script>
+<script src="js/widgets/join.js?v=20261226-13"></script>
+<script src="js/widgets/day.js?v=20261226-13"></script>
+<script src="js/boot.js?v=20261226-13"></script>
+<script src="js/widgets/notice.js?v=20261226-13"></script>
+<script src="js/widgets/settings.js?v=20261226-13"></script>
+<script src="js/widgets/remote.js?v=20261226-13"></script>
 
 </body>
 </html>
