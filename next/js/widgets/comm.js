@@ -137,7 +137,8 @@
       anonymous: anon,
       time: new Date().toISOString(),
       fromKey,
-      toKey
+      toKey,
+      rec: TRIAL ? LessonNet.rec(state.selectedClass, { kind: 'comm', from: anon ? '익명' : fromStu, to: toStu === '선생님' ? [] : [toStu], text: msg }) : null
     });
     persistLocal();
     renderComm();
@@ -260,6 +261,7 @@
       d.innerHTML = `<span>${escHtml(text)}</span><button class="comm-msg-del" title="메시지 삭제">×</button>`;
       d.querySelector('.comm-msg-del').addEventListener('click', () => {
         const removed = state.commMessages.splice(i, 1)[0];
+        if (removed && removed.rec) LessonNet.unrec(String(removed.toKey).split('_')[0], removed.rec);
         if (removed && typeof removed === 'object' && state.commStats) {
           if (removed.fromKey && state.commStats[removed.fromKey]) {
             state.commStats[removed.fromKey].sent = Math.max(0, (state.commStats[removed.fromKey].sent || 0) - 1);

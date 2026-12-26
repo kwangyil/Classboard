@@ -106,13 +106,42 @@
       const absent = today ? roster.filter(s => state.attendanceMap[cls + '_' + s] === '결석').map(lessonStuNo) : [];
       return this.asTeacher('lesson_tidy', cls, { id: l.id, lesson: l, date: l.day.date, period: l.day.period, note: today ? (state.todayProgress || '') : '', absent, roster, done: !!done }).catch(() => {});
     },
+    // 칠판에서 생긴 기록(피드백, 소통)을 수업 시트의 학생기록으로 보낸다. 이 컴퓨터에 먼저 적어 두어 끊겨도 잃지 않는다.
+    recKey: 'cb_lessonrec_next',
+    rec(cls, x) {
+      if (!this.on() || !x.to.length) return null;
+      const item = Object.assign({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: lessonToday() }, x);
+      LessonStore.write(this.recKey, (LessonStore.read(this.recKey) || []).concat({ cls, item }));
+      this.flushRec();
+      return item;
+    },
+    unrec(cls, item) {
+      if (!item) return;
+      const q = LessonStore.read(this.recKey) || [], left = q.filter(x => x.item.id !== item.id);
+      if (left.length !== q.length && !this.recBusy) { LessonStore.write(this.recKey, left); return; } // 아직 안 보낸 것
+      LessonStore.write(this.recKey, q.concat({ cls, item: Object.assign({}, item, { del: true }) }));
+      this.flushRec();
+    },
+    async flushRec() {
+      if (this.recBusy || !this.on()) return;
+      const q = LessonStore.read(this.recKey) || []; if (!q.length) return;
+      const cls = q[0].cls, items = q.filter(x => x.cls === cls).slice(0, 50).map(x => x.item);
+      this.recBusy = true;
+      let ok = false;
+      try { await this.asTeacher('lesson_record', cls, { items }); ok = true; } catch (_) {}
+      if (ok) { const key = (x) => x.id + (x.del ? '_d' : ''), sent = items.map(key); LessonStore.write(this.recKey, (LessonStore.read(this.recKey) || []).filter(x => !sent.includes(key(x.item)))); }
+      this.recBusy = false;
+      clearTimeout(this.recT);
+      if ((LessonStore.read(this.recKey) || []).length) this.recT = setTimeout(() => this.flushRec(), ok ? 300 : 10000);
+    },
     // 시험판에서도 피드백과 고마워는 시험용 시트에 남긴다. 나머지 요청은 null을 돌려 예전처럼 막는다.
     route(action, d) {
       if (!this.on()) return null;
       if (action === 'teacher_feedback') {
         const all = getActiveRosterList(), g = Number((String(d.targetName).match(/\d+/) || [])[0]);
         const to = d.targetStudents || (d.targetType === 'group' ? all.filter(s => Number(state.groupAssignments[d.className + '_' + s]) === g) : all.includes(d.targetName) ? [d.targetName] : d.targetType === 'student' ? [] : all);
-        return this.asTeacher('lesson_feedback', d.className, { targetStudents: to, text: d.text });
+        this.rec(d.className, { kind: 'fb', from: '선생님', to, text: d.text });
+        return Promise.resolve({ ok: true });
       }
       if (action === 'student_comm_send') {
         const m = String(d.fromName).match(/^(\d+)\s+(.+)$/) || [];
@@ -550,6 +579,7 @@
       this.modal.addEventListener('click', (e) => this.onClick(e));
       window.addEventListener('storage', (e) => { if (/^cb_lesson/.test(e.key || '')) this.tick(); });
       setInterval(() => this.tick(), 1000);
+      setTimeout(() => LessonNet.flushRec(), 3000); // 지난번에 못 보낸 기록
       document.getElementById('btn-open-prep').addEventListener('click', () => window.open(`${location.pathname}?mode=prep`, '_blank', 'noopener'));
       this.tick();
     },
