@@ -77,12 +77,13 @@
           .apiBridgeGet(params);
         return;
       }
-      if (!state.gasUrl) return reject(new Error('Apps Script URL이 설정되지 않았습니다.'));
+      const srv = ClassJoin.key ? LESSON_SRV : state.gasUrl; // 수업 번호로 들어온 학생은 번호를 준 서버에 묻는다
+      if (!srv) return reject(new Error('Apps Script URL이 설정되지 않았습니다.'));
       if (!token) return reject(new Error('API 토큰이 설정되지 않았습니다. 설정에서 토큰을 입력해 주세요.'));
       const qs = new URLSearchParams();
       Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') qs.set(k, String(v)); });
-      const sep = state.gasUrl.includes('?') ? '&' : '?';
-      const fullUrl = state.gasUrl + sep + qs.toString();
+      const sep = srv.includes('?') ? '&' : '?';
+      const fullUrl = srv + sep + qs.toString();
       fetch(fullUrl, { method: 'GET', redirect: 'follow' })
         .then(async r => {
           const txt = await r.text();

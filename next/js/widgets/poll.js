@@ -37,10 +37,7 @@
         const qb = document.getElementById('poll-qr-box');
         if (qb && window.__pollRemoteActive) {
           qb.style.display = 'block';
-          const base = getAppBaseUrl(); const sep = base.includes('?') ? '&' : '?';
-          const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
-          const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
-          const pollQrUrl = `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}&mode=poll&pollId=${encodeURIComponent(state.remotePollId)}${gasParam}${tokenParam}`;
+          const pollQrUrl = studentQrUrl('poll', { pollId: state.remotePollId });
           const pImg = document.getElementById('poll-qr-img');
           if (pImg) pImg.dataset.rawUrl = pollQrUrl;
           renderQrLocal('poll-qr-img', pollQrUrl, 170);

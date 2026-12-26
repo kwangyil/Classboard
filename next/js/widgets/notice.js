@@ -1154,7 +1154,7 @@
     const url = (pImg && pImg.dataset.rawUrl) || '';
     if (!url) return;
     document.getElementById('qr-big-title').textContent = `실시간 원격 설문 QR (${state.remotePollId || ''})`;
-    document.getElementById('qr-big-url').textContent = formatQrDisplayUrl(url, false);
+    paintQrBigUrl(url, false);
     renderQrLocal('qr-big-img', url, 340);
     document.getElementById('qr-big-modal').classList.add('open');
   }
@@ -1169,12 +1169,9 @@
       .then(r => {
         const allowCode = String((r && r.allowCode) || '').trim();
         if (!allowCode) throw new Error('1회 허용권 코드를 받지 못했습니다.');
-        const base = getAppBaseUrl(); const sep = base.includes('?') ? '&' : '?';
-        const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
-        const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
-        const allowUrl = `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}&mode=poll&pollId=${encodeURIComponent(state.remotePollId)}&allowOnce=${encodeURIComponent(allowCode)}${gasParam}${tokenParam}`;
+        const allowUrl = studentQrUrl('poll', { pollId: state.remotePollId, allowOnce: allowCode });
         document.getElementById('qr-big-title').textContent = `한 번 더 허용 QR (서버 발급 1회권 · ${state.remotePollId})`;
-        document.getElementById('qr-big-url').textContent = formatQrDisplayUrl(allowUrl, false);
+        paintQrBigUrl(allowUrl, false);
         renderQrLocal('qr-big-img', allowUrl, 340);
         document.getElementById('qr-big-modal').classList.add('open');
         showToast('서버 1회 허용권 QR을 열었습니다. 해당 학생 기기로 스캔해 주세요.');
@@ -1339,7 +1336,7 @@
     const img = document.getElementById('voice-qr-img');
     const url = (img && img.dataset.rawUrl) || buildVoiceQrUrl();
     document.getElementById('qr-big-title').textContent = `학생 음성 제출 QR (${state.selectedClass}반)`;
-    document.getElementById('qr-big-url').textContent = formatQrDisplayUrl(url, false);
+    paintQrBigUrl(url, false);
     renderQrLocal('qr-big-img', url, 340);
     document.getElementById('qr-big-modal').classList.add('open');
   }
@@ -1419,12 +1416,16 @@
     }
     return url || '';
   }
+  function paintQrBigUrl(url, mask) {
+    const el = document.getElementById('qr-big-url');
+    if (ClassJoin.is(url)) el.innerHTML = ClassJoin.html(url); else el.textContent = formatQrDisplayUrl(url, mask);
+  }
   function openQrBigModal() {
     const qrUrlEl = document.getElementById('qr-url-text');
     const url = (qrUrlEl && (qrUrlEl.dataset.rawUrl || qrUrlEl.textContent)) || '';
     const title = document.getElementById('qr-title-label').textContent || 'QR';
     document.getElementById('qr-big-title').textContent = title;
-    document.getElementById('qr-big-url').textContent = formatQrDisplayUrl(url, state.qrMode === 'teacher');
+    paintQrBigUrl(url, state.qrMode === 'teacher');
     renderQrLocal('qr-big-img', url, 340);
     document.getElementById('qr-big-modal').classList.add('open');
   }

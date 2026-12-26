@@ -5,7 +5,7 @@
   const checkModeAndStart = () => {
     const mode = String(GAS_PARAMS.mode || '').toLowerCase();
     if (['student', 'poll', 'voice', 'cam', 'media', 'teacher', 'remote'].includes(mode)) {
-      initStudentMode(mode);
+      if (ClassJoin.needed(mode)) ClassJoin.start(mode, () => initStudentMode(mode)); else initStudentMode(mode);
     }
     if (mode === 'prep' && TRIAL) LessonPrep.init();
     if (mode === 'check' && TRIAL) LessonCheck.init();

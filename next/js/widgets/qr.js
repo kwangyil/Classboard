@@ -11,6 +11,7 @@
   function renderQrLocal(imgId, url, size) {
     const img = document.getElementById(imgId);
     if (!img) return;
+    if (!url) { delete __qrPending[imgId]; img.removeAttribute('src'); img.alt = '수업 번호를 받는 중'; return; }
     const draw = () => {
       if (typeof window.qrcode !== 'function') return false;
       try {
@@ -64,12 +65,8 @@
     if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
   }
   function buildVoiceQrUrl() {
-    const base = getAppBaseUrl();
-    const sep = base.includes('?') ? '&' : '?';
-    const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
-    const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
     // 학생용 음성 QR에는 전사 키(sttApiKey)나 리모컨 키(rpair/tauth)를 절대 포함하지 않는다.
-    return `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}&mode=voice${gasParam}${tokenParam}`;
+    return studentQrUrl('voice');
   }
   function renderVoiceQr() {
     const box = document.getElementById('voice-qr-box');
@@ -97,11 +94,7 @@
       title = '교사 리모컨 연결 QR (리모컨·피드백·전사)';
       url = buildTeacherUnifiedQrUrl('remote', typeof remoteHostCfg !== 'undefined' ? remoteHostCfg : null);
     } else {
-      const base = getAppBaseUrl();
-      const sep = base.includes('?') ? '&' : '?';
-      const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
-      const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
-      url = `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}&mode=student${gasParam}${tokenParam}`;
+      url = studentQrUrl('student');
     }
     document.getElementById('qr-title-label').textContent = title;
     const qrUrlEl = document.getElementById('qr-url-text');
@@ -111,6 +104,8 @@
       : (/[?&#]token=/i.test(url)
         ? '접속 주소 (인증 토큰 숨김 — QR 촬영 또는 [주소 복사] 사용)'
         : url);
+    if (ClassJoin.is(url)) qrUrlEl.innerHTML = ClassJoin.html(url);
+    else if (!url) ClassJoin.paintAll();
     renderQrLocal('qr-img', url, 176);
     renderVoiceQr();
   }

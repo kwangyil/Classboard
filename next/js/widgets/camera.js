@@ -212,11 +212,7 @@
       statusEl.textContent = '무선 연결 준비 중...';
       peerHost = new window.Peer(roomId);
       peerHost.on('open', (id) => {
-        const base = getAppBaseUrl();
-        const sep = base.includes('?') ? '&' : '?';
-        const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
-        const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
-        camPeerUrl = `${base}${sep}mode=cam&peer=${encodeURIComponent(id)}&cls=${encodeURIComponent(state.selectedClass)}${gasParam}${tokenParam}`;
+        camPeerUrl = studentQrUrl('cam', { peer: id });
         statusEl.textContent = '무선 대기 중 — 휴대폰으로 아래 QR을 찍어 연결하세요.';
         renderQrLocal('cam-peer-qr', camPeerUrl, 120);
           if (activeRemoteConn && activeRemoteConn.open) { try { activeRemoteConn.send({ type: 'cam_ready', camPeerId: id }); } catch (_) {} }

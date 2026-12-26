@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261226-3">
+<link rel="stylesheet" href="css/app.css?v=20261226-4">
 </head>
 <body>
 <header id="topbar">
@@ -836,6 +836,17 @@
     <div class="modal-body" id="lesson-view-body"></div>
   </div>
 </div>
+<!-- 수업 번호로 접속(학생) -->
+<div id="join-root" hidden>
+  <form id="join-form" autocomplete="off" novalidate>
+    <h1>수업 접속</h1>
+    <label for="join-code">수업 번호</label>
+    <input id="join-code" class="stu-field" inputmode="numeric" maxlength="7" placeholder="칠판에 있는 여섯 자리" />
+    <div class="join-row"><div><label for="join-no">학번</label><input id="join-no" class="stu-field" inputmode="numeric" placeholder="예: 2801" /></div><div><label for="join-name">이름</label><input id="join-name" class="stu-field" autocorrect="off" spellcheck="false" /></div></div>
+    <button type="submit" class="stu-btn">들어가기</button>
+    <p id="join-msg" role="status"></p>
+  </form>
+</div>
 <!-- QR 크게 보기 모달 -->
 <div id="qr-big-modal" class="modal-backdrop">
   <div class="modal-box">
@@ -891,24 +902,25 @@
 </div>
 <div id="toast"></div>
 <script>window.__GAS_PARAMS__ = window.__GAS_PARAMS__ || {};</script>
-<script src="js/core.js?v=20261226-3"></script>
-<script src="js/widgets/groups.js?v=20261226-3"></script>
-<script src="js/widgets/attendance.js?v=20261226-3"></script>
-<script src="js/widgets/poll.js?v=20261226-3"></script>
-<script src="js/widgets/comm.js?v=20261226-3"></script>
-<script src="js/widgets/qr.js?v=20261226-3"></script>
-<script src="js/widgets/timer.js?v=20261226-3"></script>
-<script src="js/shell.js?v=20261226-3"></script>
-<script src="js/widgets/board.js?v=20261226-3"></script>
-<script src="js/widgets/voice.js?v=20261226-3"></script>
-<script src="js/widgets/camera.js?v=20261226-3"></script>
-<script src="js/widgets/screens.js?v=20261226-3"></script>
-<script src="js/widgets/student.js?v=20261226-3"></script>
-<script src="js/widgets/lesson.js?v=20261226-3"></script>
-<script src="js/boot.js?v=20261226-3"></script>
-<script src="js/widgets/notice.js?v=20261226-3"></script>
-<script src="js/widgets/settings.js?v=20261226-3"></script>
-<script src="js/widgets/remote.js?v=20261226-3"></script>
+<script src="js/core.js?v=20261226-4"></script>
+<script src="js/widgets/groups.js?v=20261226-4"></script>
+<script src="js/widgets/attendance.js?v=20261226-4"></script>
+<script src="js/widgets/poll.js?v=20261226-4"></script>
+<script src="js/widgets/comm.js?v=20261226-4"></script>
+<script src="js/widgets/qr.js?v=20261226-4"></script>
+<script src="js/widgets/timer.js?v=20261226-4"></script>
+<script src="js/shell.js?v=20261226-4"></script>
+<script src="js/widgets/board.js?v=20261226-4"></script>
+<script src="js/widgets/voice.js?v=20261226-4"></script>
+<script src="js/widgets/camera.js?v=20261226-4"></script>
+<script src="js/widgets/screens.js?v=20261226-4"></script>
+<script src="js/widgets/student.js?v=20261226-4"></script>
+<script src="js/widgets/lesson.js?v=20261226-4"></script>
+<script src="js/widgets/join.js?v=20261226-4"></script>
+<script src="js/boot.js?v=20261226-4"></script>
+<script src="js/widgets/notice.js?v=20261226-4"></script>
+<script src="js/widgets/settings.js?v=20261226-4"></script>
+<script src="js/widgets/remote.js?v=20261226-4"></script>
 
 </body>
 </html>

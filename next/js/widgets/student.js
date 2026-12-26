@@ -161,7 +161,7 @@
       document.getElementById('btn-stu-me-change').addEventListener('click', () => {
         if (svSending || (svRec && svRec.state === 'recording')) { setMobMsg('sv-msg', '녹음이나 전송이 끝난 뒤에 바꿔 주세요.', true); return; }
         try { sessionStorage.removeItem(STU_ME_KEY); } catch (_) {}
-        LessonNet.leave(LessonStudent.cls, LessonStudent.me);
+        const left = LessonNet.leave(LessonStudent.cls, LessonStudent.me);
         // 앞 학생이 고른 사진·메모·녹음·글이 다음 학생 이름으로 나가지 않게 모두 비운다.
         document.getElementById('btn-stu-reset').click();
         document.getElementById('btn-sv-reset').click();
@@ -169,6 +169,7 @@
         document.querySelectorAll('.stu-preset-chip.active').forEach(b => b.classList.remove('active'));
         ['stu-submit-msg', 'sv-msg', 'scomm-msg', 'sq-msg'].forEach(id => setMobMsg(id, '', false));
         applyStudentMe('', '');
+        if (ClassJoin.key) { left.then(() => ClassJoin.out()); return; } // 다음 학생은 다른 반일 수 있어 접속부터 다시 한다
         document.getElementById('stu-me-no').focus();
       });
     }
