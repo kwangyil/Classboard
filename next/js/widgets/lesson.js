@@ -237,6 +237,8 @@
 질문: 글쓴이의 주장을 한 문장으로 쓰세요.
 질문: 주장을 뒷받침하는 근거를 두 가지 찾아 쓰세요.
 쪽지: 주장은 글쓴이가 읽는 이에게 받아들이게 하려는 생각이고, 근거는 그 까닭입니다. (가)의 마지막 문장과 (라)의 첫 문장을 견주어 보세요.
+힌트: 글쓴이가 우리에게 하라고 하는 게 뭐야?
+힌트: '왜?'라고 물었을 때 답이 되는 문장을 찾아봐.
 활동: 비유의 효과 살피기
 질문: (나)에서 '체로 모래를 거르는 것'은 무엇을 빗댄 말인가요?
 질문: 이 비유를 쓰지 않았다면 글이 어떻게 달라졌을지 쓰세요.
@@ -310,27 +312,28 @@
 쪽지: 정답 ④. '고르는 일'(나)과 '까닭을 적는 일'(다)이 모두 들어 있습니다.`
   };
 
-  // 줄 맨 앞의 말(제목·지문·활동·질문·보기·쪽지)로 나눈다. 다음 말이 나올 때까지는 이어지는 내용이다.
+  // 줄 맨 앞의 말(제목·지문·활동·질문·보기·쪽지·힌트)로 나눈다. 힌트는 선생님만 보며 학생 기기로 보내지 않는다. 다음 말이 나올 때까지는 이어지는 내용이다.
   function parseLessonText(src) {
     const out = { title: '', passage: '', parts: [] };
     let put = null;
     const add = (obj, k, txt) => { obj[k] = txt; put = (more) => { obj[k] += '\n' + more; }; };
     String(src || '').split(/\r?\n/).forEach(line => {
-      const m = line.match(/^\s*(제목|지문|활동|문제|질문|보기|쪽지)\s*[:：]\s*(.*)$/);
+      const m = line.match(/^\s*(제목|지문|활동|문제|질문|보기|쪽지|힌트)\s*[:：]\s*(.*)$/);
       if (!m) { if (put && (line.trim() || out.parts.length || out.passage)) put(line); return; }
       const [, tag, txt] = m;
       const part = out.parts[out.parts.length - 1], q = part && part.qs[part.qs.length - 1];
       if (tag === '제목') add(out, 'title', txt);
-      else if (tag === '활동' || tag === '문제') { const p = { title: '', passage: '', qs: [], note: '' }; out.parts.push(p); add(p, 'title', txt); }
+      else if (tag === '활동' || tag === '문제') { const p = { title: '', passage: '', qs: [], note: '', hints: [] }; out.parts.push(p); add(p, 'title', txt); }
       else if (tag === '지문') add(part || out, 'passage', txt);
       else if (!part) put = null;
       else if (tag === '질문') { const nq = { text: '', opts: [] }; part.qs.push(nq); add(nq, 'text', txt); }
       else if (tag === '보기') { if (!q) { put = null; return; } const i = q.opts.push(txt) - 1; put = (more) => { q.opts[i] += '\n' + more; }; }
+      else if (tag === '힌트') { const i = part.hints.push(txt) - 1; put = (more) => { part.hints[i] += '\n' + more; }; }
       else add(part, 'note', txt);
     });
     const tr = (o, ...ks) => ks.forEach(k => { o[k] = o[k].trim(); });
     tr(out, 'title', 'passage');
-    out.parts.forEach(p => { tr(p, 'title', 'passage', 'note'); p.qs.forEach(q => { tr(q, 'text'); q.opts = q.opts.map(x => x.trim()).filter(Boolean); }); });
+    out.parts.forEach(p => { tr(p, 'title', 'passage', 'note'); p.hints = p.hints.map(x => x.trim()).filter(Boolean); p.qs.forEach(q => { tr(q, 'text'); q.opts = q.opts.map(x => x.trim()).filter(Boolean); }); });
     return out;
   }
   const lessonType = (p) => p.parts.length && p.parts.every(x => x.qs.length && x.qs.every(q => q.opts.length)) ? 'choice' : 'activity';
@@ -357,6 +360,8 @@
   const lvBtn = (label, attrs) => `<button type="button" class="tool-btn lv-show" ${attrs}>${label}</button>`;
   function lessonPick(q, v) { return q.opts.length && v ? `${CIRCLED[v - 1] || v} ${q.opts[v - 1] || ''}` : v; }
   // o.tools: 폰에서만 [과정]과 [칠판에 띄우기]를 붙인다. o.only: 칠판에 띄운 활동 하나만
+  // 선생님만 보는 힌트. 폰 확인 화면과 준비 화면에만 쓰고, 칠판과 학생 화면에는 넣지 않는다.
+  const lessonHints = (p) => (p.hints || []).length ? `<div class="lv-hints"><b>건넬 힌트</b><ul>${p.hints.map(x => `<li>${lessonNl(x)}</li>`).join('')}</ul></div>` : '';
   function lessonStuHtml(l, w, no, o) {
     const v = (k) => (w.v[k] || '').trim(), t = o && o.tools, big = o && o.only != null, line = (n, x, k) => big && !x ? '' : lvLine(n, x, k), h = (k) => t ? k : '';
     const show = (i) => t ? lvBtn('칠판에 띄우기', `data-show="stu" data-no="${no}" data-i="${i}"`) : '';
@@ -364,7 +369,7 @@
       const k = `${i}.${j}`, n = p.qs.length > 1 ? `${j + 1}. ` : '';
       const why = q.opts.map((_, x) => [`${k}.r${x + 1}`, CIRCLED[x]]).concat([[k + '.ev', '근거']]).filter(x => v(x[0]));
       return `<p class="lv-q">${n}${lessonNl(q.text)}</p>${line('내 답', lessonPick(q, v(k + '.mine')), h(k + '.mine'))}${why.map(x => lvLine(`까닭 ${x[1]}`, v(x[0]), h(x[0]))).join('')}${line('모둠 토의', v(k + '.talk'), h(k + '.talk'))}`;
-    }).join('')}</section>`;
+    }).join('')}${o && o.hints ? lessonHints(p) : ''}</section>`;
     const sum = `<section><header><h4>친구들을 만난 뒤 내 정리</h4>${show(-1)}</header>${lvLine('내 정리', v('sum'), h('sum'))}</section>`;
     if (o && o.only != null) return o.only < 0 ? sum : part(l.parts[o.only], o.only);
     return l.parts.map(part).join('') + sum;
@@ -377,7 +382,7 @@
     return list.map(i => `<section><header><h4>${escHtml(lessonPart(l, i))}</h4>${o && o.tools ? lvBtn('칠판에 띄우기', `data-show="grp" data-g="${g}" data-i="${i}"`) : ''}</header>${l.parts[i].qs.map((q, j) => `<p class="lv-q">${l.parts[i].qs.length > 1 ? `${j + 1}. ` : ''}${lessonNl(q.text)}</p>${(() => {
       const row = mem.map(m => [escHtml(String(m[0]).replace(/^\d+\s*/, '')), (m[1].v[`${i}.${j}.talk`] || '').trim()]), wrote = row.filter(x => x[1]), none = row.filter(x => !x[1]).map(x => x[0]);
       return wrote.map((x, n) => lvLine(o && o.hide ? `학생 ${n + 1}` : x[0], x[1])).join('') + (o && o.only != null ? (wrote.length ? '' : '<p class="lv-none">아직 쓴 글이 없습니다.</p>') : none.length ? `<p class="lv-q">아직 안 씀: ${none.join(', ')}</p>` : '');
-    })()}`).join('')}</section>`).join('');
+    })()}`).join('')}${o && o.hints ? lessonHints(l.parts[i]) : ''}</section>`).join('');
   }
   // 칠판에 띄운 글. 이름은 [이름 보이기]를 눌러야 나온다.
   function lessonShowHtml(l, show, workOf, all, hide) {
@@ -769,8 +774,8 @@
       let v = '<p class="lv-none">모둠이나 학생을 누르면 쓴 글이 여기에 나옵니다.</p>';
       if (l && this.sel) {
         const key = this.sel.slice(1), all = l.roster || Object.keys(l.groups), back = '<button type="button" class="tool-btn ck-back" data-ck="back">목록</button>';
-        if (this.sel[0] === 'g') v = `<div class="ck-head">${back}<h3>${key}모둠 토의</h3></div>${lessonGrpHtml(l, all.filter(s => String(l.groups[s]) === key).map(s => [s, this.work(lessonStuNo(s))]), d.live.notes[key] || [], key, { tools: true })}`;
-        else { const w = this.work(key); v = `<div class="ck-head">${back}<h3>${escHtml(all.find(s => lessonStuNo(s) === key) || key)}</h3><small>${w.at ? `${lessonAgo(w.at)} 씀` : ''}</small></div>${lessonStuHtml(l, w, key, { tools: true })}`; }
+        if (this.sel[0] === 'g') v = `<div class="ck-head">${back}<h3>${key}모둠 토의</h3></div>${lessonGrpHtml(l, all.filter(s => String(l.groups[s]) === key).map(s => [s, this.work(lessonStuNo(s))]), d.live.notes[key] || [], key, { tools: true, hints: true })}`;
+        else { const w = this.work(key); v = `<div class="ck-head">${back}<h3>${escHtml(all.find(s => lessonStuNo(s) === key) || key)}</h3><small>${w.at ? `${lessonAgo(w.at)} 씀` : ''}</small></div>${lessonStuHtml(l, w, key, { tools: true, hints: true })}`; }
       }
       this.root.classList.toggle('ck-open', !!this.sel);
       const vs = JSON.stringify([v, this.hist]);
@@ -852,7 +857,7 @@
       const p = parseLessonText(this.src.value), bad = lessonProblem(p);
       document.getElementById('pr-count').textContent = (bad || lessonCount(p)) + (this.dirty() ? ' · 저장 안 함' : '');
       document.getElementById('btn-pr-save').disabled = !this.dirty() || !p.title;
-      document.getElementById('pr-view').innerHTML = `<h3>${escHtml(p.title || '제목')}</h3>${p.passage ? `<div class="ls-text">${lessonNl(p.passage)}</div>` : ''}${p.parts.map((x, i) => `<section><h4>${lessonType(p) === 'choice' ? '' : `활동 ${i + 1}. `}${escHtml(x.title)}</h4>${x.passage ? `<div class="ls-text">${lessonNl(x.passage)}</div>` : ''}${x.qs.map((q, j) => `<p>${x.qs.length > 1 ? `${j + 1}. ` : ''}${lessonNl(q.text)}</p>${q.opts.length ? `<ul>${q.opts.map((o, n) => `<li>${CIRCLED[n] || ''} ${lessonNl(o)}</li>`).join('')}</ul>` : ''}`).join('')}<div class="ls-note ${x.note ? '' : 'wait'}"><b>쪽지</b><p>${x.note ? lessonNl(x.note) : '없음'}</p></div></section>`).join('')}`;
+      document.getElementById('pr-view').innerHTML = `<h3>${escHtml(p.title || '제목')}</h3>${p.passage ? `<div class="ls-text">${lessonNl(p.passage)}</div>` : ''}${p.parts.map((x, i) => `<section><h4>${lessonType(p) === 'choice' ? '' : `활동 ${i + 1}. `}${escHtml(x.title)}</h4>${x.passage ? `<div class="ls-text">${lessonNl(x.passage)}</div>` : ''}${x.qs.map((q, j) => `<p>${x.qs.length > 1 ? `${j + 1}. ` : ''}${lessonNl(q.text)}</p>${q.opts.length ? `<ul>${q.opts.map((o, n) => `<li>${CIRCLED[n] || ''} ${lessonNl(o)}</li>`).join('')}</ul>` : ''}`).join('')}<div class="ls-note ${x.note ? '' : 'wait'}"><b>쪽지</b><p>${x.note ? lessonNl(x.note) : '없음'}</p></div>${lessonHints(x)}</section>`).join('')}`;
     },
     // 친구 만나기용 종이: 답이나 쪽지는 넣지 않는다. 모둠마다 맡은 활동이 달라서 모든 활동 칸을 둔다.
     print() {
@@ -876,7 +881,7 @@
         if (!this.leave()) return;
         const c = b.dataset.type === 'choice';
         this.id = ''; this.saved = '';
-        this.src.value = '제목: \n지문: \n' + Array.from({ length: 6 }, (_, i) => c ? `활동: ${i + 1}번\n질문: \n보기: \n보기: \n보기: \n보기: \n보기: \n쪽지: ` : '활동: \n질문: \n쪽지: ').join('\n');
+        this.src.value = '제목: \n지문: \n' + Array.from({ length: 6 }, (_, i) => c ? `활동: ${i + 1}번\n질문: \n보기: \n보기: \n보기: \n보기: \n보기: \n쪽지: \n힌트: ` : '활동: \n질문: \n쪽지: \n힌트: ').join('\n');
         this.list(); this.show(); this.src.focus(); this.src.setSelectionRange(4, 4);
       }
       else if (act === 'print') this.print();
