@@ -529,3 +529,12 @@ body:has(#prep-root:not([hidden]))>#lesson-print{display:block!important;color:#
 .qr-pane:has(.join-no) .join-no b{font-size:clamp(28px,9cqw,60px)}
 .qr-pane:has(.join-no) .join-url{font-size:15px}
 }
+
+/* 시간표 */
+#day-pill{border:0;cursor:pointer;color:var(--mute)}
+#day-pill.hand{background:var(--warn);color:var(--ink)}
+#day-pop{position:fixed;z-index:9500;width:min(320px,calc(100vw - 16px));background:var(--paper);border-radius:14px;box-shadow:var(--pop);padding:14px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+#day-pop p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+#day-pop .tool-btn{justify-content:flex-start;gap:14px;width:100%;height:auto;min-height:46px;text-align:left}
+#day-pop .tool-btn.go{justify-content:center;margin-top:4px}
+#day-pop small{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

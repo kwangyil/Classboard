@@ -110,7 +110,7 @@
     recKey: 'cb_lessonrec_next',
     rec(cls, x) {
       if (!this.on() || !x.to.length) return null;
-      const item = Object.assign({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: lessonToday() }, x);
+      const item = Object.assign({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: lessonToday(), p: (LessonDay.lesson() || {}).p || '' }, x);
       LessonStore.write(this.recKey, (LessonStore.read(this.recKey) || []).concat({ cls, item }));
       this.flushRec();
       return item;
@@ -140,12 +140,16 @@
       if (action === 'teacher_feedback') {
         const all = getActiveRosterList(), g = Number((String(d.targetName).match(/\d+/) || [])[0]);
         const to = d.targetStudents || (d.targetType === 'group' ? all.filter(s => Number(state.groupAssignments[d.className + '_' + s]) === g) : all.includes(d.targetName) ? [d.targetName] : d.targetType === 'student' ? [] : all);
-        this.rec(d.className, { kind: 'fb', from: '선생님', to, text: d.text });
+        this.rec(d.className, { kind: d.visibility === 'private' ? 'memo' : 'fb', from: '선생님', to, text: d.text });
         return Promise.resolve({ ok: true });
       }
       if (action === 'student_comm_send') {
         const m = String(d.fromName).match(/^(\d+)\s+(.+)$/) || [];
         return this.call('lesson_thanks', { className: d.className, no: m[1], name: m[2], dev: this.dev(), to: d.toName, text: d.text });
+      }
+      if (action === 'student_question_send') {
+        const m = String(d.fromName).match(/^(\d+)\s+(.+)$/) || [];
+        return this.call('lesson_ask', { className: d.className, no: m[1], name: m[2], dev: this.dev(), text: d.question });
       }
       return null;
     },

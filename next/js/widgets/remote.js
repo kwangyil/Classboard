@@ -885,3 +885,4 @@
   applyPinLock();
   startRemoteHost(false);
   LessonBoard.init();
+  if (TRIAL && !GAS_PARAMS.mode) { LessonDay.init(); LessonLog.init(); }
