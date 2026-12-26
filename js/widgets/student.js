@@ -300,6 +300,7 @@
                 } catch (_) {}
               }
               markPollVoted(pid, choices);
+              mobilePollBusy = false; // 풀지 않으면 그 뒤 새 활동지가 와도 화면이 넘어가지 않는다
               setPollButtonsLocked(true);
               if (multiBtn) multiBtn.style.display = 'none';
               document.getElementById('stu-poll-id-wrap').style.display = 'none';
