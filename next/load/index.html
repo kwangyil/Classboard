@@ -75,7 +75,7 @@ async function student(st, i) {
 }
 async function put(st, u) {                                       // 실패하면 실제 화면처럼 6초 뒤에 다시 보낸다
   for (let c = 0; u.dirty && c < 12; c++) {
-    try { const r = await call(st, 'lesson_put', { token: u.key, id: st.id, ...u.me, n: u.n, v: u.v }); u.n = r.n; u.dirty = false; if (r.v) Object.keys(r.v).forEach(x => { if (!u.v[x]) u.v[x] = r.v[x]; }); }
+    try { const r = await call(st, 'lesson_put', { token: u.key, id: st.id, ...u.me, n: u.n, v: u.v }); u.n = r.n; u.puts = (u.puts || 0) + 1; u.dirty = false; if (r.v) Object.keys(r.v).forEach(x => { if (!u.v[x]) u.v[x] = r.v[x]; }); }
     catch (_) { u.retry = (u.retry || 0) + 1; await sleep(6000); }
   }
 }
@@ -96,12 +96,12 @@ async function run(n, min, pin) {
   st.t1 = performance.now();
   $('phase').textContent = '남은 글을 마저 보내고 맞춰 보는 중'; $('stop').hidden = true; await all;
   // 쓴 글이 모두 남았는지 본다: 학생이 다시 열었을 때(활동지), 시트에 적힌 줄(쓴 과정)
-  st.quiet = true; st.lost = []; st.unk = []; st.sheet = { ok: 0, bad: 0, unk: 0 };
+  st.quiet = true; st.lost = []; st.unk = []; st.sheet = { ok: 0, bad: 0, unk: 0, puts: 0, rows: 0 };
   const todo = st.stu.filter(u => u && Object.keys(u.v).length);
   await Promise.all([0, 1, 2, 3].map(async () => { for (let u; (u = todo.shift());) {
     const same = (g) => Object.keys(u.v).every(k => g(k) === u.v[k]);
     try { const w = (await tryHard(() => call(st, 'lesson_get', Object.assign({ token: u.key }, u.me)))).work; if (!w || !same(k => w.v[k])) st.lost.push(u.me.no); } catch (_) { st.unk.push(u.me.no); }
-    try { const h = (await tryHard(() => teacher(st, 'lesson_hist', { id: st.id, no: u.me.no }))).hist; st.sheet[same(k => ((h[k] || []).slice(-1)[0] || [])[2]) ? 'ok' : 'bad']++; } catch (_) { st.sheet.unk++; }
+    try { const r = await tryHard(() => teacher(st, 'lesson_hist', { id: st.id, no: u.me.no })), h = r.hist; if (r.rows != null) { st.sheet.puts += u.puts || 0; st.sheet.rows += Math.min(r.rows, u.puts || 0); } st.sheet[same(k => ((h[k] || []).slice(-1)[0] || [])[2]) ? 'ok' : 'bad']++; } catch (_) { st.sheet.unk++; }
   } }));
   return st;
 }
@@ -117,13 +117,13 @@ function report(st) {
   fail.forEach(r => { const k = (NAMES[r.a] || r.a) + ': ' + r.e; errs[k] = (errs[k] || 0) + 1; });
   const rows = Object.keys(NAMES).map(a => { const x = st.rows.filter(r => r.a === a), t = x.filter(r => !r.e).map(r => r.t).sort((p, q) => p - q); return x.length && [NAMES[a], x.length, x.length - t.length, t.length ? sec(pct(t, .5)) : '-', t.length ? sec(pct(t, .95)) : '-', t.length ? sec(t[t.length - 1]) : '-']; }).filter(Boolean);
   const puts = st.rows.filter(r => r.a === 'lesson_put' && !r.e).length, checked = st.stu.filter(u => u && Object.keys(u.v).length).length;
-  const head = st.lost.length || st.sheet.bad ? '사라진 글이 있습니다' : !puts ? '저장된 글이 없어 판단할 수 없습니다' : st.unk.length ? '일부 학생의 글을 확인하지 못했습니다' : '쓴 글은 모두 남았습니다';
+  const gone = st.sheet.puts - st.sheet.rows, head = st.lost.length || st.sheet.bad || gone ? '사라진 글이 있습니다' : !puts ? '저장된 글이 없어 판단할 수 없습니다' : st.unk.length ? '일부 학생의 글을 확인하지 못했습니다' : '쓴 글은 모두 남았습니다';
   const li = [`학생 ${st.n}명 가운데 ${inn}명 접속, 시험 시간 ${Math.round((st.t1 - st.t0) / 1000)}초`, `글 저장 ${puts}번 성공, 전체 요청 ${st.rows.length}번 가운데 ${fail.length}번 실패(${(fail.length / Math.max(1, st.rows.length) * 100).toFixed(1)}%)`,
-    `다시 열어 본 글: ${checked}명 가운데 ${checked - st.lost.length - st.unk.length}명 그대로, ${st.lost.length}명 다름, ${st.unk.length}명 확인 못 함`, `시트에 적힌 글: ${st.sheet.ok}명 그대로, ${st.sheet.bad}명 다름, ${st.sheet.unk}명 확인 못 함`, `한꺼번에 답을 기다린 요청: 가장 많을 때 ${st.peak}개`];
+    `다시 열어 본 글: ${checked}명 가운데 ${checked - st.lost.length - st.unk.length}명 그대로, ${st.lost.length}명 다름, ${st.unk.length}명 확인 못 함`, `시트에 적힌 글: ${st.sheet.ok}명 그대로, ${st.sheet.bad}명 다름, ${st.sheet.unk}명 확인 못 함`, `시트에 남은 저장: ${st.sheet.puts}번 가운데 ${st.sheet.rows}번`, `한꺼번에 답을 기다린 요청: 가장 많을 때 ${st.peak}개`];
   if (st.nocheck) li.push('교사 코드가 등록돼 있지 않아 선생님 폰과 시트는 확인하지 못함');
   if (st.hid) li.push('시험하는 동안 화면이 가려진 적이 있어 결과가 정확하지 않을 수 있음');
   const E = Object.entries(errs).sort((a, b) => b[1] - a[1]);
-  $('res').innerHTML = `<h2 class="${st.lost.length || st.sheet.bad ? 'bad' : ''}">${head}</h2><ul>${li.map(x => `<li>${esc(x)}</li>`).join('')}</ul><h2 style="margin-top:20px">걸린 시간</h2><table><tr><th>요청</th><th>횟수</th><th>실패</th><th>보통</th><th>느린 5%</th><th>최대</th></tr>${rows.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>${E.length ? `<h2 style="margin-top:20px">실패한 까닭</h2><ul>${E.slice(0, 8).map(x => `<li>${esc(x[0])} (${x[1]}번)</li>`).join('')}</ul>` : ''}<button class="sub" id="copy" type="button">결과 복사하기</button>`;
+  $('res').innerHTML = `<h2 class="${st.lost.length || st.sheet.bad || gone ? 'bad' : ''}">${head}</h2><ul>${li.map(x => `<li>${esc(x)}</li>`).join('')}</ul><h2 style="margin-top:20px">걸린 시간</h2><table><tr><th>요청</th><th>횟수</th><th>실패</th><th>보통</th><th>느린 5%</th><th>최대</th></tr>${rows.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>${E.length ? `<h2 style="margin-top:20px">실패한 까닭</h2><ul>${E.slice(0, 8).map(x => `<li>${esc(x[0])} (${x[1]}번)</li>`).join('')}</ul>` : ''}<button class="sub" id="copy" type="button">결과 복사하기</button>`;
   $('res').hidden = false;
   const text = [head, ...li, ...rows.map(r => `${r[0]}: ${r[1]}번, 실패 ${r[2]}, 보통 ${r[3]}, 느린 5% ${r[4]}, 최대 ${r[5]}`), ...E.map(x => `${x[0]} (${x[1]}번)`)].join('\n');
   $('copy').onclick = async () => { try { await navigator.clipboard.writeText(text); $('copy').textContent = '복사했습니다'; } catch (_) { $('copy').textContent = '복사하지 못했습니다. 화면을 찍어 주세요'; } };
