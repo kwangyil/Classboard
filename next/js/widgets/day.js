@@ -5,7 +5,7 @@
   //   수업 시간이거나 선생님이 직접 고른 때만 적는다. 미리 준비하는 것은 적지 않는다.
   const LessonDay = {
     tt: null, hand: null, live: null, applied: '', busy: false, tried: 0,
-    TKEY: 'cb_timetable_next', HKEY: 'cb_dayhand_next',
+    TKEY: 'cb_timetable' + SFX, HKEY: 'cb_dayhand' + SFX,
     init() {
       this.tt = LessonStore.read(this.TKEY);
       this.hand = LessonStore.read(this.HKEY);
@@ -106,7 +106,7 @@
   };
 
   const LessonLog = {
-    QKEY: 'cb_lessonlog_next', BKEY: 'cb_lessonbase_next', DKEY: 'cb_lessonday_next', last: {}, okAt: '', sending: false, T: null,
+    QKEY: 'cb_lessonlog' + SFX, BKEY: 'cb_lessonbase' + SFX, DKEY: 'cb_lessonday' + SFX, last: {}, okAt: '', sending: false, T: null,
     init() { setInterval(() => this.look(), 5000); window.addEventListener('pagehide', () => { this.look(); this.flush(true); }); this.T = setTimeout(() => this.flush(), 4000); },
     stage(cls, stu) { return Number(state.studentStage[cls + '_' + stu]) || 0; },
     mine(cls) { return { st: Object.fromEntries(getRosterList().map(s => [s, this.stage(cls, s)]).filter(x => x[1])), pick: (state.pickedList || []).length, poll: (state.pollVotes || []).length, fb: state.feedbacks.filter(f => f.className === cls).length, comm: (state.commMessages || []).length }; },

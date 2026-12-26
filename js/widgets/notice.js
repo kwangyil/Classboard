@@ -123,6 +123,10 @@
         persistLocal();
       });
     }
+    win.querySelectorAll('[data-notice-fs]').forEach(b => b.addEventListener('click', () => {
+      fontRange.value = String(Number(fontRange.value) + Number(b.dataset.noticeFs));
+      fontRange.dispatchEvent(new Event('input'));
+    }));
     if (tplSel) {
       tplSel.addEventListener('change', () => {
         const v = tplSel.value;
@@ -196,31 +200,16 @@
     sec.className = 'widget notice-widget';
     sec.dataset.wname = item.title || '수업 안내';
     sec.dataset.noticeId = item.id;
-    sec.innerHTML = `
-      <div class="w-float-bar">
-        <div class="w-pill w-pill-drag"><span>⋮⋮</span><span class="notice-title-lbl">${escHtml(item.title || '안내')}</span></div>
-        <div class="w-pill-group">
-          <button class="w-pill w-pill-tools" title="도구 서랍">도구</button>
-        <button class="w-act-pill w-menu-btn" title="위젯 메뉴 (순서·잠금·접기·투명도)">⋮</button>
-          <button class="w-act-pill w-pin-btn" title="위치 고정"></button>
-          <button class="w-act-pill w-min-btn" title="접기">–</button>
-          <button class="w-act-pill w-max-btn">⛶</button>
-          <button class="w-act-pill w-close-btn">×</button>
-        </div>
-      </div>
-      <div class="w-drawer">
-        <select class="tool-btn notice-tpl-select" title="양식 선택"></select>
-        <button class="tool-btn notice-tpl-save" title="현재 내용을 내 양식으로 저장">내양식</button>
-        <button class="tool-btn notice-tpl-del" title="선택한 내 양식 삭제">양식삭제</button>
-        <span class="w-opacity-wrap" title="글자 크기">글씨<input type="range" class="notice-font-range" min="12" max="36" value="${item.fontSize || 16}" /><span class="notice-font-val" style="min-width:26px;text-align:right;">${item.fontSize || 16}px</span></span>
-        <button class="tool-btn warn-tool notice-hl-btn" title="선택한 문장 강조/해제">강조</button>
-        <button class="tool-btn notice-clear-btn">비우기</button>
-        <span class="w-opacity-wrap">투명도<input type="range" class="w-op-range" min="30" max="100" value="85" /></span>
-      </div>
-      <div class="widget-body">
-        <div class="notice-editor" contenteditable="true" data-placeholder="수업 안내를 입력하세요..."></div>
-      </div>
-      <div class="resize-handle"></div>`;
+    sec.innerHTML = `<div class="widget-body flush"><div class="notice-editor" contenteditable="true" data-placeholder="수업 안내를 입력하세요..."></div></div>
+    <div class="w-pan" data-pan-id="form"><div class="p-row"><b>넣기</b><div class="p-g"><select class="tool-btn notice-tpl-select" title="양식 고르기"></select></div></div><div class="p-row"><b>내 양식</b><div class="p-g"><button type="button" class="tool-btn notice-tpl-save">지금 내용 저장</button><button type="button" class="tool-btn notice-tpl-del">고른 양식 지우기</button></div></div><div class="p-del"><button type="button" class="tool-btn del notice-clear-btn">안내 비우기</button></div></div>
+    <div class="w-bar"><button type="button" class="tool-btn go notice-hl-btn" title="고른 문장 강조하기">강조</button><button type="button" class="tool-btn" data-notice-fs="-2" aria-label="글자 작게">가−</button><button type="button" class="tool-btn" data-notice-fs="2" aria-label="글자 크게">가+</button><input type="range" class="notice-font-range" min="12" max="60" value="16" hidden /><span class="notice-font-val" hidden></span><button type="button" class="tool-btn push" data-pan="form">양식</button></div>
+    <div class="w-frame">
+      <span class="w-title" title="누르면 창 설정, 끌면 옮기기"><span class="notice-title-lbl">${escHtml(item.title || '안내')}</span></span>
+      <button type="button" class="w-f w-max-btn" title="크게" aria-label="크게"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 20h5v-5M4 4l6 6M20 20l-6-6"/></svg></button>
+      <button type="button" class="w-f w-min-btn" title="접기" aria-label="접기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button type="button" class="w-f w-close-btn" title="닫기" aria-label="닫기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="resize-handle"></div>`;
     document.getElementById('workspace').appendChild(sec);
     bindSingleWidget(sec);
     bindNoticeWidgetControls(sec, item);
@@ -253,7 +242,7 @@
         }
       }
       if (!state.widgets[item.id]) {
-        state.widgets[item.id] = { visible: true, x: 420 + idx * 24, y: 12 + idx * 24, w: 440, h: 280, z: 12 + idx, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 100 };
+        state.widgets[item.id] = { visible: true, z: 12 + idx };
       }
     });
     syncPrimaryNoticeText();
@@ -263,21 +252,11 @@
     if (!Array.isArray(state.noticeItems)) state.noticeItems = [];
     const nextNum = state.noticeItems.length + 1;
     const newId = 'w-notice-' + Date.now().toString(36) + '_' + nextNum;
-    const offset = (state.noticeItems.length % 6) * 26;
     const item = { id: newId, title: '안내 ' + nextNum, html: '', fontSize: 20 };
     state.noticeItems.push(item);
     state.widgets[newId] = {
       visible: true,
-      x: 420 + offset,
-      y: 20 + offset,
-      w: 440,
-      h: 280,
-      z: 20,
-      maximized: false,
-      toolsOpen: true,
-      pinned: false,
-      minimized: false,
-      opacity: 100
+      z: 20
     };
     createDynamicNoticeSection(item);
     bringToFront(newId);
@@ -290,7 +269,7 @@
     if (!item) return;
     if (!document.getElementById(item.id)) createDynamicNoticeSection(item);
     if (!state.widgets[item.id]) {
-      state.widgets[item.id] = { visible: true, x: 420, y: 20, w: 440, h: 280, z: 20, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 100 };
+      state.widgets[item.id] = { visible: true, z: 20 };
     } else {
       state.widgets[item.id].visible = true;
       state.widgets[item.id].minimized = false;
@@ -647,27 +626,73 @@
     modal.classList.add('open');
   }
 
+  let fbPresetEditing = false, fbPresetDragging = false;
   function renderFeedbackPresets() {
     const bar = document.getElementById('fb-preset-bar');
-    if (!bar) return;
+    if (!bar || fbPresetDragging) return; // 끄는 중에 다시 그리면 손에서 놓친다
     if (!Array.isArray(state.feedbackPresets)) state.feedbackPresets = [];
+    const scrollX = bar.scrollLeft;
     bar.innerHTML = '';
-    state.feedbackPresets.forEach((p, idx) => {
+    bar.classList.toggle('editing', fbPresetEditing);
+    state.feedbackPresets.forEach((p) => {
       const chip = document.createElement('span');
       chip.className = 'fb-preset-chip ' + (p.type === 'warn' ? 'warn' : 'praise');
-      chip.innerHTML = `<span>${p.type === 'warn' ? '' : ''} ${escHtml(p.text)}</span><button class="fb-preset-del" title="자주하는 피드백에서 삭제">×</button>`;
-      chip.addEventListener('click', (e) => {
-        if (e.target.classList.contains('fb-preset-del')) {
-          e.stopPropagation();
-          state.feedbackPresets.splice(idx, 1);
+      chip.__preset = p;
+      chip.innerHTML = `<span>${escHtml(p.text)}</span>` + (fbPresetEditing ? '<button type="button" class="fb-preset-del" title="자주 쓰는 말에서 지우기" aria-label="지우기">×</button>' : '');
+      if (fbPresetEditing) {
+        chip.querySelector('.fb-preset-del').addEventListener('click', () => {
+          const at = state.feedbackPresets.indexOf(p);
+          if (at > -1) state.feedbackPresets.splice(at, 1);
           persistLocal(); renderFeedbackPresets();
           showToast('프리셋 삭제됨');
-          return;
-        }
-        recordFeedbackItem(p.type, p.text, null, false);
-      });
+        });
+        chip.addEventListener('pointerdown', (e) => startFbPresetDrag(e, chip, bar));
+      } else {
+        chip.addEventListener('click', () => recordFeedbackItem(p.type, p.text, null, false));
+      }
       bar.appendChild(chip);
     });
+    const ed = document.createElement('button');
+    ed.type = 'button';
+    ed.className = 'tool-btn fb-preset-edit' + (fbPresetEditing ? ' active' : '');
+    ed.textContent = fbPresetEditing ? '완료' : '편집';
+    ed.title = '끌어서 순서 바꾸기 · 지우기';
+    ed.addEventListener('click', () => { fbPresetEditing = !fbPresetEditing; renderFeedbackPresets(); });
+    bar.appendChild(ed);
+    bar.scrollLeft = scrollX;
+  }
+  function startFbPresetDrag(e, chip, bar) {
+    if (fbPresetDragging || e.button > 0 || e.target.closest('.fb-preset-del')) return;
+    e.preventDefault();
+    const pid = e.pointerId;
+    fbPresetDragging = true;
+    chip.classList.add('moving');
+    const onMove = (ev) => {
+      if (ev.pointerId !== pid) return;
+      const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+      const over = hit && hit.closest('#fb-preset-bar .fb-preset-chip');
+      if (!over || over === chip) return;
+      const r = over.getBoundingClientRect();
+      const after = ev.clientX > r.left + r.width / 2;
+      const ref = after ? over.nextSibling : over;
+      if (ref !== chip && ref !== chip.nextSibling) bar.insertBefore(chip, ref);
+    };
+    const onUp = (ev) => {
+      if (ev.pointerId !== pid) return;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      fbPresetDragging = false;
+      const next = Array.from(bar.querySelectorAll('.fb-preset-chip')).map(c => c.__preset);
+      if (next.some((p, i) => p !== state.feedbackPresets[i])) {
+        state.feedbackPresets = next;
+        persistLocal();
+      }
+      renderFeedbackPresets();
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   }
 
   function submitDirectFeedback() {
@@ -776,11 +801,15 @@
       clearInterval(timerInterval);
       renderTimer();
       playTimerBeep();
-      showToast('⏰ 타이머 종료!');
+      showToast('타이머 종료!');
       return;
     }
     renderTimer();
   }));
+  document.getElementById('btn-submit-missing').addEventListener('click', (e) => {
+    const on = document.getElementById('w-submit').classList.toggle('only-missing');
+    e.target.textContent = on ? '낸 것 보기' : '안 낸 학생';
+  });
   document.querySelectorAll('[data-sfx]').forEach(b => b.addEventListener('click', () => {
     playClassroomSfx(b.dataset.sfx);
   }));
@@ -824,7 +853,7 @@
               timerRunning = false; clearInterval(timerInterval);
               renderTimer();
               playTimerBeep();
-              showToast('⏰ 타이머 종료!');
+              showToast('타이머 종료!');
             }
           } else {
             timerRunning = false; clearInterval(timerInterval); renderTimer();
@@ -1079,7 +1108,7 @@
         playTimerBeep();
         state.pollRevealed = true;
         persistLocal(); renderPoll();
-        showToast('⏰ 설문 시간 종료! 결과를 공개합니다.');
+        showToast('설문 시간 종료! 결과를 공개합니다.');
       }
     }, 1000);
   });
@@ -1125,7 +1154,7 @@
     const url = (pImg && pImg.dataset.rawUrl) || '';
     if (!url) return;
     document.getElementById('qr-big-title').textContent = `실시간 원격 설문 QR (${state.remotePollId || ''})`;
-    document.getElementById('qr-big-url').textContent = formatQrDisplayUrl(url, false);
+    paintQrBigUrl(url, false);
     renderQrLocal('qr-big-img', url, 340);
     document.getElementById('qr-big-modal').classList.add('open');
   }
@@ -1140,12 +1169,9 @@
       .then(r => {
         const allowCode = String((r && r.allowCode) || '').trim();
         if (!allowCode) throw new Error('1회 허용권 코드를 받지 못했습니다.');
-        const base = getAppBaseUrl(); const sep = base.includes('?') ? '&' : '?';
-        const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
-        const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
-        const allowUrl = `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}&mode=poll&pollId=${encodeURIComponent(state.remotePollId)}&allowOnce=${encodeURIComponent(allowCode)}${gasParam}${tokenParam}`;
+        const allowUrl = studentQrUrl('poll', { pollId: state.remotePollId, allowOnce: allowCode });
         document.getElementById('qr-big-title').textContent = `한 번 더 허용 QR (서버 발급 1회권 · ${state.remotePollId})`;
-        document.getElementById('qr-big-url').textContent = formatQrDisplayUrl(allowUrl, false);
+        paintQrBigUrl(allowUrl, false);
         renderQrLocal('qr-big-img', allowUrl, 340);
         document.getElementById('qr-big-modal').classList.add('open');
         showToast('서버 1회 허용권 QR을 열었습니다. 해당 학생 기기로 스캔해 주세요.');
@@ -1225,7 +1251,7 @@
             ${fid ? `<button class="tool-btn active" data-sub-big="${escHtml(fid)}" data-sub-title="${escHtml(stuLabel)}">크게 보기</button>` : ''}
             ${fid ? `<button class="tool-btn" data-sub-board="${escHtml(fid)}">판서</button>` : ''}
             <button class="tool-btn success-tool" data-sub-fb-toggle="${idx}">피드백</button>
-            ${it.driveUrl ? `<a class="tool-btn" href="${escHtml(it.driveUrl)}" target="_blank" style="text-decoration:none;display:inline-flex;align-items:center;">🔗 드라이브</a>` : ''}
+            ${it.driveUrl ? `<a class="tool-btn" href="${escHtml(it.driveUrl)}" target="_blank" style="text-decoration:none;display:inline-flex;align-items:center;">드라이브</a>` : ''}
           </div>
           <div class="submit-fb-inline" id="sub-fb-row-${idx}">
             <input class="tool-btn" id="sub-fb-inp-${idx}" style="flex:1;text-align:left;" placeholder="${escHtml(stuLabel)} 피드백 입력..." />
@@ -1310,7 +1336,7 @@
     const img = document.getElementById('voice-qr-img');
     const url = (img && img.dataset.rawUrl) || buildVoiceQrUrl();
     document.getElementById('qr-big-title').textContent = `학생 음성 제출 QR (${state.selectedClass}반)`;
-    document.getElementById('qr-big-url').textContent = formatQrDisplayUrl(url, false);
+    paintQrBigUrl(url, false);
     renderQrLocal('qr-big-img', url, 340);
     document.getElementById('qr-big-modal').classList.add('open');
   }
@@ -1390,12 +1416,16 @@
     }
     return url || '';
   }
+  function paintQrBigUrl(url, mask) {
+    const el = document.getElementById('qr-big-url');
+    if (ClassJoin.is(url)) el.innerHTML = ClassJoin.html(url); else el.textContent = formatQrDisplayUrl(url, mask);
+  }
   function openQrBigModal() {
     const qrUrlEl = document.getElementById('qr-url-text');
     const url = (qrUrlEl && (qrUrlEl.dataset.rawUrl || qrUrlEl.textContent)) || '';
     const title = document.getElementById('qr-title-label').textContent || 'QR';
     document.getElementById('qr-big-title').textContent = title;
-    document.getElementById('qr-big-url').textContent = formatQrDisplayUrl(url, state.qrMode === 'teacher');
+    paintQrBigUrl(url, state.qrMode === 'teacher');
     renderQrLocal('qr-big-img', url, 340);
     document.getElementById('qr-big-modal').classList.add('open');
   }
@@ -1456,7 +1486,7 @@
     } else if (/\.(mp4|webm|ogg)(\?|$)/i.test(u)) {
       box.innerHTML = `<video src="${escHtml(u)}" controls style="width:100%;max-height:240px;border-radius:8px;background:#000;"></video>`;
     } else {
-      box.innerHTML = `<a href="${escHtml(u)}" target="_blank" rel="noopener noreferrer" style="color:#2563eb;font-weight:700;word-break:break-all;">🔗 ${escHtml(u)} 열기</a>`;
+      box.innerHTML = `<a href="${escHtml(u)}" target="_blank" rel="noopener noreferrer" style="color:#2563eb;font-weight:700;word-break:break-all;">${escHtml(u)} 열기</a>`;
     }
   });
   document.getElementById('btn-media-local-file').addEventListener('click', () => {

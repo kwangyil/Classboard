@@ -809,7 +809,8 @@
           fileId: (r && r.fileId) || '',
           fileName: (r && r.fileName) || fileName,
           downloadUrl: (r && r.downloadUrl) || '',
-          updatedAt: (r && r.updatedAt) || formatNowKstHm()
+          updatedAt: (r && r.updatedAt) || formatNowKstHm(),
+          at: Date.now()
         };
         syncStudentGateToServer(true);
         showToast('활동지가 학생 모바일에 배포되었습니다! (다운로드 가능)');
@@ -835,7 +836,7 @@
       let added = 0;
       items.forEach(it => {
         const sid = 'sc_' + String(it.id || '');
-        if (state.commMessages.some(m => m && typeof m === 'object' && m.id === sid)) return;
+        if ((state.commGone || []).includes(sid) || state.commMessages.some(m => m && typeof m === 'object' && m.id === sid)) return;
         const isQ = it.kind === 'question';
         const txt = isQ
           ? `🙋 [질문 · ${it.fromName || '익명'}] ${it.text || ''}`
@@ -848,7 +849,10 @@
           text: txt,
           rawMsg: it.text || '',
           anonymous: !!it.anonymous,
-          time: it.time || new Date().toISOString()
+          time: it.time || new Date().toISOString(),
+          // 서버가 학생기록에 적은 줄. 칠판에서 지우면 그 줄도 지운다.
+          cls: reqClass,
+          rec: !isQ && /^\d+\s/.test(it.toName || '') ? { id: sid, kind: 'comm', from: it.fromName || '', to: [it.toName], text: it.text || '', date: String(it.date || lessonToday()) } : null
         });
         added++;
       });
@@ -883,6 +887,6 @@
   refreshQr();
   applyWidgets();
   applyPinLock();
-  startRemoteHost(false);
+  if (!SIDE_PAGE) startRemoteHost(false);
   LessonBoard.init();
-  if (TRIAL && !GAS_PARAMS.mode) { LessonDay.init(); LessonLog.init(); }
+  if (!GAS_PARAMS.mode) { LessonDay.init(); LessonLog.init(); }

@@ -11,6 +11,7 @@
   function renderQrLocal(imgId, url, size) {
     const img = document.getElementById(imgId);
     if (!img) return;
+    if (!url) { delete __qrPending[imgId]; img.removeAttribute('src'); img.alt = '수업 번호를 받는 중'; return; }
     const draw = () => {
       if (typeof window.qrcode !== 'function') return false;
       try {
@@ -56,7 +57,7 @@
     const sel = document.getElementById('qr-saved-select');
     if (!sel) return;
     const prev = sel.value;
-    let opts = '<option value="">⭐ 자주 쓰는 주소...</option>';
+    let opts = '<option value="">자주 쓰는 주소...</option>';
     (state.savedQrUrls || []).forEach(it => {
       opts += `<option value="${escHtml(it.id)}">${escHtml(it.name || it.url)}</option>`;
     });
@@ -64,12 +65,8 @@
     if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
   }
   function buildVoiceQrUrl() {
-    const base = getAppBaseUrl();
-    const sep = base.includes('?') ? '&' : '?';
-    const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
-    const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
     // 학생용 음성 QR에는 전사 키(sttApiKey)나 리모컨 키(rpair/tauth)를 절대 포함하지 않는다.
-    return `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}&mode=voice${gasParam}${tokenParam}`;
+    return studentQrUrl('voice');
   }
   function renderVoiceQr() {
     const box = document.getElementById('voice-qr-box');
@@ -86,31 +83,29 @@
     if (!['normal', 'teacher', 'custom'].includes(state.qrMode)) {
       state.qrMode = 'normal';
     }
-    let title = '📱 모바일 수업 접속 QR';
+    let title = '모바일 수업 접속 QR';
     let url = '';
     if (state.qrMode === 'custom') {
       const inp = document.getElementById('qr-custom-url-input');
       const raw = (state.qrCustomUrl || (inp && inp.value) || '').trim();
-      title = '🌐 웹 주소 QR';
+      title = '웹 주소 QR';
       url = raw || 'https://';
     } else if (state.qrMode === 'teacher') {
-      title = '📱 교사 리모컨 연결 QR (리모컨·피드백·전사)';
+      title = '교사 리모컨 연결 QR (리모컨·피드백·전사)';
       url = buildTeacherUnifiedQrUrl('remote', typeof remoteHostCfg !== 'undefined' ? remoteHostCfg : null);
     } else {
-      const base = getAppBaseUrl();
-      const sep = base.includes('?') ? '&' : '?';
-      const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
-      const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
-      url = `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}&mode=student${gasParam}${tokenParam}`;
+      url = studentQrUrl('student');
     }
     document.getElementById('qr-title-label').textContent = title;
     const qrUrlEl = document.getElementById('qr-url-text');
     qrUrlEl.dataset.rawUrl = url;
     qrUrlEl.textContent = (state.qrMode === 'teacher' || /[?&#](sttkey|rkey|rpair|tauth)=/i.test(url))
-      ? '🔒 교사 전용 주소 (리모컨 키·토큰·전사키 숨김 — QR 촬영 또는 [주소 복사] 사용)'
+      ? '교사 전용 주소 (리모컨 키·토큰·전사키 숨김 — QR 촬영 또는 [주소 복사] 사용)'
       : (/[?&#]token=/i.test(url)
-        ? '🔒 접속 주소 (인증 토큰 숨김 — QR 촬영 또는 [주소 복사] 사용)'
+        ? '접속 주소 (인증 토큰 숨김 — QR 촬영 또는 [주소 복사] 사용)'
         : url);
+    if (ClassJoin.is(url)) qrUrlEl.innerHTML = ClassJoin.html(url);
+    else if (!url) ClassJoin.paintAll();
     renderQrLocal('qr-img', url, 176);
     renderVoiceQr();
   }

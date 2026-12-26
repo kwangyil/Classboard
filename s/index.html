@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>클래스로그 수업 접속</title>
+<script>
+// 학생이 치기 쉬운 짧은 주소. 학생 화면으로 바로 넘긴다.
+var p = new URLSearchParams(location.search); if (!p.get('mode')) p.set('mode', 'student');
+location.replace('../?' + p);
+</script></head><body><a href="../?mode=student">수업 접속</a></body></html>

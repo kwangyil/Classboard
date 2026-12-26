@@ -1,6 +1,18 @@
   'use strict';
   const TRIAL = /\/next\//.test(window.location.pathname);
-  const STORAGE_KEY = 'classboard_v4_complete_state_v1' + (TRIAL ? '_next' : '');
+  const SFX = TRIAL ? '_next' : ''; // 시험판(next)과 수업용은 같은 코드이고, 저장하는 이름만 다르다
+  const STORAGE_KEY = 'classboard_v4_complete_state_v1' + SFX;
+  // 시험판에서 맞춰 두신 배치와 활동지를 수업용으로 한 번 옮긴다. 전에 쓰던 것은 _before_move로 남긴다.
+  if (!TRIAL) {
+    try {
+      if (!localStorage.getItem('cb_moved_20261226')) {
+        localStorage.setItem('cb_moved_20261226', new Date().toISOString());
+        const old = localStorage.getItem(STORAGE_KEY), neu = localStorage.getItem(STORAGE_KEY + '_next');
+        if (neu) { if (old) localStorage.setItem(STORAGE_KEY + '_before_move', old); localStorage.setItem(STORAGE_KEY, neu); }
+        ['cb_v4_api_token', 'cb_lessonlib'].forEach(k => { const v = localStorage.getItem(k + '_next'); if (v && !localStorage.getItem(k)) localStorage.setItem(k, v); });
+      }
+    } catch (_) {}
+  }
   if (TRIAL) {
     try {
       const put = Storage.prototype.setItem;
@@ -103,7 +115,11 @@
         });
     });
   }
+  // 준비 화면과 선생님 확인 화면은 칠판이 아니다. 칠판의 자동 저장이나 활동 열기를 여기서 보내면 칠판 것을 덮어쓴다.
+  const SIDE_PAGE = /^(prep|check)$/i.test(String(GAS_PARAMS.mode || ''));
   function apiPost(action, payload) {
+    if (SIDE_PAGE) return Promise.resolve({ ok: true });
+    if (!TRIAL && action === 'teacher_feedback') LessonNet.route(action, payload || {}); // 피드백 시트와 함께 학생기록에도 남긴다
     if (TRIAL) {
       const viaTrial = LessonNet.route(action, payload || {});
       if (viaTrial) return viaTrial;
@@ -162,7 +178,7 @@
     '2-8': ['2801 고은우','2802 김예원','2803 김태윤','2804 류하람','2805 박지안','2806 송민서','2807 신채은','2808 오준혁']
   };
   // 창 자리: 큰 창은 왼쪽 main, 작은 창은 오른쪽 s1·s2. 끌어서 옮긴 창(free)만 제멋대로 놓인다.
-  const BIG_WIDGETS = ['w-board', 'w-groups', ...(TRIAL ? ['w-lesson'] : []), 'w-attendance', 'w-poll', 'w-submit', 'w-cam', 'w-media'];
+  const BIG_WIDGETS = ['w-board', 'w-groups', 'w-lesson', 'w-attendance', 'w-poll', 'w-submit', 'w-cam', 'w-media'];
   const SMALL_WIDGETS = ['w-notice', 'w-timer', 'w-picker', 'w-voice', 'w-qr', 'w-comm'];
   const defaultWidgets = () => {
     const out = {};
@@ -273,7 +289,7 @@
     pollCorrectIdx: -1,
     savedPollQuestions: [],
     pastSessions: [],
-    gasUrl: GAS_PARAMS.gas || localStorage.getItem('cb_v4_gas_url') || DEFAULT_GAS_URL,
+    gasUrl: (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && GAS_PARAMS.lsrv) || GAS_PARAMS.gas || localStorage.getItem('cb_v4_gas_url') || DEFAULT_GAS_URL,
     apiToken: GAS_PARAMS.token || (TRIAL && localStorage.getItem('cb_v4_api_token_next')) || localStorage.getItem('cb_v4_api_token') || '',
     sttProvider: (['student', 'poll', 'voice', 'cam', 'media'].includes(String(GAS_PARAMS.mode || '').toLowerCase())) ? 'none' : (GAS_PARAMS.stt || localStorage.getItem('cb_v4_stt_provider') || 'gemini'),
     deletedVoiceKeys: [],

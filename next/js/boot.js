@@ -7,8 +7,8 @@
     if (['student', 'poll', 'voice', 'cam', 'media', 'teacher', 'remote'].includes(mode)) {
       if (ClassJoin.needed(mode)) ClassJoin.start(mode, () => initStudentMode(mode)); else initStudentMode(mode);
     }
-    if (mode === 'prep' && TRIAL) LessonPrep.init();
-    if (mode === 'check' && TRIAL) LessonCheck.init();
+    if (mode === 'prep') LessonPrep.init();
+    if (mode === 'check') LessonCheck.init();
   };
   if (window.google && google.script && google.script.url && google.script.url.getLocation) {
     google.script.url.getLocation(loc => {

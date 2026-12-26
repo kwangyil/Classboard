@@ -25,7 +25,7 @@
   }
   function renderPoll() {
     document.getElementById('poll-q-display').textContent = state.pollQuestion;
-    document.getElementById('poll-count-pill').textContent = `현재 ${state.pollVotes.length}표`;
+    document.getElementById('poll-count-pill').textContent = `${state.pollVotes.length}표`;
     refreshPollAnswerSelect();
     refreshSavedPollSelect();
 
@@ -37,10 +37,7 @@
         const qb = document.getElementById('poll-qr-box');
         if (qb && window.__pollRemoteActive) {
           qb.style.display = 'block';
-          const base = getAppBaseUrl(); const sep = base.includes('?') ? '&' : '?';
-          const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
-          const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
-          const pollQrUrl = `${base}${sep}cls=${encodeURIComponent(state.selectedClass)}&period=${encodeURIComponent(state.selectedPeriod)}&mode=poll&pollId=${encodeURIComponent(state.remotePollId)}${gasParam}${tokenParam}`;
+          const pollQrUrl = studentQrUrl('poll', { pollId: state.remotePollId });
           const pImg = document.getElementById('poll-qr-img');
           if (pImg) pImg.dataset.rawUrl = pollQrUrl;
           renderQrLocal('poll-qr-img', pollQrUrl, 170);
@@ -56,9 +53,8 @@
     const resBox = document.getElementById('poll-result-box');
     const blindBox = document.getElementById('poll-blind-status');
     const revealBtn = document.getElementById('btn-poll-reveal');
-    if (revealBtn) revealBtn.textContent = state.pollRevealed ? '투표 화면으로' : '결과 공개';
+    if (revealBtn) revealBtn.textContent = state.pollRevealed ? '결과 가리기' : '결과 보기';
 
-    const colors = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#4f46e5', '#0d9488', '#ea580c'];
 
     if (state.pollRevealed) {
       // 결과 공개 시 답지 선택란 숨기고 큰 그래프만 표시
@@ -72,7 +68,7 @@
       resBox.innerHTML = state.pollOptions.map((o, i) => {
         const c = cnts[i];
         const pct = total ? Math.round((c / total) * 100) : 0;
-        const barW = total ? Math.max(4, Math.round((c / maxCnt) * 100)) : 0;
+        const barW = (total && c > 0) ? Math.max(4, Math.round((c / maxCnt) * 100)) : 0;
         const isCorrect = state.pollCorrectIdx === i;
         const label = o ? `${i + 1}. ${escHtml(o)}` : `${i + 1}번`;
         return `
@@ -82,7 +78,7 @@
               <span>${c}표 (${pct}%)</span>
             </div>
             <div class="poll-bar-track">
-              <div class="poll-bar-fill" style="width:${barW}%;background:${isCorrect ? '#16a34a' : colors[i % colors.length]};"></div>
+              <div class="poll-bar-fill" style="width:${barW}%;"></div>
             </div>
           </div>`;
       }).join('');
@@ -94,13 +90,12 @@
     resBox.style.display = 'none';
     if (blindBox) {
       blindBox.style.display = 'block';
-      blindBox.textContent = `현재 ${state.pollVotes.length}표 참여 · 블라인드 중간 집계 (결과 공개 대기)`;
+      blindBox.textContent = '결과 보기를 누르기 전에는 몇 표씩인지 보이지 않습니다';
     }
     grid.innerHTML = '';
     state.pollOptions.forEach((opt, i) => {
       const b = document.createElement('button');
       b.className = 'poll-touch-btn' + (state.pollMulti && pollMultiSelected.has(i) ? ' selected' : '');
-      b.style.background = colors[i % colors.length];
       b.disabled = pollLock;
       b.textContent = opt ? `${i + 1}. ${opt}` : `${i + 1}번`;
       b.addEventListener('click', () => {

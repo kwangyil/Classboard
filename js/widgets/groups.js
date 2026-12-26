@@ -62,7 +62,8 @@
       chip.className = 'stu-chip ' + getStageColorClass(st, stuMaxStage);
       chip.dataset.stu = stu;
       const lbl = document.createElement('span');
-      lbl.textContent = st === 0 ? stu : `${stu} (${st >= stuMaxStage ? '완료' : st + '단계'})`;
+      lbl.className = 'chip-lbl';
+      lbl.innerHTML = stuHtml(stu) + (st === 0 ? '' : `<em>${st >= stuMaxStage ? '완료' : st + '단계'}</em>`);
       chip.appendChild(lbl);
       if (inGroup) {
         const rmBtn = document.createElement('button');
@@ -258,11 +259,13 @@
     // 피드백 대상 셀렉트: 모둠 대상은 편성 전에도 항상 최상단에 눈에 띄게 표시
     if (fbSel) {
       const prev = fbSel.value;
-      const grpOpts = grps.length ? grps : [1, 2, 3, 4, 5, 6];
+      const grpHtml = grps.length
+        ? `<optgroup label="모둠 대상">` +
+          grps.map(g => `<option value="group:${g}조">${g}조 (모둠)</option>`).join('') +
+          `</optgroup>`
+        : '';
       fbSel.innerHTML =
-        `<optgroup label="모둠 대상">` +
-        grpOpts.map(g => `<option value="group:${g}조">${g}조 (모둠)</option>`).join('') +
-        `</optgroup>` +
+        grpHtml +
         `<optgroup label="학생 대상">` +
         list.map(s => `<option value="student:${escHtml(s)}">${escHtml(s)}</option>`).join('') +
         `</optgroup>`;

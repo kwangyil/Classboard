@@ -92,7 +92,7 @@
     const statusEl = document.getElementById('voice-status-text');
     const player = document.getElementById('voice-audio-player');
     if (!player || !fileId) return;
-    if (statusEl) statusEl.textContent = '⏳ 학생 음성 파일 불러오는 중...';
+    if (statusEl) statusEl.textContent = '학생 음성 파일 불러오는 중...';
     try {
       const rr = await apiGet('snapshot_img', { fileId });
       if (rr && rr.dataUrl) {
@@ -101,10 +101,10 @@
         try { await player.play(); } catch (_) {}
         if (statusEl) statusEl.textContent = `▶ 재생 중: ${(note && note.targetName) || '학생 음성'}`;
       } else {
-        if (statusEl) statusEl.textContent = '⚠️ 음성 파일을 불러오지 못했습니다.';
+        if (statusEl) statusEl.textContent = '음성 파일을 불러오지 못했습니다.';
       }
     } catch (e) {
-      if (statusEl) statusEl.textContent = '⚠️ 음성 불러오기 실패: ' + e.message;
+      if (statusEl) statusEl.textContent = '음성 불러오기 실패: ' + e.message;
     }
   }
 
@@ -145,14 +145,14 @@
           voiceSttActiveCount = Math.max(0, voiceSttActiveCount - 1);
           const statusEl = document.getElementById('voice-status-text');
           if (statusEl && (voiceSttActiveCount > 0 || voiceSttQueue.length > 0)) {
-            statusEl.textContent = `🤖 학생 음성 차례 전사 중... (진행 ${voiceSttActiveCount}건 · 전사 대기 ${voiceSttQueue.length}건)`;
+            statusEl.textContent = `학생 음성 차례 전사 중... (진행 ${voiceSttActiveCount}건 · 전사 대기 ${voiceSttQueue.length}건)`;
           }
           pumpVoiceSttQueue();
         });
     }
     const statusEl = document.getElementById('voice-status-text');
     if (statusEl && voiceSttQueue.length > 0) {
-      statusEl.textContent = `🤖 학생 음성 차례 전사 중... (진행 ${voiceSttActiveCount}건 · 전사 대기 ${voiceSttQueue.length}건)`;
+      statusEl.textContent = `학생 음성 차례 전사 중... (진행 ${voiceSttActiveCount}건 · 전사 대기 ${voiceSttQueue.length}건)`;
     }
   }
 
@@ -167,14 +167,14 @@
       return;
     }
     if (!state.sttApiKey || state.sttProvider === 'none') {
-      if (isManual) showToast('⚙️ 설정에서 음성 전사 API 키를 먼저 입력해 주세요.');
+      if (isManual) showToast('설정에서 음성 전사 API 키를 먼저 입력해 주세요.');
       return;
     }
     note.transcribing = true;
     note.transcribeErr = '';
     renderVoiceNotes();
     const statusEl = document.getElementById('voice-status-text');
-    if (statusEl) statusEl.textContent = `🤖 교사 기기에서 전사 중... (${note.targetName || '학생 음성'})`;
+    if (statusEl) statusEl.textContent = `교사 기기에서 전사 중... (${note.targetName || '학생 음성'})`;
     try {
       const rr = await apiGet('snapshot_img', { fileId: fid });
       const dataUrl = (rr && rr.dataUrl) || '';
@@ -188,17 +188,17 @@
         note.transcribed = true;
         note.transcribeErr = '';
         persistLocal();
-        if (statusEl) statusEl.textContent = `✅ 전사 완료: ${note.targetName || '학생 음성'}`;
-        if (isManual) showToast('🤖 학생 음성 전사 완료');
+        if (statusEl) statusEl.textContent = `전사 완료: ${note.targetName || '학생 음성'}`;
+        if (isManual) showToast('학생 음성 전사 완료');
       } else {
         note.transcribeErr = res.error || '전사 결과가 비어 있습니다.';
-        if (statusEl) statusEl.textContent = '⚠️ 전사 실패: ' + note.transcribeErr;
-        if (isManual) showToast('⚠️ 전사 실패: ' + note.transcribeErr);
+        if (statusEl) statusEl.textContent = '전사 실패: ' + note.transcribeErr;
+        if (isManual) showToast('전사 실패: ' + note.transcribeErr);
       }
     } catch (e) {
       note.transcribeErr = e.message || '전사 실패';
-      if (statusEl) statusEl.textContent = '⚠️ 전사 실패: ' + note.transcribeErr;
-      if (isManual) showToast('⚠️ 전사 실패: ' + note.transcribeErr);
+      if (statusEl) statusEl.textContent = '전사 실패: ' + note.transcribeErr;
+      if (isManual) showToast('전사 실패: ' + note.transcribeErr);
     } finally {
       note.transcribing = false;
       renderVoiceNotes();
@@ -256,17 +256,17 @@
                 toAutoTranscribe.push(cand);
               } else {
                 const statusEl = document.getElementById('voice-status-text');
-                if (statusEl) statusEl.textContent = '⚠️ 전사 키 없음 — 설정에서 음성 전사 API 키를 입력해 주세요.';
+                if (statusEl) statusEl.textContent = '전사 키 없음 — 설정에서 음성 전사 API 키를 입력해 주세요.';
               }
             }
           }
         });
         const badge = document.getElementById('voice-autosync-badge');
-        if (badge) badge.textContent = `☁️ 자동수합 (${matched.length}건)`;
+        if (badge) badge.textContent = `자동수합 (${matched.length}건)`;
         if (added > 0 && state.selectedClass === reqClass) {
           persistLocal();
           renderVoiceNotes();
-          if (!silent) showToast(`🎙️ 학생 음성 ${added}건 자동 수합됨`);
+          if (!silent) showToast(`학생 음성 ${added}건 자동 수합됨`);
           enqueueAutoTranscribe(toAutoTranscribe);
         }
       })
@@ -285,14 +285,14 @@
       const targetType = stuVal ? 'student' : 'class';
       const targetName = stuVal || (state.selectedClass + '반');
       const provider = ['gemini','groq'].includes(state.sttProvider) ? state.sttProvider : 'gemini';
-      statusEl.textContent = audioB64 ? '🤖 전사 및 저장 중...' : '☁️ 메모 저장 중...';
+      statusEl.textContent = audioB64 ? '전사 및 저장 중...' : '메모 저장 중...';
       if (audioB64 && !txt && provider === 'gemini' && state.sttApiKey) {
         try {
           const gr = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(state.sttApiKey), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: '이 음성을 한국어로 정확히 전사해 주세요. 전사문만 출력하세요.' }, { inlineData: { mimeType: audioMime || 'audio/webm', data: audioB64 } }] }] }) });
           const gj = await gr.json();
           const t = gj && gj.candidates && gj.candidates[0] && gj.candidates[0].content && gj.candidates[0].content.parts && gj.candidates[0].content.parts.map(x => x.text || '').join('');
-          if (t) txt = t.trim(); else statusEl.textContent = '⚠️ 전사 실패: ' + ((gj && gj.error && gj.error.message) || gr.status);
-        } catch (e) { statusEl.textContent = '⚠️ 전사 실패: ' + e.message; }
+          if (t) txt = t.trim(); else statusEl.textContent = '전사 실패: ' + ((gj && gj.error && gj.error.message) || gr.status);
+        } catch (e) { statusEl.textContent = '전사 실패: ' + e.message; }
       }
       if (audioB64 && !txt && provider === 'groq' && state.sttApiKey) {
         try {
@@ -305,8 +305,8 @@
           const gr = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + state.sttApiKey }, body: fd });
           const gj = await gr.json();
           if (gj && gj.text) txt = gj.text.trim();
-          else statusEl.textContent = '⚠️ 전사 실패: ' + ((gj && gj.error && gj.error.message) || gr.status);
-        } catch (e) { statusEl.textContent = '⚠️ 전사 실패: ' + e.message; }
+          else statusEl.textContent = '전사 실패: ' + ((gj && gj.error && gj.error.message) || gr.status);
+        } catch (e) { statusEl.textContent = '전사 실패: ' + e.message; }
       }
       try {
         const r = await apiPost('teacher_feedback', {
@@ -329,14 +329,14 @@
         }
         persistLocal();
         renderVoiceNotes();
-        statusEl.textContent = '✅ 저장 완료! 목록 맨 위에 바로 표시되었습니다.';
-        showToast(scope === 'private' ? '🔒 비공개 음성 메모 저장 완료' : '🎙️ 음성 전사·저장 완료');
+        statusEl.textContent = '저장 완료! 목록 맨 위에 바로 표시되었습니다.';
+        showToast(scope === 'private' ? '비공개 음성 메모 저장 완료' : '음성 전사·저장 완료');
       } catch (e) {
         const fallbackText = txt || '[녹음 완료 · 서버 전사 실패: ' + e.message + ']';
         state.voiceNotes.push({ scope, ai: provider, targetName: stuVal, text: fallbackText, driveUrl: '' });
         persistLocal();
         renderVoiceNotes();
-        statusEl.textContent = '⚠️ 로컬 목록에 저장됨 (' + e.message + ')';
+        statusEl.textContent = '로컬 목록에 저장됨 (' + e.message + ')';
         showToast('로컬 목록에 저장됨');
       }
     }
@@ -401,7 +401,7 @@
 
     // 학생 음성 자동 수합 (배지 클릭 시 즉시 새로고침)
     const syncBadgeBtn = document.getElementById('voice-autosync-badge');
-    if (syncBadgeBtn) syncBadgeBtn.addEventListener('click', () => { syncRemoteVoices(false); showToast('🔄 학생 음성 목록을 확인합니다.'); });
+    if (syncBadgeBtn) syncBadgeBtn.addEventListener('click', () => { syncRemoteVoices(false); showToast('학생 음성 목록을 확인합니다.'); });
     setTimeout(() => syncRemoteVoices(true), 3500);
     setInterval(() => {
       if (document.visibilityState === 'visible') syncRemoteVoices(false);

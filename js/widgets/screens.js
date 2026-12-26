@@ -27,11 +27,11 @@
           <button class="tool-btn" data-sc-go="${idx}">${idx + 1}. ${escHtml(sc.name || ('화면 ' + (idx + 1)))}</button>
         </div>
         <div style="display:flex;gap:4px;">
-          <button class="tool-btn" data-sc-ren="${idx}" title="이름 변경">✏️</button>
-          <button class="tool-btn" data-sc-dup="${idx}" title="복제">📋</button>
+          <button class="tool-btn" data-sc-ren="${idx}" title="이름 변경">이름</button>
+          <button class="tool-btn" data-sc-dup="${idx}" title="복제">복제</button>
           <button class="tool-btn" data-sc-up="${idx}" title="위로">▲</button>
           <button class="tool-btn" data-sc-dn="${idx}" title="아래로">▼</button>
-          <button class="tool-btn" data-sc-del="${idx}" title="삭제">🗑️</button>
+          <button class="tool-btn" data-sc-del="${idx}" title="삭제">삭제</button>
         </div>`;
       box.appendChild(row);
     });

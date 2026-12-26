@@ -5,7 +5,7 @@
     codes: null, busy: {}, msg: '',
     // ----- 칠판 -----
     code(cls) {
-      if (!this.codes) this.codes = LessonStore.read('cb_joincode_next') || {};
+      if (!this.codes) this.codes = LessonStore.read('cb_joincode' + SFX) || {};
       const c = this.codes[cls];
       if (c && c.day === lessonToday()) return c.code;
       this.fetchCode(cls);
@@ -18,7 +18,7 @@
       try {
         const r = await LessonNet.asTeacher('lesson_code', cls);
         this.codes[cls] = { day: lessonToday(), code: r.code };
-        LessonStore.write('cb_joincode_next', this.codes);
+        LessonStore.write('cb_joincode' + SFX, this.codes);
         this.msg = '';
       } catch (e) { this.msg = e._fromServer ? e.message : '번호를 받지 못했습니다. 다시 받는 중입니다.'; wait = 8000; }
       const again = () => { this.busy[cls] = false; if (cls === state.selectedClass) { refreshQr(); if (state.remotePollId) renderPoll(); } };
@@ -41,7 +41,7 @@
     paintAll() { const el = document.getElementById('qr-url-text'); if (el && state.qrMode === 'normal' && !el.dataset.rawUrl) el.textContent = this.msg || '수업 번호를 받는 중입니다.'; },
 
     // ----- 학생 -----
-    KEY: 'cb_join_next', key: '',
+    KEY: 'cb_join' + SFX, key: '',
     // 반(cls)이 적힌 주소는 선생님이 미리 보는 화면이라 그대로 연다.
     needed(mode) { return !!LESSON_SRV && !GAS_PARAMS.cls && (['student', 'poll', 'voice'].includes(mode) || (mode === 'cam' && !!GAS_PARAMS.n)); },
     apply(j) {
@@ -88,7 +88,7 @@
         const r = await LessonNet.call('student_join', { code: n, token: '' });
         const j = { key: r.key, cls: r.className, n };
         this.save(j); this.apply(j); this.clean();
-        if (me) try { sessionStorage.setItem('cb_v4_stu_me_next', JSON.stringify(me)); } catch (_) {}
+        if (me) try { sessionStorage.setItem('cb_v4_stu_me' + SFX, JSON.stringify(me)); } catch (_) {}
         document.getElementById('join-root').hidden = true;
         go();
       } catch (e) { this.say(e._fromServer ? e.message : '인터넷 연결을 확인하고 다시 눌러 주세요.'); }
@@ -110,7 +110,7 @@
     if (state.apiToken) q.token = state.apiToken;
     return base + (base.includes('?') ? '&' : '?') + Object.keys(q).map(k => k + '=' + encodeURIComponent(q[k])).join('&');
   }
-  if (TRIAL) setInterval(() => { // 칠판을 켜 둔 채 날이 바뀌면 새 번호로
+  setInterval(() => { // 칠판을 켜 둔 채 날이 바뀌면 새 번호로
     const c = ClassJoin.codes && ClassJoin.codes[state.selectedClass];
     if (c && c.day !== lessonToday()) refreshQr();
   }, 60000);

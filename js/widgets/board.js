@@ -23,6 +23,7 @@
       const sw = document.getElementById('board-cur-color-swatch');
       const nm = document.getElementById('board-cur-color-name');
       if (sw) sw.style.background = color;
+      document.documentElement.style.setProperty('--pen', color);
       if (nm) nm.textContent = PEN_COLOR_NAMES[norm] || color;
     }
     function setBoardPenColor(nextColor) {
@@ -182,6 +183,8 @@
     }
     function drawBg() {
       const sc = curScene();
+      document.getElementById('w-board').classList.toggle('on-paper', !!sc.sheet || ((sc.bg || 0) % BOARD_BGS.length) !== 0);
+      document.querySelectorAll('[data-board-bg]').forEach(b => b.classList.toggle('active', Number(b.dataset.boardBg) === (sc.bg || 0) % BOARD_BGS.length));
       const bgDef = BOARD_BGS[(sc.bg || 0) % BOARD_BGS.length];
       ctxBg.clearRect(0, 0, cvBg.width, cvBg.height);
       ctxBg.fillStyle = bgDef.fill;
@@ -320,6 +323,7 @@
       redrawInk();
     }
     window.__cbResizeBoard = sizeLayers;
+    if (typeof ResizeObserver === 'function') new ResizeObserver(sizeLayers).observe(stage);
 
     const tbSizeRange = document.getElementById('board-tb-size');
     const tbSizeVal = document.getElementById('board-tb-size-val');
@@ -488,35 +492,47 @@
     renderBoardTextBoxes();
     syncPenColorUI();
     window.addEventListener('resize', sizeLayers);
+    const TOOL_GROUP = { 'stroke-eraser': 'eraser', line: 'shape', rect: 'shape', circle: 'shape' };
+    let lastShape = 'line';
+    function syncToolUI() {
+      document.querySelectorAll('[data-btool]').forEach(x => x.classList.toggle('active', x.dataset.btool === tool));
+      const grp = TOOL_GROUP[tool] || tool;
+      document.querySelectorAll('[data-tool-group]').forEach(x => x.classList.toggle('active', x.dataset.toolGroup === grp));
+      if (grp === 'shape') lastShape = tool;
+    }
+    // 지우개·글자·도형은 누르면 도구가 바로 잡히고, 고를 것이 위에 펼쳐진다
+    document.querySelectorAll('.pen-btn:not([data-btool])').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.toolGroup;
+      if ((TOOL_GROUP[tool] || tool) === k) return;
+      tool = k === 'shape' ? lastShape : k;
+      syncToolUI();
+      cvLive.style.cursor = tool === 'text' ? 'text' : 'crosshair';
+      renderBoardTextBoxes();
+      if (tool === 'text') showToast('칠판을 누르면 글상자가 생깁니다');
+    }));
     document.querySelectorAll('[data-btool]').forEach(b => b.addEventListener('click', () => {
       tool = b.dataset.btool;
-      document.querySelectorAll('[data-btool]').forEach(x => x.classList.toggle('active', x === b));
-      const names = {
-        pen: '🖊️ 펜', highlighter: '형광펜', line: '📏 직선', rect: '▭ 사각형', circle: '◯ 원',
-        text: '글상자 (칠판을 눌러 추가)', move: '✋ 이동 (글상자·활동지 드래그)', eraser: '🧹 지우개', 'stroke-eraser': '✂️ 획/개체 지우기'
-      };
+      syncToolUI();
+      if (b.classList.contains('pen-btn')) setWidgetPan(document.getElementById('w-board'), null);
       cvLive.style.cursor = tool === 'move' ? 'grab' : tool === 'text' ? 'text' : 'crosshair';
       renderBoardTextBoxes();
-      showToast((names[tool] || tool) + ' 모드');
     }));
     document.querySelectorAll('[data-bwidth]').forEach(b => b.addEventListener('click', () => {
       penWidth = Number(b.dataset.bwidth) || 4;
-      document.querySelectorAll('[data-bwidth]').forEach(x => x.classList.toggle('active', x === b));
+      document.querySelectorAll('[data-bwidth]').forEach(x => x.classList.toggle('active', Number(x.dataset.bwidth) === penWidth));
     }));
     document.querySelectorAll('.color-dot').forEach(d => d.addEventListener('click', () => {
       setBoardPenColor(d.dataset.color);
       if (tool === 'eraser' || tool === 'stroke-eraser') tool = 'pen';
-      document.querySelectorAll('[data-btool]').forEach(x => x.classList.toggle('active', x.dataset.btool === tool));
+      syncToolUI();
     }));
-    document.getElementById('btn-board-bg').addEventListener('click', () => {
-      const sc = curScene();
-      sc.bg = ((sc.bg || 0) + 1) % BOARD_BGS.length;
-      const autoCol = autoSwitchPenColorForSurface('bg');
+    syncToolUI();
+    document.querySelectorAll('[data-board-bg]').forEach(b => b.addEventListener('click', () => {
+      curScene().bg = Number(b.dataset.boardBg);
+      autoSwitchPenColorForSurface('bg');
       drawBg();
       persistLocal();
-      const colTxt = autoCol ? ` · 펜 ${PEN_COLOR_NAMES[autoCol] || autoCol}` : '';
-      showToast('🎨 배경: ' + BOARD_BGS[sc.bg].name + colTxt);
-    });
+    }));
     document.getElementById('btn-board-sheet').addEventListener('click', () => {
       document.getElementById('file-board-sheet').click();
     });
@@ -531,7 +547,7 @@
           curScene().sheet = { kind: 'pdf', pdfKey, pdfData: new Uint8Array(fr.result), page: 1, totalPages: 1, zoom: 1, rot: 0, ox: 0, oy: 0 };
           const autoCol = autoSwitchPenColorForSurface('sheet');
           drawBg();
-          showToast(autoCol ? '📄 PDF 활동지를 열었습니다. 흰 펜을 검정으로 자동 전환했습니다.' : '📄 PDF 활동지를 열었습니다.');
+          showToast(autoCol ? 'PDF 활동지를 열었습니다. 흰 펜을 검정으로 자동 전환했습니다.' : 'PDF 활동지를 열었습니다.');
         };
         fr.readAsArrayBuffer(file);
       } else {
@@ -826,6 +842,9 @@
 
     let sheetDrag = null;
     const isShapeTool = (t) => t === 'line' || t === 'rect' || t === 'circle';
+    window.addEventListener('pointerup', () => { if (document.querySelector('#w-board .w-pan.open') && !drawing && boardTouched) { boardTouched = false; setWidgetPan(document.getElementById('w-board'), null); } });
+    let boardTouched = false;
+    cvLive.addEventListener('pointerdown', () => { boardTouched = true; });
     cvLive.addEventListener('pointerdown', (e) => {
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType || 'touch' });
       // 2. 판서 이동/확대 분리: 이동 모드에서는 핀치 확대를 끄고, 그리기 중 두 번째 접촉(손바닥)이 닿아도 획을 취소하지 않으며 임계치(42px) 이상 벌어질 때만 핀치 시작
@@ -912,7 +931,7 @@
               }
             });
           }
-          redrawInk(); persistLocal(); showToast('✂️ 획/개체 삭제됨');
+          redrawInk(); persistLocal(); showToast('획/개체 삭제됨');
         }
         return;
       }

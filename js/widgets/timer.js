@@ -125,9 +125,6 @@
       elM1.textContent = String(m % 10);
       elS10.textContent = String(Math.floor(s / 10));
       elS1.textContent = String(s % 10);
-      dig.querySelectorAll('.timer-arrow-btn').forEach(btn => {
-        btn.style.display = timerMode === 'timer' ? 'inline-flex' : 'none';
-      });
     } else if (dig) {
       dig.textContent = formatTimerKorean(val);
     }
@@ -137,7 +134,10 @@
       else if (timerSec <= 30) dig.classList.add('warn-30');
     }
     const titleLbl = document.getElementById('timer-title-lbl');
-    if (titleLbl) titleLbl.textContent = timerMode === 'stopwatch' ? '⏰ 알람 · 스톱워치' : '⏰ 알람';
+    if (titleLbl) titleLbl.textContent = timerMode === 'stopwatch' ? '스톱워치' : '알람';
+    document.querySelectorAll('[data-set-sec]').forEach(b => b.classList.toggle('active', timerMode === 'timer' && Number(b.dataset.setSec) === timerSec));
+    document.getElementById('w-timer').classList.toggle('is-stopwatch', timerMode === 'stopwatch');
+    document.getElementById('w-timer').classList.toggle('timer-running', timerRunning);
     const bT = document.getElementById('btn-tmode-timer');
     const bS = document.getElementById('btn-tmode-sw');
     if (bT) bT.classList.toggle('active', timerMode === 'timer');
@@ -150,6 +150,6 @@
     if (aRow) aRow.style.display = timerMode === 'timer' ? 'flex' : 'none';
     if (sRow) sRow.style.display = timerMode === 'timer' ? 'flex' : 'none';
     if (dWrap) dWrap.style.display = timerMode === 'timer' ? 'inline-flex' : 'none';
-    document.getElementById('btn-timer-toggle').textContent = timerRunning ? '⏸ 일시정지' : '▶ 시작';
+    document.getElementById('btn-timer-toggle').textContent = timerRunning ? '멈춤' : '시작';
     if (window.__cbRemoteNotify) window.__cbRemoteNotify();
   }

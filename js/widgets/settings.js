@@ -4,7 +4,7 @@
     if (window.__cbRemoteNotify) window.__cbRemoteNotify();
   };
   document.getElementById('btn-pin-lock').addEventListener('click', () => {
-    if (!state.teacherPin) { showToast('⚙️ 설정에서 교사 PIN을 먼저 등록해 주세요.'); return; }
+    if (!state.teacherPin) { showToast('설정에서 교사 PIN을 먼저 등록해 주세요.'); return; }
     state.isLocked = true;
     document.getElementById('pin-unlock-input').value = '';
     persistLocal(); applyPinLock();
@@ -14,7 +14,7 @@
     if (state.teacherPin && entered === state.teacherPin) {
       state.isLocked = false;
       persistLocal(); applyPinLock();
-      showToast('🔓 교사 화면 잠금 해제됨');
+      showToast('교사 화면 잠금 해제됨');
     } else {
       showToast('PIN 번호가 일치하지 않습니다.');
     }
@@ -46,7 +46,7 @@
     persistLocal();
     renderRoster(); renderAttendance(); renderPoll(); renderVoiceNotes(); renderComm(); applyWidgets();
     if (window.__cbRefreshBoard) window.__cbRefreshBoard();
-    showToast('🆕 새 수업 시작 (' + state.selectedPeriod + ')');
+    showToast('새 수업 시작 (' + state.selectedPeriod + ')');
   }
   window.__resetForNewLesson = resetForNewLesson;
   document.getElementById('btn-new-lesson').addEventListener('click', () => {
@@ -73,10 +73,10 @@
       <div class="info-card" style="margin-bottom:8px;">
         <div style="font-weight:800;">${escHtml(p.date || '')} · ${escHtml(p.period || '')} · ${escHtml(p.progress || '(진도 미입력)')}</div>
         <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="tool-btn" onclick="window.__cbLoadPast(${items.length - 1 - idx}, 'ref')">👀 참고</button>
+          <button class="tool-btn" onclick="window.__cbLoadPast(${items.length - 1 - idx}, 'ref')">참고</button>
           <button class="tool-btn" onclick="window.__cbLoadPast(${items.length - 1 - idx}, 'cont')">➕ 이어쓰기</button>
-          <button class="tool-btn active" onclick="window.__cbLoadPast(${items.length - 1 - idx}, 'edit')">✏️ 기록수정</button>
-          <button class="tool-btn danger-tool" onclick="window.__cbDeletePast('${escHtml(p.lessonId || '')}')">🗑️ 삭제</button>
+          <button class="tool-btn active" onclick="window.__cbLoadPast(${items.length - 1 - idx}, 'edit')">기록수정</button>
+          <button class="tool-btn danger-tool" onclick="window.__cbDeletePast('${escHtml(p.lessonId || '')}')">삭제</button>
         </div>
       </div>`).join('');
   }
@@ -117,7 +117,7 @@
         }
       });
       renderPastList(state.pastSessions.filter(p => p.className === state.selectedClass));
-      showToast(`☁️ 서버 차시 ${items.length}건 불러옴`);
+      showToast(`서버 차시 ${items.length}건 불러옴`);
     }).catch(e => showToast('서버 차시 조회 실패: ' + e.message));
   });
   window.__cbLoadPast = async (index, mode) => {
@@ -126,7 +126,7 @@
     if (!p) return;
     if (p.fileId) {
       try {
-        showToast('☁️ 지난 차시 전체 내용을 불러오는 중...');
+        showToast('지난 차시 전체 내용을 불러오는 중...');
         const rr = await apiGet('load_past_session', { fileId: p.fileId });
         const sess = (rr && rr.session) || null;
         if (sess) {
@@ -159,7 +159,7 @@
       setPrimaryNoticePlainText(p.noticeText || '');
       state.lessonId = p.lessonId || state.lessonId;
       state.editingPast = p;
-      document.getElementById('past-edit-banner-text').textContent = `⏪ 이전 차시 기록수정 중 (${p.date} ${p.period} · ${state.lessonId})`;
+      document.getElementById('past-edit-banner-text').textContent = `이전 차시 기록수정 중 (${p.date} ${p.period} · ${state.lessonId})`;
       document.getElementById('past-edit-banner').classList.add('open');
       showToast('이전 차시 기록수정 모드 활성화');
     }
@@ -183,7 +183,7 @@
       const btn = document.createElement('button');
       btn.className = 'wctx-item';
       btn.style.flex = '1';
-      btn.innerHTML = `<span>⭐ ${escHtml(item.name)}</span>`;
+      btn.innerHTML = `<span>${escHtml(item.name)}</span>`;
       btn.addEventListener('click', () => {
         state.widgets = Object.assign(defaultWidgets(), JSON.parse(JSON.stringify(item.widgets || {})));
         persistLocal(); applyWidgets();
@@ -209,24 +209,9 @@
   function applyPresetLayout(kind) {
     const next = defaultWidgets();
     Object.values(next).forEach(c => { c.visible = false; c.maximized = false; c.minimized = false; });
-    const ws = document.getElementById('workspace');
-    const W = Math.max(600, ws.clientWidth || window.innerWidth);
-    const H = Math.max(360, ws.clientHeight || (window.innerHeight - 100));
-    if (kind === 'lecture') {
-      next['w-board'] = Object.assign(next['w-board'], { visible: true, x: 10, y: 10, w: Math.round(W * 0.66), h: H - 20 });
-      next['w-notice'] = Object.assign(next['w-notice'], { visible: true, x: Math.round(W * 0.66) + 20, y: 10, w: Math.round(W * 0.34) - 30, h: Math.round(H * 0.5) });
-    } else if (kind === 'group') {
-      next['w-groups'] = Object.assign(next['w-groups'], { visible: true, x: 10, y: 10, w: Math.round(W * 0.6), h: H - 20 });
-      next['w-timer'] = Object.assign(next['w-timer'], { visible: true, x: Math.round(W * 0.6) + 20, y: 10, w: Math.round(W * 0.4) - 30, h: Math.round(H * 0.48) });
-      next['w-notice'] = Object.assign(next['w-notice'], { visible: true, x: Math.round(W * 0.6) + 20, y: Math.round(H * 0.48) + 20, w: Math.round(W * 0.4) - 30, h: Math.round(H * 0.52) - 30 });
-    } else if (kind === 'actcomm') {
-      next['w-groups'] = Object.assign(next['w-groups'], { visible: true, x: 10, y: 10, w: Math.round(W * 0.58), h: H - 20 });
-      next['w-comm'] = Object.assign(next['w-comm'], { visible: true, x: Math.round(W * 0.58) + 20, y: 10, w: Math.round(W * 0.42) - 30, h: H - 20 });
-    } else if (kind === 'eval') {
-      next['w-board'] = Object.assign(next['w-board'], { visible: true, x: 10, y: 10, w: Math.round(W * 0.54), h: H - 20 });
-      next['w-picker'] = Object.assign(next['w-picker'], { visible: true, x: Math.round(W * 0.54) + 20, y: 10, w: Math.round(W * 0.46) - 30, h: Math.round(H * 0.46) });
-      next['w-poll'] = Object.assign(next['w-poll'], { visible: true, x: Math.round(W * 0.54) + 20, y: Math.round(H * 0.46) + 20, w: Math.round(W * 0.46) - 30, h: Math.round(H * 0.54) - 30 });
-    }
+    const sets = { lecture: ['w-board', 'w-notice'], group: ['w-groups', 'w-timer', 'w-notice'], actcomm: ['w-groups', 'w-comm'], eval: ['w-board', 'w-picker', 'w-poll'] };
+    Object.values(next).forEach(c => { delete c.slot; });
+    (sets[kind] || []).forEach((id, n) => { next[id].visible = true; next[id].slot = ['main', 's1', 's2'][n]; });
     state.widgets = next;
     persistLocal(); applyWidgets();
   }
@@ -246,7 +231,7 @@
     if (!Array.isArray(state.savedLayouts)) state.savedLayouts = [];
     state.savedLayouts.push({ id: 'lay_' + Date.now(), name: name.trim(), widgets: JSON.parse(JSON.stringify(state.widgets)) });
     persistLocal(); renderSavedLayoutsMenu();
-    showToast(`💾 '${name.trim()}' 배치 저장됨`);
+    showToast(`'${name.trim()}' 배치 저장됨`);
   });
   document.getElementById('btn-layout-reset-do').addEventListener('click', () => {
     state.widgets = defaultWidgets();
@@ -273,7 +258,7 @@
     state.teacherPin = '';
     document.getElementById('setting-pin-input').value = '';
     persistLocal();
-    showToast('🔓 교사 PIN 해제됨');
+    showToast('교사 PIN 해제됨');
   });
   const sttKeyToggleBtn = document.getElementById('btn-stt-key-toggle');
   if (sttKeyToggleBtn) {
@@ -282,7 +267,7 @@
       if (!inp) return;
       const show = inp.type === 'password';
       inp.type = show ? 'text' : 'password';
-      sttKeyToggleBtn.textContent = show ? '🙈 가리기' : '👁️ 보기';
+      sttKeyToggleBtn.textContent = show ? '🙈 가리기' : '보기';
     });
   }
   const openSettingsModal = () => {
@@ -294,7 +279,7 @@
     const sttKeyIn = document.getElementById('setting-stt-key');
     if (sttKeyIn) { sttKeyIn.value = state.sttApiKey || ''; sttKeyIn.type = 'password'; }
     const sttToggleBtn = document.getElementById('btn-stt-key-toggle');
-    if (sttToggleBtn) sttToggleBtn.textContent = '👁️ 보기';
+    if (sttToggleBtn) sttToggleBtn.textContent = '보기';
     const copySrc = document.getElementById('copy-src-class');
     copySrc.innerHTML = Object.keys(state.rosters).map(k => `<option value="${escHtml(k)}">${escHtml(k)}반</option>`).join('');
     copySrc.value = state.selectedClass;
@@ -352,7 +337,7 @@
     document.getElementById('setting-rosters-text').value = Object.entries(state.rosters).map(([k, arr]) => `${k}: ${arr.join(', ')}`).join('\n');
     rebuildClassSelect();
     persistLocal();
-    showToast(`📋 ${src}반 → ${dst}반 복사 완료`);
+    showToast(`${src}반 → ${dst}반 복사 완료`);
   });
   document.getElementById('btn-rosters-pull').addEventListener('click', () => {
     apiGet('get_rosters', {}).then(r => {
@@ -374,7 +359,7 @@
       }
       rebuildClassSelect(); persistLocal();
       renderRoster(); renderAttendance(); renderComm(); renderPickerExcludePanel(); refreshVoiceStudentSelect(); refreshQr();
-      showToast('☁️ 시트 명렬 불러오기 완료');
+      showToast('시트 명렬 불러오기 완료');
     }).catch(e => showToast('명렬 불러오기 실패: ' + e.message));
   });
   document.getElementById('btn-rosters-push').addEventListener('click', () => {
@@ -383,7 +368,7 @@
       out[cls] = arr.map(s => { const p = s.split(' '); return { id: p[0] || '', name: p.slice(1).join(' ') || s }; });
     });
     apiPost('save_rosters', { rosters: out })
-      .then(() => showToast('☁️ 시트에 명렬 저장 완료'))
+      .then(() => showToast('시트에 명렬 저장 완료'))
       .catch(e => showToast('명렬 저장 실패: ' + e.message));
   });
   document.getElementById('btn-save-settings').addEventListener('click', () => {
@@ -393,7 +378,7 @@
     localStorage.setItem('cb_v4_api_token', state.apiToken);
     const pinVal = document.getElementById('setting-pin-input').value.trim();
     if (pinVal && !state.teacherPin) {
-      alert('🔒 PIN 최초 설정 안내\n\nPIN은 이 기기의 브라우저에만 저장됩니다.\nPIN을 잊어버리면 브라우저의 사이트 저장 데이터를 지워야 잠금이 풀리며, 이때 기기에 저장된 설정도 함께 초기화됩니다.');
+      alert('PIN 최초 설정 안내\n\nPIN은 이 기기의 브라우저에만 저장됩니다.\nPIN을 잊어버리면 브라우저의 사이트 저장 데이터를 지워야 잠금이 풀리며, 이때 기기에 저장된 설정도 함께 초기화됩니다.');
     }
     if (pinVal) state.teacherPin = pinVal;
     state.sttProvider = document.getElementById('setting-stt-provider').value || 'none';
@@ -426,7 +411,7 @@
     renderRoster(); renderAttendance(); renderComm(); renderPickerExcludePanel(); refreshVoiceStudentSelect(); refreshQr();
     if (typeof refreshRemoteSettingsUI === 'function') refreshRemoteSettingsUI();
     document.getElementById('modal-settings').classList.remove('open');
-    showToast('⚙️ 설정 저장 완료');
+    showToast('설정 저장 완료');
   });
   // === 저장 모달 ===
   document.getElementById('btn-save-lesson').addEventListener('click', () => {
@@ -467,8 +452,8 @@
   });
   document.getElementById('btn-send-gas').addEventListener('click', async (ev) => {
     const __btn = ev.currentTarget; const __orig = __btn.textContent;
-    __btn.disabled = true; __btn.textContent = '⏳ 전송 중... (수십 초 걸릴 수 있어요)';
-    showToast('☁️ 드라이브·시트로 전송 중...');
+    __btn.disabled = true; __btn.textContent = '전송 중... (수십 초 걸릴 수 있어요)';
+    showToast('드라이브·시트로 전송 중...');
     let __ok = false; try { await __sendGasInner(); __ok = true; } catch (e) { showToast('전송 실패: ' + e.message); } finally { __btn.disabled = false; __btn.textContent = __orig; if (__ok && window.__newLessonAfterSave) { window.__newLessonAfterSave = false; document.getElementById('modal-save').classList.remove('open'); if (window.__resetForNewLesson) window.__resetForNewLesson(); } }
   });
   async function __sendGasInner() {
@@ -527,7 +512,7 @@
       });
       await apiPost('save_past_session', { className: state.selectedClass, session: snap }).catch(() => {});
       document.getElementById('modal-save').classList.remove('open');
-      showToast('☁️ 구글 드라이브(모든 화면)·누적시트(18컬럼) 전송 완료!');
+      showToast('구글 드라이브(모든 화면)·누적시트(18컬럼) 전송 완료!');
     } catch (e) {
       document.getElementById('modal-save').classList.remove('open');
       showToast('로컬 아카이브에 저장됨 (' + e.message + ')');
@@ -555,7 +540,7 @@
     globalRedoStack.push(act);
     persistLocal();
     updateUndoRedoButtons();
-    showToast('↩️ 실행취소: ' + (act.label || ''));
+    showToast('실행취소: ' + (act.label || ''));
   }
   function performGlobalRedo() {
     const act = globalRedoStack.pop();

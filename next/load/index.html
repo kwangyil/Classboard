@@ -28,7 +28,7 @@ ul{margin:0;padding-left:20px}li{margin:4px 0}.bad{color:var(--red)}
 </main><script>
 'use strict';
 // 가짜 학생 접속 시험. 실제 화면(lesson.js의 LessonNet)과 같은 간격으로 같은 요청을 보낸다. 간격을 바꾸면 여기도 바꾼다.
-// 학생: 3초마다 보고 마지막 답이 5초 넘었으면 lesson_rev, 글은 멈춘 뒤 2.5초(길어도 12초)에 lesson_put. 칠판 4초, 선생님 폰 6초.
+// 학생: 3초마다 보고 마지막 답이 5초 넘었으면 lesson_rev, 글은 멈춘 뒤 2.5초(길어도 12초)에 lesson_put(답에 새 소식이 같이 온다). 쪽지를 받은 모둠만 이렇게 자주 묻고 평소에는 10초마다 묻는다. 여기서는 모두 쪽지를 받은 때로 잰다. 칠판 4초, 선생님 폰 6초.
 // 기록 시트에 쓰는 요청(lesson_tidy, lesson_record, lesson_log)은 부르지 않는다.
 const Q = new URLSearchParams(location.search), LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 const SRV = (LOCAL && Q.get('lsrv')) || 'https://script.google.com/macros/s/AKfycbxGH5mObuv3oIA1vYbDF3-pnSYJtWgZNCXqq6OaQpwQq4JoaFBK9LsUH2IdJFCHewEHGw/exec';
@@ -75,7 +75,7 @@ async function student(st, i) {
 }
 async function put(st, u) {                                       // 실패하면 실제 화면처럼 6초 뒤에 다시 보낸다
   for (let c = 0; u.dirty && c < 12; c++) {
-    try { const r = await call(st, 'lesson_put', { token: u.key, id: st.id, ...u.me, n: u.n, v: u.v }); u.n = r.n; u.puts = (u.puts || 0) + 1; u.dirty = false; if (r.v) Object.keys(r.v).forEach(x => { if (!u.v[x]) u.v[x] = r.v[x]; }); }
+    try { const r = await call(st, 'lesson_put', { token: u.key, id: st.id, ...u.me, n: u.n, v: u.v }); u.n = r.n; u.ok = performance.now(); u.puts = (u.puts || 0) + 1; u.dirty = false; if (r.v) Object.keys(r.v).forEach(x => { if (!u.v[x]) u.v[x] = r.v[x]; }); }
     catch (_) { u.retry = (u.retry || 0) + 1; await sleep(6000); }
   }
 }

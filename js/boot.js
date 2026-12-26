@@ -1,11 +1,14 @@
   // === 부팅 및 이벤트 연결 ===
   restoreLocal();
+  if (TRIAL) setAutoSaveBadge('ok');
   loadAppInfo();
   const checkModeAndStart = () => {
     const mode = String(GAS_PARAMS.mode || '').toLowerCase();
     if (['student', 'poll', 'voice', 'cam', 'media', 'teacher', 'remote'].includes(mode)) {
-      initStudentMode(mode);
+      if (ClassJoin.needed(mode)) ClassJoin.start(mode, () => initStudentMode(mode)); else initStudentMode(mode);
     }
+    if (mode === 'prep') LessonPrep.init();
+    if (mode === 'check') LessonCheck.init();
   };
   if (window.google && google.script && google.script.url && google.script.url.getLocation) {
     google.script.url.getLocation(loc => {

@@ -138,7 +138,7 @@
       time: new Date().toISOString(),
       fromKey,
       toKey,
-      rec: TRIAL ? LessonNet.rec(state.selectedClass, { kind: 'comm', from: anon ? '익명' : fromStu, to: toStu === '선생님' ? [] : [toStu], text: msg }) : null
+      rec: LessonNet.rec(state.selectedClass, { kind: 'comm', from: anon ? '익명' : fromStu, to: toStu === '선생님' ? [] : [toStu], text: msg })
     });
     persistLocal();
     renderComm();
@@ -261,7 +261,8 @@
       d.innerHTML = `<span>${escHtml(text)}</span><button class="comm-msg-del" title="메시지 삭제">×</button>`;
       d.querySelector('.comm-msg-del').addEventListener('click', () => {
         const removed = state.commMessages.splice(i, 1)[0];
-        if (removed && removed.rec) LessonNet.unrec(String(removed.toKey).split('_')[0], removed.rec);
+        if (removed && /^sc_/.test(removed.id || '')) state.commGone = (state.commGone || []).concat(removed.id).slice(-200); // 서버 목록에서 다시 들어오지 않게
+        if (removed && removed.rec) LessonNet.unrec(removed.cls || String(removed.toKey).split('_')[0], removed.rec);
         if (removed && typeof removed === 'object' && state.commStats) {
           if (removed.fromKey && state.commStats[removed.fromKey]) {
             state.commStats[removed.fromKey].sent = Math.max(0, (state.commStats[removed.fromKey].sent || 0) - 1);

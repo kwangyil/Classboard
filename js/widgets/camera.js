@@ -109,7 +109,9 @@
       snapMaskMode = false;
       document.getElementById('btn-cam-sharp').classList.remove('active');
       document.getElementById('btn-cam-mask-mode').classList.remove('active');
-      document.getElementById('cam-snap-tools').style.display = 'flex';
+      document.getElementById('cam-snap-tools').style.display = '';
+      document.getElementById('w-cam').classList.add('has-snap');
+      setWidgetPan(document.getElementById('w-cam'), 'fix');
       compareSnaps.push(dataUrl);
       if (compareSnaps.length > 2) compareSnaps = compareSnaps.slice(-2);
       renderProcessedSnap();
@@ -122,6 +124,7 @@
       try {
         camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
         document.getElementById('cam-video').srcObject = camStream;
+        document.getElementById('w-cam').classList.add('cam-on');
         applyCamVideoTransform();
         showToast('카메라 연결됨 (가로 고정)');
       } catch (_) {
@@ -143,10 +146,10 @@
       const fBtn = document.getElementById('btn-cam-fit-float');
       if (wCam) wCam.classList.toggle('cam-fill-cover', !!camFillCover);
       if (dBtn) {
-        dBtn.textContent = camFillCover ? '📐 꽉 채우기' : '📐 비율 유지';
+        dBtn.textContent = camFillCover ? '꽉 채우기' : '비율 유지';
         dBtn.classList.toggle('active', !!camFillCover);
       }
-      if (fBtn) fBtn.textContent = camFillCover ? '📐 비율 유지' : '📐 넓히기';
+      if (fBtn) fBtn.textContent = camFillCover ? '비율 유지' : '넓히기';
     }
     const toggleCamFit = () => { camFillCover = !camFillCover; syncCamFitUI(); };
     const camFitD = document.getElementById('btn-cam-fit-drawer');
@@ -181,7 +184,6 @@
         if (panel) panel.style.display = 'none';
         if (qrEl) qrEl.removeAttribute('src');
         if (state.widgets['w-cam']) {
-          state.widgets['w-cam'].toolsOpen = false;
           applyWidgetGeom('w-cam');
         }
       } else {
@@ -210,11 +212,7 @@
       statusEl.textContent = '무선 연결 준비 중...';
       peerHost = new window.Peer(roomId);
       peerHost.on('open', (id) => {
-        const base = getAppBaseUrl();
-        const sep = base.includes('?') ? '&' : '?';
-        const gasParam = (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? '&gas=' + encodeURIComponent(state.gasUrl) : '';
-        const tokenParam = state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : '';
-        camPeerUrl = `${base}${sep}mode=cam&peer=${encodeURIComponent(id)}&cls=${encodeURIComponent(state.selectedClass)}${gasParam}${tokenParam}`;
+        camPeerUrl = studentQrUrl('cam', { peer: id });
         statusEl.textContent = '무선 대기 중 — 휴대폰으로 아래 QR을 찍어 연결하세요.';
         renderQrLocal('cam-peer-qr', camPeerUrl, 120);
           if (activeRemoteConn && activeRemoteConn.open) { try { activeRemoteConn.send({ type: 'cam_ready', camPeerId: id }); } catch (_) {} }
@@ -381,5 +379,7 @@ if (state.widgets['w-cam'] && (!state.widgets['w-cam'].visible || state.widgets[
       if (peerHost) { try { peerHost.destroy(); } catch (_) {} peerHost = null; }
       document.getElementById('cam-video').srcObject = null;
       document.getElementById('cam-peer-panel').style.display = 'none';
+      document.getElementById('w-cam').classList.remove('cam-on', 'cam-connected');
+      setWidgetPan(document.getElementById('w-cam'), null);
     });
   }

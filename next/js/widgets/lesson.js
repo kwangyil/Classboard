@@ -4,44 +4,44 @@
   // LessonStore는 이 브라우저에 바로 저장하고, LessonNet이 서버(classboard-gas의 Lesson.js)와 맞춘다.
   // live = 수업 중에 바뀌는 것: notes(모둠마다 지금 볼 수 있는 쪽지), show(칠판에 띄운 글), hints(학생에게 보낸 힌트). 칠판과 선생님 폰이 함께 쓴다.
   const LessonStore = {
-    key: (cls) => `cb_lesson_${cls}_next`,
+    key: (cls) => `cb_lesson_${cls}${SFX}`,
     workPrefix: (cls, id) => `cb_lessonwork_${cls}_${id}_`,
     read(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } },
     write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } },
     lesson(cls) { return this.read(this.key(cls)); },
     saveLesson(cls, v) { if (LessonNet.on()) { v.at = Date.now(); LessonNet.pushLesson(cls, v); } return this.write(this.key(cls), v); },
-    work(cls, id, no) { return this.read(this.workPrefix(cls, id) + no + '_next') || { v: {} }; },
-    saveWork(cls, id, no, w) { return this.write(this.workPrefix(cls, id) + no + '_next', w); },
-    live(cls, id) { return this.read(`cb_lessonlive_${cls}_${id}_next`) || { notes: {}, show: null }; },
-    saveLive(cls, id, v) { return this.write(`cb_lessonlive_${cls}_${id}_next`, v); },
+    work(cls, id, no) { return this.read(this.workPrefix(cls, id) + no + SFX) || { v: {} }; },
+    saveWork(cls, id, no, w) { return this.write(this.workPrefix(cls, id) + no + SFX, w); },
+    live(cls, id) { return this.read(`cb_lessonlive_${cls}_${id}${SFX}`) || { notes: {}, show: null }; },
+    saveLive(cls, id, v) { return this.write(`cb_lessonlive_${cls}_${id}${SFX}`, v); },
     // 한 활동지를 여러 시간에 나눠 쓰거나 다른 활동지로 바꿨다 돌아와도 단계와 답이 남게 따로 보관한다.
-    pastKey: (cls, id) => `cb_lessonpast_${cls}_${id}_next`,
+    pastKey: (cls, id) => `cb_lessonpast_${cls}_${id}${SFX}`,
     library() {
-      let l = this.read('cb_lessonlib_next');
+      let l = this.read('cb_lessonlib' + SFX);
       if (!Array.isArray(l)) {
         l = [{ id: 's1', src: LESSON_SAMPLES.activity }, { id: 's2', src: LESSON_SAMPLES.choice }];
-        this.write('cb_lessonlib_next', l);
+        this.write('cb_lessonlib' + SFX, l);
       }
       return l;
     },
-    saveLibrary(l) { if (LessonNet.on()) LessonNet.pushLib(l); return this.write('cb_lessonlib_next', l); }
+    saveLibrary(l) { if (LessonNet.on()) LessonNet.pushLib(l); return this.write('cb_lessonlib' + SFX, l); }
   };
 
   // ---------- 서버와 맞추기 ----------
   // 화면은 늘 브라우저에 먼저 저장하고 움직인다. 인터넷이 끊겨도 쓰던 글은 남고, 이어지면 저절로 보낸다.
   const LESSON_SRV_URL = 'https://script.google.com/macros/s/AKfycbxGH5mObuv3oIA1vYbDF3-pnSYJtWgZNCXqq6OaQpwQq4JoaFBK9LsUH2IdJFCHewEHGw/exec'; // 시험용 서버 주소. 비어 있으면 서버 없이 돈다.
-  const LESSON_SRV = !TRIAL ? '' : (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && GAS_PARAMS.lsrv) || LESSON_SRV_URL;
+  const LESSON_SRV = (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && GAS_PARAMS.lsrv) || (TRIAL ? LESSON_SRV_URL : state.gasUrl);
   const LessonNet = {
     token() { return (state.apiToken || GAS_PARAMS.token || '').trim(); },
     on() { return !!LESSON_SRV && !!this.token(); },
     dev() {
-      const k = 'cb_lessondev_next';
+      const k = 'cb_lessondev' + SFX;
       try { let v = localStorage.getItem(k); if (!v) { v = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem(k, v); } return v; } catch (_) { return this._dev || (this._dev = 'd' + Math.random().toString(36).slice(2)); }
     },
     async call(action, payload, keepalive) {
       const ac = new AbortController(), t = setTimeout(() => ac.abort(), 25000);
       try {
-        const r = await fetch(LESSON_SRV, { method: 'POST', redirect: 'follow', keepalive: !!keepalive, signal: ac.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, token: this.token(), trial: true }, payload)) });
+        const r = await fetch(LESSON_SRV, { method: 'POST', redirect: 'follow', keepalive: !!keepalive, signal: ac.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, token: this.token(), trial: TRIAL }, payload)) });
         if (!r.ok) throw new Error('서버에 닿지 않습니다');
         return parseGasJsonText(await r.text(), r.status);
       } finally { clearTimeout(t); }
@@ -68,7 +68,7 @@
       this.opened[cls] = 1;
       try {
         const r = await this.asTeacher('lesson_open', cls, {}), mine = LessonStore.lesson(cls);
-        if (Array.isArray(r.lib)) LessonStore.write('cb_lessonlib_next', r.lib); else this.pushLib(LessonStore.library());
+        if (Array.isArray(r.lib)) LessonStore.write('cb_lessonlib' + SFX, r.lib); else this.pushLib(LessonStore.library());
         if (r.lesson && (!mine || (mine.at || 0) < (r.lesson.at || 0))) LessonStore.write(LessonStore.key(cls), r.lesson);
         else if (mine && (!r.lesson || (mine.at || 0) > (r.lesson.at || 0))) this.pushLesson(cls, mine);
         this.say('');
@@ -107,7 +107,7 @@
       return this.asTeacher('lesson_tidy', cls, { id: l.id, lesson: l, date: l.day.date, period: l.day.period, note: today ? (state.todayProgress || '') : '', absent, roster, done: !!done }).catch(() => {});
     },
     // 칠판에서 생긴 기록(피드백, 소통)을 수업 시트의 학생기록으로 보낸다. 이 컴퓨터에 먼저 적어 두어 끊겨도 잃지 않는다.
-    recKey: 'cb_lessonrec_next',
+    recKey: 'cb_lessonrec' + SFX,
     rec(cls, x) {
       if (!this.on() || !x.to.length) return null;
       const item = Object.assign({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: lessonToday(), p: (LessonDay.lesson() || {}).p || '' }, x);
@@ -134,7 +134,7 @@
       clearTimeout(this.recT);
       if ((LessonStore.read(this.recKey) || []).length) this.recT = setTimeout(() => this.flushRec(), ok ? 300 : 10000);
     },
-    // 시험판에서도 피드백과 고마워는 시험용 시트에 남긴다. 나머지 요청은 null을 돌려 예전처럼 막는다.
+    // 피드백은 학생기록에도 남긴다. 친구에게 남긴 말과 질문은 시험판에서만 여기로 온다(수업용은 서버가 적는다).
     route(action, d) {
       if (!this.on()) return null;
       if (action === 'teacher_feedback') {
@@ -155,7 +155,7 @@
     },
     // ----- 학생 -----
     now: undefined, okAt: 0, lesson: null, stuMsg: '', saved: '', busy: false,
-    async poll(cls) { const r = await this.call('lesson_rev', { className: cls }); this.now = r.now; this.okAt = Date.now(); return r.now; },
+    async poll(cls) { const r = await this.call('lesson_rev', { className: cls }); this.now = r.now; if (r.gate) this.gate = r.gate; this.okAt = Date.now(); return r.now; },
     async fetch(cls, me) {
       const want = me && this.now ? [cls, me.no, me.name, this.now.id, this.now.rev, JSON.stringify(((this.now.notes || {})[this.grp]) || []), (this.now.h || {})[me.no] || 0].join('|') : '';
       if (!want) { this.lesson = null; this.got = ''; return; }
@@ -193,12 +193,13 @@
         const r = await this.call('lesson_put', { className: j.cls, id: j.id, no: j.me.no, name: j.me.name, dev: this.dev(), n: w.n || 0, v: w.v }, leaving);
         const live = LessonStudent.me && LessonStudent.me.no === j.me.no && LessonStudent.lesson && LessonStudent.lesson.id === j.id ? LessonStudent.work : LessonStore.work(j.cls, j.id, j.me.no);
         live.n = r.n;
+        if (r.now !== undefined && r.now && r.now.id === j.id) { this.now = r.now; this.okAt = Date.now(); } // 저장한 답에 새 소식이 같이 온다
         if (r.v) Object.keys(r.v).forEach(k => { if (!live.v[k]) live.v[k] = r.v[k]; });
         if (JSON.stringify(live.v) === sent || r.v) delete live.dirty;
         LessonStore.saveWork(j.cls, j.id, j.me.no, live, true);
         if (r.v) LessonStudent.redraw();
         if (!this.job) this.show('저장됨');
-        if (!LessonStudent.me || LessonStudent.me.no !== j.me.no) try { localStorage.removeItem(LessonStore.workPrefix(j.cls, j.id) + j.me.no + '_next'); } catch (_) {}
+        if (!LessonStudent.me || LessonStudent.me.no !== j.me.no) try { localStorage.removeItem(LessonStore.workPrefix(j.cls, j.id) + j.me.no + SFX); } catch (_) {}
         if (!this.job && this.left.length) this.job = this.left.pop();
         if (this.job) { clearTimeout(this.wt); this.wt = setTimeout(() => this.flush(), 800); }
       } catch (e) {
@@ -214,7 +215,7 @@
       if (!this.on() || !me) return;
       const l = this.lesson; await this.flush();
       this.lesson = null; this.got = ''; this.stuMsg = ''; this.saved = '';
-      if (l && !LessonStore.work(cls, l.id, me.no).dirty) try { localStorage.removeItem(LessonStore.workPrefix(cls, l.id) + me.no + '_next'); } catch (_) {}
+      if (l && !LessonStore.work(cls, l.id, me.no).dirty) try { localStorage.removeItem(LessonStore.workPrefix(cls, l.id) + me.no + SFX); } catch (_) {}
     }
   };
   // 서버 Lesson.js의 lsnLiveOp_와 같은 규칙
@@ -599,7 +600,6 @@
     init() {
       const body = document.getElementById('lesson-body');
       if (!body) return;
-      if (!TRIAL) { document.querySelectorAll('#btn-open-prep,#w-lesson,[data-toggle-widget="w-lesson"]').forEach(x => x.remove()); return; }
       this.body = body;
       this.modal = document.getElementById('lesson-view-modal');
       document.getElementById('w-lesson').addEventListener('click', (e) => this.onClick(e));
@@ -618,7 +618,7 @@
       const net = LessonNet.on();
       if (net && !LessonNet.opened[this.cls]) { LessonNet.opened[this.cls] = 0; if (Date.now() - (this.openAt || 0) > 8000 || this.openCls !== this.cls) { this.openAt = Date.now(); this.openCls = this.cls; LessonNet.open(this.cls); } }
       // 선생님 화면이 칠판과 같은 모니터에 놓였는지 알 수 있게 이 창의 자리를 적어 둔다.
-      if (document.visibilityState === 'visible') LessonStore.write('cb_boardscreen_next', { at: Date.now(), s: lessonScreen() });
+      if (document.visibilityState === 'visible') LessonStore.write('cb_boardscreen' + SFX, { at: Date.now(), s: lessonScreen() });
       const l = LessonStore.lesson(this.cls), cfg = state.widgets['w-lesson'], vis = cfg && cfg.visible;
       if (net && l && LessonNet.opened[this.cls]) {
         const live = l.day && l.day.date === lessonToday(); // 창을 닫아 두어도 폰에서 띄운 글은 받는다
@@ -664,7 +664,7 @@
       const p = parseLessonText(it.src), now = LessonStore.lesson(this.cls);
       if (now && now.id !== id) { LessonStore.write(LessonStore.pastKey(this.cls, now.id), now); LessonNet.tidy(this.cls, now, this.roster(), true); }
       const base = now && now.id === id ? now : LessonStore.read(LessonStore.pastKey(this.cls, id));
-      const l = Object.assign({ id, groups: {}, groupNos: [], roster: this.roster() }, p, { type: lessonType(p) });
+      const l = Object.assign({ id, groups: {}, groupNos: [], roster: this.roster() }, p, { type: lessonType(p), openAt: Date.now() });
       this.touch(l);
       LessonStore.saveLesson(this.cls, l);
       setWidgetPan(document.getElementById('w-lesson'), null);
@@ -748,12 +748,12 @@
         <form id="ck-send" hidden><div class="ck-to"><b id="ck-who"></b><button type="button" class="tool-btn" data-ck="none">고르기 취소</button></div><div id="ck-ready"></div><div class="ck-write"><textarea id="ck-text" class="stu-field" rows="2" maxlength="300" aria-label="힌트" placeholder="힌트 한 줄"></textarea><button class="tool-btn go">보내기</button></div></form>`;
       const $ = this.$ = (x) => this.root.querySelector(x);
       this.list = $('#ck-list'); this.view = $('#ck-view'); this.text = $('#ck-text');
-      try { this.cls = GAS_PARAMS.cls || localStorage.getItem('cb_lessoncheck_next') || ''; } catch (_) {}
+      try { this.cls = GAS_PARAMS.cls || localStorage.getItem('cb_lessoncheck' + SFX) || ''; } catch (_) {}
       this.root.addEventListener('click', (e) => this.onClick(e));
       ['pointerdown', 'wheel', 'touchmove', 'keydown'].forEach(n => this.root.addEventListener(n, () => { this.handAt = Date.now(); }, { passive: true }));
       $('#ck-send').addEventListener('submit', (e) => { e.preventDefault(); this.send(); });
       this.text.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && this.pc) { e.preventDefault(); this.send(); } });
-      $('#ck-cls').addEventListener('change', (e) => { this.cls = e.target.value; try { localStorage.setItem('cb_lessoncheck_next', this.cls); } catch (_) {} this.d = null; this.tab = 0; this.picks = []; this.text.value = ''; this.order = []; this.pick(null); this.load(); });
+      $('#ck-cls').addEventListener('change', (e) => { this.cls = e.target.value; try { localStorage.setItem('cb_lessoncheck' + SFX, this.cls); } catch (_) {} this.d = null; this.tab = 0; this.picks = []; this.text.value = ''; this.order = []; this.pick(null); this.load(); });
       window.addEventListener('popstate', () => { this.sel = null; this.draw(); });
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.load(); });
       setInterval(() => { if (document.visibilityState === 'visible') this.load(); }, 6000);
@@ -766,7 +766,7 @@
     why() {
       if (!screen.isExtended) return this.seeAnyway ? '' : 'one';
       this.seeAnyway = false;
-      const b = LessonStore.read('cb_boardscreen_next');
+      const b = LessonStore.read('cb_boardscreen' + SFX);
       return b && Date.now() - b.at < 15000 && b.s === lessonScreen() ? 'same' : '';
     },
     async load() {
@@ -964,7 +964,7 @@
       window.addEventListener('beforeunload', (e) => { if (this.dirty()) e.preventDefault(); });
       const first = () => { const l = LessonStore.library(); this.load(l.length ? l[0].id : ''); };
       first();
-      if (LessonNet.on()) LessonNet.asTeacher('lesson_open', '', {}).then(r => { if (Array.isArray(r.lib) && !this.dirty()) { LessonStore.write('cb_lessonlib_next', r.lib); first(); } }).catch(() => showToast('드라이브의 활동지 목록을 불러오지 못했습니다'));
+      if (LessonNet.on()) LessonNet.asTeacher('lesson_open', '', {}).then(r => { if (Array.isArray(r.lib) && !this.dirty()) { LessonStore.write('cb_lessonlib' + SFX, r.lib); first(); } }).catch(() => showToast('드라이브의 활동지 목록을 불러오지 못했습니다'));
     },
     dirty() { return this.src.value !== this.saved; },
     load(id) {

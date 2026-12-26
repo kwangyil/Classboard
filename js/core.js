@@ -1,5 +1,26 @@
   'use strict';
-  const STORAGE_KEY = 'classboard_v4_complete_state_v1';
+  const TRIAL = /\/next\//.test(window.location.pathname);
+  const SFX = TRIAL ? '_next' : ''; // 시험판(next)과 수업용은 같은 코드이고, 저장하는 이름만 다르다
+  const STORAGE_KEY = 'classboard_v4_complete_state_v1' + SFX;
+  // 시험판에서 맞춰 두신 배치와 활동지를 수업용으로 한 번 옮긴다. 전에 쓰던 것은 _before_move로 남긴다.
+  if (!TRIAL) {
+    try {
+      if (!localStorage.getItem('cb_moved_20261226')) {
+        localStorage.setItem('cb_moved_20261226', new Date().toISOString());
+        const old = localStorage.getItem(STORAGE_KEY), neu = localStorage.getItem(STORAGE_KEY + '_next');
+        if (neu) { if (old) localStorage.setItem(STORAGE_KEY + '_before_move', old); localStorage.setItem(STORAGE_KEY, neu); }
+        ['cb_v4_api_token', 'cb_lessonlib'].forEach(k => { const v = localStorage.getItem(k + '_next'); if (v && !localStorage.getItem(k)) localStorage.setItem(k, v); });
+      }
+    } catch (_) {}
+  }
+  if (TRIAL) {
+    try {
+      const put = Storage.prototype.setItem;
+      const live = localStorage.getItem('classboard_v4_complete_state_v1');
+      if (live && !localStorage.getItem(STORAGE_KEY)) put.call(localStorage, STORAGE_KEY, live);
+      Storage.prototype.setItem = function (k, v) { if (k === 'cb_v4_api_token') k += '_next'; if (/_next$/.test(k)) put.call(this, k, v); }; // 토큰은 따로 기억해 새로고침해도 이어진다
+    } catch (_) {}
+  }
   const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxW0HiNbOKC2ovs_esMDEkcMJ4i0kS299mwvOsgWYqCdJY4mk74g3aqPkRfb9-FyB9_Ig/exec';
   const showToast = (msg) => {
     const t = document.getElementById('toast');
@@ -10,6 +31,7 @@
     showToast._t = setTimeout(() => t.classList.remove('show'), 2300);
   };
   const escHtml = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+  const stuHtml = (s) => { const m = String(s).match(/^(\d+)\s+(.+)$/); return m ? `<span class="s-name">${escHtml(m[2])}</span><small class="s-no">${m[1]}</small>` : `<span class="s-name">${escHtml(s)}</span>`; };
   // === Api.gs google.script.run 브릿지 + fetch 폴백 ===
   let GAS_PARAMS = Object.assign({}, window.__GAS_PARAMS__ || {});
   try {
@@ -67,12 +89,13 @@
           .apiBridgeGet(params);
         return;
       }
-      if (!state.gasUrl) return reject(new Error('Apps Script URL이 설정되지 않았습니다.'));
+      const srv = ClassJoin.key ? LESSON_SRV : state.gasUrl; // 수업 번호로 들어온 학생은 번호를 준 서버에 묻는다
+      if (!srv) return reject(new Error('Apps Script URL이 설정되지 않았습니다.'));
       if (!token) return reject(new Error('API 토큰이 설정되지 않았습니다. 설정에서 토큰을 입력해 주세요.'));
       const qs = new URLSearchParams();
       Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') qs.set(k, String(v)); });
-      const sep = state.gasUrl.includes('?') ? '&' : '?';
-      const fullUrl = state.gasUrl + sep + qs.toString();
+      const sep = srv.includes('?') ? '&' : '?';
+      const fullUrl = srv + sep + qs.toString();
       fetch(fullUrl, { method: 'GET', redirect: 'follow' })
         .then(async r => {
           const txt = await r.text();
@@ -92,7 +115,17 @@
         });
     });
   }
+  // 준비 화면과 선생님 확인 화면은 칠판이 아니다. 칠판의 자동 저장이나 활동 열기를 여기서 보내면 칠판 것을 덮어쓴다.
+  const SIDE_PAGE = /^(prep|check)$/i.test(String(GAS_PARAMS.mode || ''));
   function apiPost(action, payload) {
+    if (SIDE_PAGE) return Promise.resolve({ ok: true });
+    if (!TRIAL && action === 'teacher_feedback') LessonNet.route(action, payload || {}); // 피드백 시트와 함께 학생기록에도 남긴다
+    if (TRIAL) {
+      const viaTrial = LessonNet.route(action, payload || {});
+      if (viaTrial) return viaTrial;
+      if (['autosave_session', 'save_lesson', 'save_past_session', 'teacher_feedback', 'snapshot'].includes(action)) return Promise.resolve({ ok: true });
+      return Promise.reject(new Error('시험판이라 서버에 보내지 않습니다'));
+    }
     return new Promise((resolve, reject) => {
       const token = (state.apiToken || GAS_PARAMS.token || '').trim();
       const body = Object.assign({ action }, payload || {});
@@ -144,51 +177,61 @@
     '1-2': ['1201 권지후','1202 김나연','1203 김주원','1204 문서현','1205 박건우','1206 배지민','1207 신도윤','1208 양하은'],
     '2-8': ['2801 고은우','2802 김예원','2803 김태윤','2804 류하람','2805 박지안','2806 송민서','2807 신채은','2808 오준혁']
   };
+  // 창 자리: 큰 창은 왼쪽 main, 작은 창은 오른쪽 s1·s2. 끌어서 옮긴 창(free)만 제멋대로 놓인다.
+  const BIG_WIDGETS = ['w-board', 'w-groups', 'w-lesson', 'w-attendance', 'w-poll', 'w-submit', 'w-cam', 'w-media'];
+  const SMALL_WIDGETS = ['w-notice', 'w-timer', 'w-picker', 'w-voice', 'w-qr', 'w-comm'];
   const defaultWidgets = () => {
+    const out = {};
+    BIG_WIDGETS.concat(SMALL_WIDGETS).forEach((id, i) => {
+      out[id] = { visible: false, x: 10, y: 10, w: 560, h: 420, z: 10 + i, maximized: false, minimized: false, pinned: false };
+    });
+    out['w-groups'].z = 30;
+    [['w-groups', 'main'], ['w-timer', 's1'], ['w-comm', 's2']].forEach(([id, slot]) => { out[id].visible = true; out[id].slot = slot; });
+    return out;
+  };
+  const isNarrowBoard = () => (document.getElementById('workspace').clientWidth || window.innerWidth) < 900;
+  // 노트북처럼 낮은 화면은 오른쪽에 작은 창을 하나만 둔다
+  const isShortBoard = () => (document.getElementById('workspace').clientHeight || window.innerHeight) < 640;
+  // 새로 열린 창에 자리를 주고, 그 자리에 있던 창은 접어 아래 줄로 보낸다.
+  function assignWidgetSlots() {
+    const all = Object.entries(state.widgets);
+    all.forEach(([, c]) => { if (!c.visible) delete c.slot; });
+    const slotted = () => all.filter(([, c]) => c.visible && c.slot && !c.free);
+    all.filter(([, c]) => c.visible && !c.free && !c.slot).sort((a, b) => (a[1].z || 0) - (b[1].z || 0)).forEach(([id, c]) => {
+      const cur = slotted();
+      if (isNarrowBoard()) cur.forEach(([, o]) => { o.visible = false; delete o.slot; });
+      if (BIG_WIDGETS.includes(id)) c.slot = 'main';
+      else {
+        const used = cur.filter(([, o]) => o.visible).map(([, o]) => o.slot);
+        c.slot = isShortBoard() || !used.includes('s1') ? 's1' : !used.includes('s2') ? 's2'
+          : cur.filter(([, o]) => o.slot !== 'main').sort((a, b) => (a[1].z || 0) - (b[1].z || 0))[0][1].slot;
+      }
+      cur.forEach(([, o]) => { if (o.slot === c.slot) { o.visible = false; delete o.slot; } });
+    });
+    if (isShortBoard()) slotted().filter(([, c]) => c.slot !== 'main').sort((a, b) => (b[1].z || 0) - (a[1].z || 0)).slice(1).forEach(([, c]) => { c.visible = false; delete c.slot; });
+    // 좁은 화면은 맨 위 창 하나만 보인다
+    if (isNarrowBoard()) slotted().sort((a, b) => (b[1].z || 0) - (a[1].z || 0)).slice(1).forEach(([, c]) => { c.visible = false; delete c.slot; });
+  }
+  function layoutWidgetSlots() {
+    assignWidgetSlots();
     const ws = document.getElementById('workspace');
-    const W = Math.max(320, (ws && ws.clientWidth) || window.innerWidth || 1280);
-    const H = Math.max(260, (ws && ws.clientHeight) || ((window.innerHeight || 800) - 100));
-    const pad = 10, gap = 10;
-    let boardRect, noticeRect, groupsRect;
-    if (W >= 780) {
-      const usableW = W - pad * 2 - gap;
-      const fullH = Math.max(300, H - pad * 2);
-      const leftW = Math.max(420, Math.round(usableW * 0.52));
-      const rightX = pad + leftW + gap;
-      const rightW = Math.max(320, W - rightX - pad);
-      const topH = Math.max(260, Math.round((fullH - gap) * 0.46));
-      const botY = pad + topH + gap;
-      const botH = Math.max(220, fullH - topH - gap);
-      boardRect = { x: pad, y: pad, w: leftW, h: fullH };
-      noticeRect = { x: pad, y: pad, w: Math.round(W * 0.60), h: Math.round(H * 0.30) };
-      groupsRect = { x: pad, y: pad, w: Math.round(W * 0.62), h: Math.round(H * 0.88) };
-    } else {
-      const fw = Math.max(260, W - pad * 2);
-      boardRect = { x: pad, y: pad, w: fw, h: Math.max(220, Math.round(H * 0.45)) };
-      noticeRect = { x: pad, y: pad + 18, w: fw, h: Math.max(240, Math.round(H * 0.42)) };
-      groupsRect = { x: pad, y: pad + 36, w: fw, h: Math.max(240, Math.round(H * 0.50)) };
-    }
-    return {
-      'w-board':      Object.assign({ visible: false,  z: 10, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 100 }, boardRect),
-      'w-notice':     Object.assign({ visible: false,  z: 11, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 100 }, noticeRect),
-      'w-groups':     Object.assign({ visible: true,  z: 12, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 100 }, groupsRect),
-      'w-attendance': { visible: false, x: Math.round(W*0.04), y: Math.round(H*0.06), w: Math.round(W*0.92), h: Math.round(H*0.82), z: 13, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 100 },
-      'w-timer':      { visible: true, x: Math.round(W*0.65), y: Math.round(H*0.64), w: Math.round(W*0.33), h: Math.round(H*0.30), z: 14, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 100 },
-      'w-picker':     { visible: false, x: Math.round(W*0.65), y: Math.round(H*0.08), w: Math.round(W*0.33), h: Math.round(H*0.42), z: 15, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 100 },
-      'w-poll':       { visible: false, x: Math.round(W*0.18), y: Math.round(H*0.10), w: Math.round(W*0.64), h: Math.round(H*0.72), z: 16, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 100 },
-      'w-voice':      { visible: false, x: 100, y: 65,  w: 370, h: 280, z: 17, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 100 },
-      'w-submit':     { visible: false, x: 115, y: 75,  w: 360, h: 260, z: 18, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 100 },
-      'w-qr':         { visible: false, x: Math.round(W*0.36), y: Math.round(H*0.08), w: 380, h: 520, z: 19, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 100 },
-      'w-cam':        { visible: false, x: 145, y: 40,  w: 370, h: 300, z: 20, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 100 },
-      'w-media':      { visible: false, x: 160, y: 55,  w: 360, h: 255, z: 21, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 100 },
-      'w-comm':       { visible: true, x: Math.round(W*0.65), y: Math.round(H*0.02), w: Math.round(W*0.33), h: Math.round(H*0.60), z: 22, maximized: false, toolsOpen: false, pinned: false, minimized: false, opacity: 100 }
-    };
-  };
-  const BASE_WIDGET_W = {
-    'w-board': 700, 'w-notice': 700, 'w-groups': 950, 'w-attendance': 1250,
-    'w-timer': 420, 'w-picker': 440, 'w-poll': 640, 'w-voice': 560,
-    'w-submit': 560, 'w-qr': 380, 'w-cam': 640, 'w-media': 640, 'w-comm': 620
-  };
+    const W = ws.clientWidth || window.innerWidth, H = ws.clientHeight || 600, g = 12, bar = 54;
+    const at = {}, narrow = isNarrowBoard();
+    let hasFree = false;
+    Object.values(state.widgets).forEach(c => { if (!c.visible) return; if (c.free) hasFree = true; else if (c.slot) at[c.slot] = c; });
+    const put = (c, x, y, w, h) => { if (c) { c.x = Math.round(x); c.y = Math.round(y); c.w = Math.round(w); c.h = Math.round(h); } };
+    const iw = W - g * 2, ih = H - g * 2;
+    if (narrow) { Object.values(at).forEach(c => put(c, 8, 8, W - 16, H - 16)); return; }
+    const side = [at.s1, at.s2].filter(Boolean);
+    const mw = !side.length ? iw : (at.main || hasFree) ? Math.round((iw - g) * 0.655) : 0;
+    put(at.main, g, g, mw, ih);
+    if (!mw) { side.forEach((c, i) => { const w = (iw - g * (side.length - 1)) / side.length; put(c, g + i * (w + g), g, w, ih); }); return; }
+    const x = g + mw + g, w = iw - mw - g;
+    if (side.length === 1) return put(side[0], x, g, w, ih);
+    const mini = side.map(c => !!c.minimized);
+    const h1 = mini[0] ? bar : mini[1] ? ih - g - bar : (ih - g) / 2;
+    put(side[0], x, g, w, h1); put(side[1], x, g + h1 + g, w, ih - g - h1);
+  }
   const makeScene = (name) => ({ id: 'sc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: name || '화면', bg: 0, sheet: null, strokes: [], textBoxes: [] });
   const state = {
     selectedClass: '1-1',
@@ -221,7 +264,7 @@
     voiceNotes: [],
     commMessages: [],
     commStats: {},
-    commPresets: ['고마워! 💖', '잘했어! 👏', '응원해! 💪', '최고야! ⭐', '사랑해! ❤️', '같이 해서 좋았어 😊'],
+    commPresets: ['고마워! 💖', '잘했어! ', '응원해! 💪', '최고야! ', '사랑해! ❤️', '같이 해서 좋았어 😊'],
     commPresetsUpgradedV2: true,
     feedbackPresets: [
       { type: 'praise', text: '발표 적극적' },
@@ -246,8 +289,8 @@
     pollCorrectIdx: -1,
     savedPollQuestions: [],
     pastSessions: [],
-    gasUrl: GAS_PARAMS.gas || localStorage.getItem('cb_v4_gas_url') || DEFAULT_GAS_URL,
-    apiToken: GAS_PARAMS.token || localStorage.getItem('cb_v4_api_token') || '',
+    gasUrl: (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && GAS_PARAMS.lsrv) || GAS_PARAMS.gas || localStorage.getItem('cb_v4_gas_url') || DEFAULT_GAS_URL,
+    apiToken: GAS_PARAMS.token || (TRIAL && localStorage.getItem('cb_v4_api_token_next')) || localStorage.getItem('cb_v4_api_token') || '',
     sttProvider: (['student', 'poll', 'voice', 'cam', 'media'].includes(String(GAS_PARAMS.mode || '').toLowerCase())) ? 'none' : (GAS_PARAMS.stt || localStorage.getItem('cb_v4_stt_provider') || 'gemini'),
     deletedVoiceKeys: [],
     savedQrUrls: [],
@@ -298,6 +341,7 @@
   function setAutoSaveBadge(status, detail) {
     const b = document.getElementById('autosave-badge');
     if (!b) return;
+    if (TRIAL) { document.getElementById('autosave-badge').textContent = '시험판 · 기록은 시험용 시트에 남음'; return; }
     b.classList.remove('saving', 'err');
     if (status === 'saving') {
       b.classList.add('saving');
@@ -423,7 +467,7 @@
       scheduleServerAutoSave(3500);
     }, 150);
   }
-  const REMOTE_HOST_STORAGE_KEY = 'cb_v4_remote_host';
+  const REMOTE_HOST_STORAGE_KEY = 'cb_v4_remote_host' + (TRIAL ? '_next' : '');
   const REMOTE_CLIENT_STORAGE_KEY = 'cb_v4_remote_client';
   let remoteHostCfg = null;
   let pendingRemotePairFromHash = null;
@@ -579,7 +623,7 @@
         if (typeof state.pollCorrectIdx !== 'number') state.pollCorrectIdx = -1;
         if (!Array.isArray(state.savedPollQuestions)) state.savedPollQuestions = [];
         if (!Array.isArray(state.commPresets) || !state.commPresets.length) {
-          state.commPresets = ['고마워! 💖', '잘했어! 👏', '응원해! 💪', '최고야! ⭐', '사랑해! ❤️', '같이 해서 좋았어 😊'];
+          state.commPresets = ['고마워! 💖', '잘했어! ', '응원해! 💪', '최고야! ', '사랑해! ❤️', '같이 해서 좋았어 😊'];
         } else if (!saved.commPresetsUpgradedV2) {
           if (!state.commPresets.some(t => String(t).includes('사랑해'))) {
             state.commPresets.push('사랑해! ❤️');
@@ -797,55 +841,20 @@
     const ws = document.getElementById('workspace');
     const W = Math.max(300, ws.clientWidth || window.innerWidth);
     const H = Math.max(240, ws.clientHeight || (window.innerHeight - 100));
+    ['maximized', 'minimized', 'pinned', 'free'].forEach(k => el.classList.toggle(k, !!cfg[k]));
     el.classList.toggle('hidden', !cfg.visible);
-    el.classList.toggle('maximized', !!cfg.maximized);
-    el.classList.toggle('tools-open', !!cfg.toolsOpen);
-    el.classList.toggle('pinned', !!cfg.pinned);
-    el.classList.toggle('minimized', !!cfg.minimized);
-    el.style.opacity = String(Math.max(0.3, Math.min(1, (cfg.opacity == null ? 100 : cfg.opacity) / 100)));
-    const pinBtn = el.querySelector('.w-pin-btn');
-    if (pinBtn) pinBtn.classList.toggle('active-pin', !!cfg.pinned);
-    const opRange = el.querySelector('.w-op-range');
-    if (opRange) opRange.value = String(cfg.opacity == null ? 100 : cfg.opacity);
-    if (!cfg.maximized && !cfg.minimized) {
-      cfg.w = Math.min(Math.max(160, cfg.w || 300), Math.max(160, W - 8));
-      cfg.h = Math.min(Math.max(120, cfg.h || 200), Math.max(120, H - 8));
-      const maxX = Math.max(4, W - cfg.w - 4);
-      const maxY = Math.max(4, H - cfg.h - 4);
-      cfg.x = Math.max(4, Math.min(cfg.x || 10, maxX));
-      cfg.y = Math.max(4, Math.min(cfg.y || 10, maxY));
+    if (!cfg.maximized) {
+      cfg.w = Math.min(Math.max(280, cfg.w || 420), W - 8);
+      cfg.h = Math.min(Math.max(200, cfg.h || 320), H - 8);
+      cfg.x = Math.max(4, Math.min(cfg.x || 10, Math.max(4, W - cfg.w - 4)));
+      cfg.y = Math.max(4, Math.min(cfg.y || 10, Math.max(4, H - cfg.h - 4)));
       el.style.left = cfg.x + 'px';
       el.style.top = cfg.y + 'px';
       el.style.width = cfg.w + 'px';
-      el.style.height = cfg.h + 'px';
-    } else if (cfg.minimized) {
-      el.style.left = (cfg.x || 10) + 'px';
-      el.style.top = (cfg.y || 10) + 'px';
-      el.style.width = (cfg.w || 300) + 'px';
+      el.style.height = cfg.minimized ? '' : cfg.h + 'px';
     }
-    el.classList.toggle('always-on-top', !!cfg.alwaysOnTop);
-    el.style.zIndex = (cfg.alwaysOnTop ? 5000 : 0) + (cfg.z || 10);
-    const baseW = BASE_WIDGET_W[id] || (id.startsWith('w-notice') ? 290 : 320);
-    const BASE_WIDGET_H = { 'w-board': 700, 'w-notice': 340, 'w-groups': 720, 'w-attendance': 680, 'w-timer': 320, 'w-picker': 340, 'w-poll': 480, 'w-voice': 460, 'w-submit': 460, 'w-qr': 520, 'w-cam': 480, 'w-media': 420, 'w-comm': 720 };
-    const baseH0 = BASE_WIDGET_H[id] || 260;
-    const curW = cfg.maximized ? (W - 12) : (cfg.w || baseW);
-    const curH0 = cfg.maximized ? (H - 12) : (cfg.h || baseH0);
-    // 창 크기와 내용 배율을 하나로 묶음: 너비·높이 중 작은 쪽 비율을 써야
-    // 한쪽만 줄여도 내용이 창을 넘치지 않고, 절반으로 줄이면 글씨·카드도 절반이 된다.
-    // 글씨 －/＋ 수동 배율(fontScale)은 이 배율에 곱해진다.
-    const userScale = Math.max(0.7, Math.min(2.0, Number(cfg.fontScale) || 1));
-    const autoScale = Math.min(curW / baseW, curH0 / baseH0);
-    const finalScale = Math.max(0.45, Math.min(1.9, autoScale * userScale));
-    el.style.setProperty('--w-scale', finalScale.toFixed(3));
-    el.style.setProperty('--card-font-scale', finalScale.toFixed(3));
-    const fVal = el.querySelector('.w-font-val');
-    if (fVal) fVal.textContent = Math.round(userScale * 100) + '%';
-    const szBtns = el.querySelectorAll('.w-size-btn');
-    if (szBtns.length) {
-      szBtns.forEach(b => {
-        b.classList.toggle('active', b.dataset.sizePreset === 'full' && !!cfg.maximized);
-      });
-    }
+    el.style.zIndex = (cfg.maximized ? 7000 : cfg.alwaysOnTop ? 5000 : cfg.free ? 1000 : 0) + (cfg.z || 10);
+    el.style.setProperty('--fs', String(Math.max(0.7, Math.min(2, Number(cfg.fontScale) || 1))));
   }
   let rafId = 0, rafWidgetId = null;
   function queueGeom(id) {
@@ -862,6 +871,7 @@
     }
   }
   function applyWidgets() {
+    layoutWidgetSlots();
     Object.keys(state.widgets).forEach(applyWidgetGeom);
     document.querySelectorAll('[data-toggle-widget]').forEach(btn => {
       const cfg = state.widgets[btn.dataset.toggleWidget];

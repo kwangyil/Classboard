@@ -84,9 +84,9 @@
       if (isDefaultOnly) missing.push('시트 명렬');
       if (!state.teacherPin) missing.push('교사 잠금 PIN');
       if (missing.length) {
-        hintEl.innerHTML = `💡 <b>처음 켠 칠판 안내:</b> 폰 원격 제어(화면·판서·타이머)는 <b>토큰·명렬·PIN 설정 전에도 바로 작동</b>합니다.<br>아직 설정되지 않은 항목: <b>${escHtml(missing.join(', '))}</b> (수업 저장·명렬·화면 잠금 사용 시 각 탭에서 설정하세요.)`;
+        hintEl.innerHTML = `<b>처음 켠 칠판 안내:</b> 폰 원격 제어(화면·판서·타이머)는 <b>토큰·명렬·PIN 설정 전에도 바로 작동</b>합니다.<br>아직 설정되지 않은 항목: <b>${escHtml(missing.join(', '))}</b> (수업 저장·명렬·화면 잠금 사용 시 각 탭에서 설정하세요.)`;
       } else {
-        hintEl.innerHTML = '✅ 칠판 기본 설정(토큰·명렬·PIN)이 모두 준비되어 있습니다.';
+        hintEl.innerHTML = '칠판 기본 설정(토큰·명렬·PIN)이 모두 준비되어 있습니다.';
       }
     }
 
@@ -97,9 +97,9 @@
       codeEl.dataset.rawCode = rawCode;
       codeEl.textContent = remoteCodeVisible
         ? rawCode
-        : `🔒 연결 코드 숨김 (${remoteHostCfg.id.slice(0, 10)}… · 키 32자 숨김 — QR 촬영 또는 [코드 복사] 사용)`;
+        : `연결 코드 숨김 (${remoteHostCfg.id.slice(0, 10)}… · 키 32자 숨김 — QR 촬영 또는 [코드 복사] 사용)`;
     }
-    if (toggleBtn) toggleBtn.textContent = remoteCodeVisible ? '🙈 숨기기' : '👁️ 코드 보기';
+    if (toggleBtn) toggleBtn.textContent = remoteCodeVisible ? '🙈 숨기기' : '코드 보기';
 
     const qrImg = document.getElementById('remote-pair-qr');
     if (qrImg) {
@@ -237,7 +237,7 @@
       const peerBtn = document.getElementById('btn-cam-peer');
       if (peerBtn) peerBtn.click();
       const readyId = (peerHost && !peerHost.destroyed && peerHost.id) ? peerHost.id : '';
-      showToast('📡 리모컨 요청으로 실물화상기 위젯이 열렸습니다.');
+      showToast('리모컨 요청으로 실물화상기 위젯이 열렸습니다.');
       return { ok: true, cmd, reqId, camPeerId: readyId, message: '칠판 화상기 실행됨', state: buildRemoteState() };
     }
     if (cmd === 'open_voice') {
@@ -250,7 +250,7 @@
         applyWidgets();
       }
       if (typeof syncRemoteVoices === 'function') syncRemoteVoices(false);
-      showToast('🎙️ 리모컨 요청으로 음성 위젯이 열렸습니다.');
+      showToast('리모컨 요청으로 음성 위젯이 열렸습니다.');
       return { ok: true, cmd, reqId, message: '칠판 음성 위젯 열림', state: buildRemoteState() };
     }
     if (cmd === 'remote_voice_send') {
@@ -270,13 +270,13 @@
         scope: 'public',
         ai: 'remote',
         targetName: '교사 리모컨',
-        text: rawTxt || (b64 ? '🤖 교사 리모컨 음성 전사 중...' : '(빈 음성)'),
+        text: rawTxt || (b64 ? '교사 리모컨 음성 전사 중...' : '(빈 음성)'),
         driveUrl: ''
       };
       state.voiceNotes.push(note);
       persistLocal();
       renderVoiceNotes();
-      showToast('🎙️ 리모컨 음성이 칠판에 도착했습니다.');
+      showToast('리모컨 음성이 칠판에 도착했습니다.');
       if (b64) {
         const player = document.getElementById('voice-audio-player');
         if (player) {
@@ -334,7 +334,7 @@
     if (remotePeerHost && !remotePeerHost.destroyed) return;
 
     if (typeof window.Peer !== 'function') {
-      remoteHostStatus = { kind: 'waiting_lib', text: '⏳ PeerJS 연결 라이브러리 불러오는 중...' };
+      remoteHostStatus = { kind: 'waiting_lib', text: 'PeerJS 연결 라이브러리 불러오는 중...' };
       refreshRemoteSettingsUI();
       clearTimeout(remoteHostLibTimer);
       let tries = 0;
@@ -342,7 +342,7 @@
         tries++;
         if (typeof window.Peer === 'function') { startRemoteHost(false); return; }
         if (tries >= 35) {
-          remoteHostStatus = { kind: 'error_network', text: '⚠️ 네트워크 차단 의심: PeerJS 라이브러리를 불러오지 못했습니다. (학교 방화벽 또는 인터넷 확인)' };
+          remoteHostStatus = { kind: 'error_network', text: '네트워크 차단 의심: PeerJS 라이브러리를 불러오지 못했습니다. (학교 방화벽 또는 인터넷 확인)' };
           refreshRemoteSettingsUI();
           return;
         }
@@ -352,7 +352,7 @@
       return;
     }
 
-    remoteHostStatus = { kind: 'connecting', text: '⏳ 원격 제어 대기 서버 연결 중...' };
+    remoteHostStatus = { kind: 'connecting', text: '원격 제어 대기 서버 연결 중...' };
     refreshRemoteSettingsUI();
 
     try {
@@ -414,7 +414,7 @@
             updateRemoteTopbarBadge();
             refreshRemoteSettingsUI();
             try { conn.send({ type: 'auth_ok', boardName: remoteHostCfg.name, state: buildRemoteState() }); } catch (_) {}
-            showToast('📱 교사 리모컨 연결됨');
+            showToast('교사 리모컨 연결됨');
             return;
           }
           if (conn !== activeRemoteConn) return;
@@ -431,7 +431,7 @@
             activeRemoteDeviceId = '';
             updateRemoteTopbarBadge();
             refreshRemoteSettingsUI();
-            showToast('📱 교사 리모컨 연결 해제됨');
+            showToast('교사 리모컨 연결 해제됨');
           }
         });
         conn.on('error', () => {
@@ -447,7 +447,7 @@
 
       peer.on('disconnected', () => {
         if (remotePeerHost !== peer || peer.destroyed) return;
-        remoteHostStatus = { kind: 'connecting', text: '⏳ 대기 서버 연결이 잠시 끊겨 재연결 시도 중...' };
+        remoteHostStatus = { kind: 'connecting', text: '대기 서버 연결이 잠시 끊겨 재연결 시도 중...' };
         refreshRemoteSettingsUI();
         setTimeout(() => {
           if (remotePeerHost === peer && !peer.destroyed && peer.disconnected) {
@@ -460,16 +460,16 @@
         if (remotePeerHost !== peer) return;
         const et = (err && err.type) || '';
         if (et === 'unavailable-id') {
-          remoteHostStatus = { kind: 'error_id_taken', text: '⚠️ 같은 칠판 탭이 이미 열려 있거나 직전 연결이 남아 있습니다. 다른 ClassBoard 탭을 닫고 [대기 다시 시작]을 누르세요.' };
+          remoteHostStatus = { kind: 'error_id_taken', text: '같은 칠판 탭이 이미 열려 있거나 직전 연결이 남아 있습니다. 다른 ClassBoard 탭을 닫고 [대기 다시 시작]을 누르세요.' };
         } else if (['network', 'server-error', 'socket-error', 'socket-closed', 'webrtc'].includes(et)) {
-          remoteHostStatus = { kind: 'error_network', text: `⚠️ 네트워크 차단 의심 (${et}): 학교 방화벽에서 PeerJS 연결을 막고 있을 수 있습니다.` };
+          remoteHostStatus = { kind: 'error_network', text: `네트워크 차단 의심 (${et}): 학교 방화벽에서 PeerJS 연결을 막고 있을 수 있습니다.` };
         } else {
-          remoteHostStatus = { kind: 'error_other', text: `⚠️ 원격 대기 오류 (${et || '알 수 없음'})` };
+          remoteHostStatus = { kind: 'error_other', text: `원격 대기 오류 (${et || '알 수 없음'})` };
         }
         refreshRemoteSettingsUI();
       });
     } catch (e) {
-      remoteHostStatus = { kind: 'error_network', text: '⚠️ 원격 호스트 시작 실패: ' + ((e && e.message) || e) };
+      remoteHostStatus = { kind: 'error_network', text: '원격 호스트 시작 실패: ' + ((e && e.message) || e) };
       refreshRemoteSettingsUI();
     }
   }
@@ -478,7 +478,7 @@
   if (btnRemoteKick) {
     btnRemoteKick.addEventListener('click', () => {
       disconnectActiveRemote('칠판에서 리모컨 연결을 끊었습니다.');
-      showToast('📱 리모컨 연결을 끊었습니다.');
+      showToast('리모컨 연결을 끊었습니다.');
     });
   }
   const btnRemoteSaveName = document.getElementById('btn-remote-save-name');
@@ -490,7 +490,7 @@
       saveRemoteHostConfig(remoteHostCfg);
       refreshRemoteSettingsUI();
       pushRemoteState();
-      showToast(`📱 칠판 이름 '${v}' 저장됨`);
+      showToast(`칠판 이름 '${v}' 저장됨`);
     });
   }
   const btnRemoteToggleCode = document.getElementById('btn-remote-toggle-code');
@@ -508,14 +508,14 @@
       if (raw && navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(raw).catch(() => {});
       }
-      showToast('📋 연결 코드 복사됨 (교사 폰에만 붙여넣으세요)');
+      showToast('연결 코드 복사됨 (교사 폰에만 붙여넣으세요)');
     });
   }
   const btnRemoteRestartHost = document.getElementById('btn-remote-restart-host');
   if (btnRemoteRestartHost) {
     btnRemoteRestartHost.addEventListener('click', () => {
       startRemoteHost(true);
-      showToast('🔄 원격 대기 다시 시작');
+      showToast('원격 대기 다시 시작');
     });
   }
   const btnRemoteResetPair = document.getElementById('btn-remote-reset-pair');
@@ -532,7 +532,7 @@
       startRemoteHost(true);
       refreshRemoteSettingsUI();
       refreshQr();
-      showToast('🔐 연결 초기화 완료 — 이전 폰 권한이 끊어졌습니다.');
+      showToast('연결 초기화 완료 — 이전 폰 권한이 끊어졌습니다.');
     });
   }
 
@@ -684,15 +684,15 @@
       const inp = document.getElementById('tcode-quick-input');
       const chk = document.getElementById('tcode-quick-link-pin');
       const msg = document.getElementById('tcode-quick-msg');
-      if (msg) { msg.style.color = '#0369a1'; msg.textContent = '⏳ 서버에서 설정·명렬 불러오는 중...'; }
+      if (msg) { msg.style.color = '#0369a1'; msg.textContent = '서버에서 설정·명렬 불러오는 중...'; }
       try {
         await loadTeacherProfileWithCode(inp ? inp.value : '', !!(chk && chk.checked));
         if (inp) inp.value = '';
         const modal = document.getElementById('modal-teacher-code');
         if (modal) modal.classList.remove('open');
-        showToast('🔑 교사 코드 연결 완료! 설정·명렬이 반영되었습니다.');
+        showToast('교사 코드 연결 완료! 설정·명렬이 반영되었습니다.');
       } catch (e) {
-        if (msg) { msg.style.color = '#dc2626'; msg.textContent = '⚠️ ' + ((e && e.message) || e); }
+        if (msg) { msg.style.color = '#dc2626'; msg.textContent = '' + ((e && e.message) || e); }
       }
     });
   }
@@ -703,14 +703,14 @@
       const chk = document.getElementById('chk-tcode-same-pin');
       const msg = document.getElementById('tcode-settings-msg');
       const code = (inp && inp.value.trim()) || ((chk && chk.checked) ? (document.getElementById('setting-pin-input').value.trim() || state.teacherPin) : '');
-      if (msg) { msg.style.color = '#0369a1'; msg.textContent = '⏳ 서버에 저장 중...'; }
+      if (msg) { msg.style.color = '#0369a1'; msg.textContent = '서버에 저장 중...'; }
       try {
         await saveTeacherProfileWithCode(code, !!(chk && chk.checked));
         if (inp) inp.value = '';
-        if (msg) { msg.style.color = '#16a34a'; msg.textContent = '✅ 교사 코드로 설정·명렬이 서버에 저장되었습니다.'; }
-        showToast('☁️ 교사 코드 설정·명렬 저장 완료');
+        if (msg) { msg.style.color = '#16a34a'; msg.textContent = '교사 코드로 설정·명렬이 서버에 저장되었습니다.'; }
+        showToast('교사 코드 설정·명렬 저장 완료');
       } catch (e) {
-        if (msg) { msg.style.color = '#dc2626'; msg.textContent = '⚠️ ' + ((e && e.message) || e); }
+        if (msg) { msg.style.color = '#dc2626'; msg.textContent = '' + ((e && e.message) || e); }
       }
     });
   }
@@ -720,16 +720,16 @@
       const inp = document.getElementById('setting-teacher-code');
       const chk = document.getElementById('chk-tcode-same-pin');
       const msg = document.getElementById('tcode-settings-msg');
-      if (msg) { msg.style.color = '#0369a1'; msg.textContent = '⏳ 서버에서 불러오는 중...'; }
+      if (msg) { msg.style.color = '#0369a1'; msg.textContent = '서버에서 불러오는 중...'; }
       try {
         await loadTeacherProfileWithCode(inp ? inp.value : '', !!(chk && chk.checked));
         if (inp) inp.value = '';
         const rosEl = document.getElementById('setting-rosters-text');
         if (rosEl) rosEl.value = Object.entries(state.rosters).map(([k, arr]) => `${k}: ${arr.join(', ')}`).join('\n');
-        if (msg) { msg.style.color = '#16a34a'; msg.textContent = '✅ 설정·명렬을 불러왔습니다.'; }
-        showToast('🔑 교사 코드로 설정·명렬 불러오기 완료');
+        if (msg) { msg.style.color = '#16a34a'; msg.textContent = '설정·명렬을 불러왔습니다.'; }
+        showToast('교사 코드로 설정·명렬 불러오기 완료');
       } catch (e) {
-        if (msg) { msg.style.color = '#dc2626'; msg.textContent = '⚠️ ' + ((e && e.message) || e); }
+        if (msg) { msg.style.color = '#dc2626'; msg.textContent = '' + ((e && e.message) || e); }
       }
     });
   }
@@ -798,7 +798,7 @@
         showToast('배포할 활동지 데이터를 찾지 못했습니다.');
         return;
       }
-      showToast('📤 학생 화면에 활동지를 배포하는 중...');
+      showToast('학생 화면에 활동지를 배포하는 중...');
       apiPost('worksheet_publish', {
         className: state.selectedClass,
         fileName,
@@ -809,10 +809,11 @@
           fileId: (r && r.fileId) || '',
           fileName: (r && r.fileName) || fileName,
           downloadUrl: (r && r.downloadUrl) || '',
-          updatedAt: (r && r.updatedAt) || formatNowKstHm()
+          updatedAt: (r && r.updatedAt) || formatNowKstHm(),
+          at: Date.now()
         };
         syncStudentGateToServer(true);
-        showToast('✅ 활동지가 학생 모바일에 배포되었습니다! (다운로드 가능)');
+        showToast('활동지가 학생 모바일에 배포되었습니다! (다운로드 가능)');
       }).catch(e => showToast('활동지 배포 실패: ' + e.message));
     });
   }
@@ -835,7 +836,7 @@
       let added = 0;
       items.forEach(it => {
         const sid = 'sc_' + String(it.id || '');
-        if (state.commMessages.some(m => m && typeof m === 'object' && m.id === sid)) return;
+        if ((state.commGone || []).includes(sid) || state.commMessages.some(m => m && typeof m === 'object' && m.id === sid)) return;
         const isQ = it.kind === 'question';
         const txt = isQ
           ? `🙋 [질문 · ${it.fromName || '익명'}] ${it.text || ''}`
@@ -848,7 +849,10 @@
           text: txt,
           rawMsg: it.text || '',
           anonymous: !!it.anonymous,
-          time: it.time || new Date().toISOString()
+          time: it.time || new Date().toISOString(),
+          // 서버가 학생기록에 적은 줄. 칠판에서 지우면 그 줄도 지운다.
+          cls: reqClass,
+          rec: !isQ && /^\d+\s/.test(it.toName || '') ? { id: sid, kind: 'comm', from: it.fromName || '', to: [it.toName], text: it.text || '', date: String(it.date || lessonToday()) } : null
         });
         added++;
       });
@@ -856,7 +860,7 @@
       if (added > 0) {
         persistLocal();
         renderComm();
-        showToast(`💬 학생 소통·질문 ${added}건 도착!`);
+        showToast(`학생 소통·질문 ${added}건 도착!`);
       }
     }).catch(err => {
       notifyTeacherCodeMismatchOnce(err);
@@ -883,35 +887,6 @@
   refreshQr();
   applyWidgets();
   applyPinLock();
-  startRemoteHost(false);
-
-;
-(function(){
-  var body=document.querySelector('#w-poll .widget-body');
-  var drawer=document.querySelector('#w-poll .w-drawer');
-  if(!body||!drawer) return;
-  function el(id){return document.getElementById(id);}
-  var top=document.createElement('div');
-  top.style.cssText='display:flex;flex-direction:column;gap:5px;padding:7px 10px 2px;';
-  var qrow=document.createElement('div'); qrow.style.cssText='display:flex;gap:5px;';
-  var q=el('poll-q-input'); q.style.flex='1'; q.style.width='auto';
-  qrow.appendChild(q);
-  var gear=document.createElement('button'); gear.className='tool-btn'; gear.textContent='⚙️ 설정';
-  qrow.appendChild(gear); top.appendChild(qrow);
-  var tpl=document.createElement('div'); tpl.style.cssText='display:flex;gap:5px;flex-wrap:wrap;';
-  drawer.querySelectorAll('[data-poll-tpl]').forEach(function(b){tpl.appendChild(b);});
-  var opts=el('poll-opts-input'); opts.style.flex='1'; opts.style.minWidth='130px'; tpl.appendChild(opts);
-  top.appendChild(tpl);
-  var set=document.createElement('div');
-  set.style.cssText='display:none;flex-wrap:wrap;gap:5px;align-items:center;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:9px;padding:6px;';
-  ['btn-poll-save-q','poll-saved-q-select','btn-poll-del-q'].forEach(function(id){set.appendChild(el(id));});
-  drawer.querySelectorAll('.poll-opt-group').forEach(function(g){set.appendChild(g);});
-  top.appendChild(set);
-  gear.addEventListener('click',function(){set.style.display=set.style.display==='none'?'flex':'none';});
-  body.insertBefore(top, body.firstChild);
-  var bottom=document.createElement('div');
-  bottom.style.cssText='display:flex;gap:5px;padding:6px 10px;position:sticky;bottom:0;background:#e8edf3;';
-  ['btn-poll-remote-create','btn-poll-remote-fetch','btn-poll-touch-undo','btn-poll-reveal','btn-poll-reset'].forEach(function(id){var e=el(id); if(e){e.style.flex='1';e.style.height='34px';e.style.whiteSpace='nowrap';bottom.appendChild(e);}});
-  body.appendChild(bottom);
-})();
-
+  if (!SIDE_PAGE) startRemoteHost(false);
+  LessonBoard.init();
+  if (!GAS_PARAMS.mode) { LessonDay.init(); LessonLog.init(); }

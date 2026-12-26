@@ -124,7 +124,7 @@
     });
 
     // 학번·이름은 한 번만 받아 제출·설문·음성에 함께 쓴다. 돌려 쓰는 크롬북에 남지 않게 탭을 닫으면 지워진다.
-    const STU_ME_KEY = 'cb_v4_stu_me' + (TRIAL ? '_next' : '');
+    const STU_ME_KEY = 'cb_v4_stu_me' + SFX;
     const meVal = (id) => document.getElementById(id).value.trim();
     // 응원·질문은 익명 없이 위 칸에 넣은 학번·이름으로 보낸다.
     function requireStudentMe(msgId) {
@@ -815,9 +815,14 @@
         applyStudentGateUI(GAS_PARAMS.wait ? {} : { submit: true, poll: true, voice: true, comm: true, pollId: 'demo', worksheet: sheet });
         return;
       }
-      apiGet('student_gate_get', { className: cls }).then(r => {
+      const ask = LessonNet.on() ? LessonNet.poll(cls).then(now => [{ gate: LessonNet.gate }, now]) : apiGet('student_gate_get', { className: cls }).then(r => [r, null]);
+      ask.then(([r, now]) => {
         gateSeen = true;
-        applyStudentGateUI((r && r.gate) || {});
+        const gate = Object.assign({}, r && r.gate), file = gate.worksheet && gate.worksheet.fileId ? gate.worksheet : null;
+        // 쓰는 활동지와 파일 활동지가 둘 다 있으면 나중에 내준 것을 보인다.
+        if (now && !(file && (file.at || 0) > (now.o || 0))) gate.worksheet = { fileId: 'lesson', fileName: now.title, updatedAt: now.id };
+        applyStudentGateUI(gate);
+        if (now) LessonStudent.refresh();
         if (manual) {
           const wd = document.getElementById('stu-wait-desc');
           if (wd && currentStuTab === 'wait') {
