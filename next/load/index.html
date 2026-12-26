@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>클래스로그 접속 시험</title>
+<style>
+:root{--stage:#e4e7ea;--paper:#fff;--fill:#f1f3f4;--line:#dde1e4;--ink:#16181f;--mute:#5d6270;--on:#1f5fae;--red:#c4283c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--stage);color:var(--ink);font:500 16px/1.55 'IBM Plex Sans KR',Pretendard,'Malgun Gothic',sans-serif}
+main{max-width:620px;margin:0 auto;padding:16px 14px 40px}
+section{background:var(--paper);border-radius:14px;padding:18px;margin-bottom:12px}
+h1{font-size:21px;margin:0 0 6px}h2{font-size:20px;margin:0 0 10px}p{margin:0 0 10px}.mute{color:var(--mute);font-size:15px}
+label{display:block;margin:12px 0 4px;font-weight:600;font-size:15px}
+select,input{font:inherit;width:100%;height:46px;border:1px solid var(--line);border-radius:9px;background:var(--fill);padding:0 12px;color:inherit}
+button{font:inherit;font-weight:700;width:100%;height:56px;border:0;border-radius:11px;background:var(--ink);color:#fff;margin-top:16px;cursor:pointer}
+button.sub{background:var(--fill);color:var(--ink);height:46px;margin-top:10px}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+#bar{height:10px;border-radius:5px;background:var(--fill);overflow:hidden;margin:10px 0}#bar i{display:block;height:100%;width:0;background:var(--on)}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{color:var(--mute);font-weight:600}
+ul{margin:0;padding-left:20px}li{margin:4px 0}.bad{color:var(--red)}
+</style></head><body><main>
+<section><h1>클래스로그 접속 시험</h1>
+<p>가짜 학생이 한꺼번에 들어와 글을 쓸 때 시험용 서버가 버티는지 봅니다.</p>
+<form id="f"><label for="n">학생 수</label><select id="n"><option>30</option><option>25</option><option>35</option></select>
+<label for="min">시간</label><select id="min"><option value="5">5분</option><option value="2">2분</option></select>
+<label for="pin">교사 코드</label><input id="pin" type="password" autocomplete="off" placeholder="등록하셨으면 넣어 주세요">
+<button id="go">시작</button></form>
+<p class="mute" id="msg" role="status" style="margin-top:12px">시험하는 동안 이 화면을 켜 두세요. 없는 반(9-9)에만 쓰고 수업기록과 학생기록에는 적지 않습니다.</p></section>
+<section id="run" hidden><h2 id="phase"></h2><div id="bar"><i></i></div><p id="live" class="mute"></p><button class="sub" id="stop" type="button">그만하기</button></section>
+<section id="res" hidden></section>
+</main><script>
+'use strict';
+// 가짜 학생 접속 시험. 실제 화면(lesson.js의 LessonNet)과 같은 간격으로 같은 요청을 보낸다. 간격을 바꾸면 여기도 바꾼다.
+// 학생: 3초마다 보고 마지막 답이 5초 넘었으면 lesson_rev, 글은 멈춘 뒤 2.5초(길어도 12초)에 lesson_put. 칠판 4초, 선생님 폰 6초.
+// 기록 시트에 쓰는 요청(lesson_tidy, lesson_record, lesson_log)은 부르지 않는다.
+const Q = new URLSearchParams(location.search), LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+const SRV = (LOCAL && Q.get('lsrv')) || 'https://script.google.com/macros/s/AKfycbxGH5mObuv3oIA1vYbDF3-pnSYJtWgZNCXqq6OaQpwQq4JoaFBK9LsUH2IdJFCHewEHGw/exec';
+const CLS = '9-9', $ = (i) => document.getElementById(i), sleep = (t) => new Promise(r => setTimeout(r, t)), rnd = (a, b) => a + Math.random() * (b - a);
+const get = (k) => { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } };
+const TOKEN = (get('cb_v4_api_token_next') || get('cb_v4_api_token')).trim();
+const NAMES = { lesson_put: '글 저장', lesson_rev: '새 소식 묻기', lesson_get: '활동지 받기', student_join: '번호로 접속', lesson_board: '칠판', lesson_check: '선생님 폰' };
+let S = null;
+async function call(st, action, body) {
+  const t0 = performance.now(), ac = new AbortController(), to = setTimeout(() => ac.abort(), 25000), row = { a: action, s: t0 };
+  st.on++; st.peak = Math.max(st.peak, st.on);
+  try {
+    let r, txt;
+    try {
+      r = await fetch(SRV, { method: 'POST', redirect: 'follow', signal: ac.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, className: CLS, trial: true }, body)) });
+      txt = await r.text();
+    } catch (e) { throw new Error(ac.signal.aborted ? '25초 넘게 답이 없음' : '답을 받지 못함(서버가 거절했거나 인터넷이 끊김)'); }
+    if (!r.ok) throw new Error('서버 오류 ' + r.status);
+    let d; try { d = JSON.parse(txt); } catch (_) { throw new Error(/simultaneous|동시/i.test(txt) ? '한꺼번에 너무 많아 거절됨' : '서버가 안내 화면을 돌려줌'); }
+    if (d.ok === false) { const e = new Error(d.error || '서버가 거절함'); e.srv = true; throw e; }
+    return d;
+  } catch (e) { row.e = e.message; throw e; }
+  finally { clearTimeout(to); row.t = performance.now() - t0; st.on--; if (!st.quiet) st.rows.push(row); }
+}
+const teacher = (st, a, b) => call(st, a, Object.assign({ token: TOKEN, teacherCode: st.pin }, b));
+const WORDS = '글쓴이는 기록하는 일이 고르는 일이라고 말한다 그래서 무엇을 남길지 정하는 동안 생각이 자란다고 본다 나는 이 말에 동의한다'.split(' ');
+async function student(st, i) {
+  const no = String(9901 + i), me = { no, name: '가짜학생' + (i + 1), dev: 'load-' + no }, u = st.stu[i] = { me, v: {}, n: 0, key: '', ok: 0 };
+  await sleep(rnd(0, 20000));                                   // 종이 치고 20초 안에 모두 들어온다
+  while (!st.stop && !u.key) { try { u.key = (await call(st, 'student_join', { code: st.code, token: '' })).key; } catch (_) { await sleep(3000); } }
+  while (!st.stop && !u.in) { try { await call(st, 'lesson_rev', { token: u.key }); u.in = !!(await call(st, 'lesson_get', Object.assign({ token: u.key }, me))).lesson; u.ok = performance.now(); } catch (e) { u.err = e.message; } if (!u.in) await sleep(3000); }
+  const watch = async () => { while (!st.stop) { await sleep(3000); if (!st.stop && performance.now() - u.ok > 5000) try { await call(st, 'lesson_rev', { token: u.key }); u.ok = performance.now(); } catch (_) {} } };
+  const write = async () => {
+    let k = 0, w = 0;
+    while (!st.stop) {
+      await sleep(rnd(5000, 14000)); if (st.stop) break;
+      const key = (k % 6) + '.0.' + (k > 5 ? 'talk' : 'mine');
+      u.v[key] = ((u.v[key] || '') + ' ' + Array.from({ length: 4 }, () => WORDS[(w++ + i) % WORDS.length]).join(' ')).trim();
+      if (Math.random() < .25) k = (k + 1) % 12;
+      u.dirty = true; await put(st, u);
+    }
+  };
+  await Promise.all([watch(), write()]);
+}
+async function put(st, u) {                                       // 실패하면 실제 화면처럼 6초 뒤에 다시 보낸다
+  for (let c = 0; u.dirty && c < 12; c++) {
+    try { const r = await call(st, 'lesson_put', { token: u.key, id: st.id, ...u.me, n: u.n, v: u.v }); u.n = r.n; u.dirty = false; if (r.v) Object.keys(r.v).forEach(x => { if (!u.v[x]) u.v[x] = r.v[x]; }); }
+    catch (_) { u.retry = (u.retry || 0) + 1; await sleep(6000); }
+  }
+}
+async function loop(st, gap, fn) { while (!st.stop) { const t = performance.now(); try { await fn(); } catch (_) {} await sleep(Math.max(200, gap - (performance.now() - t))); } }
+async function tryHard(fn) { let e; for (let i = 0; i < 4; i++) { try { return await fn(); } catch (x) { e = x; if (x.srv) break; await sleep(2500); } } throw e; }
+async function run(n, min, pin) {
+  const st = S = { n, min, pin, rows: [], stu: [], on: 0, peak: 0, id: 'load' + Date.now().toString(36), hid: 0 };
+  const nos = Array.from({ length: n }, (_, i) => String(9901 + i)), groups = {}; nos.forEach((x, i) => { groups[x + ' 가짜학생' + (i + 1)] = i % 6 + 1; });
+  const lesson = { id: st.id, title: '접속 시험 ' + new Date().toLocaleString('ko-KR'), type: 'activity', passage: '접속 시험용 글입니다. '.repeat(60), parts: Array.from({ length: 6 }, (_, i) => ({ title: '시험 활동 ' + (i + 1), passage: '', qs: [{ q: '시험 질문입니다.' }], note: '시험 쪽지' })), groups, roster: Object.keys(groups), at: Date.now() };
+  st.quiet = true;
+  const c = await tryHard(() => teacher(st, 'lesson_open', {}));
+  if (c.lesson && !/^load/.test(c.lesson.id)) throw new Error('9-9반에 이미 활동지가 있어 멈췄습니다.');
+  await tryHard(() => teacher(st, 'lesson_save', { lesson }));
+  st.code = (await tryHard(() => teacher(st, 'lesson_code', {}))).code;
+  st.quiet = false; st.peak = 0; st.t0 = performance.now();
+  const all = Promise.all([...nos.map((_, i) => student(st, i)), loop(st, 4000, () => teacher(st, 'lesson_board', { id: st.id, nos })), loop(st, 6000, async () => { try { await teacher(st, 'lesson_check', {}); } catch (e) { if (/코드를 먼저/.test(e.message)) st.nocheck = true; throw e; } })]);
+  while (!st.stop) { await sleep(500); paint(st); if (performance.now() - st.t0 > min * 60000) st.stop = true; }
+  st.t1 = performance.now();
+  $('phase').textContent = '남은 글을 마저 보내고 맞춰 보는 중'; $('stop').hidden = true; await all;
+  // 쓴 글이 모두 남았는지 본다: 학생이 다시 열었을 때(활동지), 시트에 적힌 줄(쓴 과정)
+  st.quiet = true; st.lost = []; st.unk = []; st.sheet = { ok: 0, bad: 0, unk: 0 };
+  const todo = st.stu.filter(u => u && Object.keys(u.v).length);
+  await Promise.all([0, 1, 2, 3].map(async () => { for (let u; (u = todo.shift());) {
+    const same = (g) => Object.keys(u.v).every(k => g(k) === u.v[k]);
+    try { const w = (await tryHard(() => call(st, 'lesson_get', Object.assign({ token: u.key }, u.me)))).work; if (!w || !same(k => w.v[k])) st.lost.push(u.me.no); } catch (_) { st.unk.push(u.me.no); }
+    try { const h = (await tryHard(() => teacher(st, 'lesson_hist', { id: st.id, no: u.me.no }))).hist; st.sheet[same(k => ((h[k] || []).slice(-1)[0] || [])[2]) ? 'ok' : 'bad']++; } catch (_) { st.sheet.unk++; }
+  } }));
+  return st;
+}
+const sec = (t) => (t / 1000).toFixed(1) + '초', pct = (a, p) => a.length ? a[Math.min(a.length - 1, Math.ceil(a.length * p) - 1)] : 0;
+function paint(st) {
+  const el = performance.now() - st.t0, p = st.rows.filter(r => r.a === 'lesson_put' && !r.e);
+  $('phase').textContent = `시험 중 ${Math.floor(el / 60000)}분 ${Math.floor(el / 1000) % 60}초 / ${st.min}분`;
+  $('bar').firstChild.style.width = Math.min(100, el / st.min / 600) + '%';
+  $('live').textContent = `들어온 학생 ${st.stu.filter(u => u && u.in).length}/${st.n}명, 저장 ${p.length}번, 실패 ${st.rows.filter(r => r.e).length}번, 지금 답을 기다리는 요청 ${st.on}개`;
+}
+function report(st) {
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), errs = {}, fail = st.rows.filter(r => r.e), inn = st.stu.filter(u => u && u.in).length;
+  fail.forEach(r => { const k = (NAMES[r.a] || r.a) + ': ' + r.e; errs[k] = (errs[k] || 0) + 1; });
+  const rows = Object.keys(NAMES).map(a => { const x = st.rows.filter(r => r.a === a), t = x.filter(r => !r.e).map(r => r.t).sort((p, q) => p - q); return x.length && [NAMES[a], x.length, x.length - t.length, t.length ? sec(pct(t, .5)) : '-', t.length ? sec(pct(t, .95)) : '-', t.length ? sec(t[t.length - 1]) : '-']; }).filter(Boolean);
+  const puts = st.rows.filter(r => r.a === 'lesson_put' && !r.e).length, checked = st.stu.filter(u => u && Object.keys(u.v).length).length;
+  const head = st.lost.length || st.sheet.bad ? '사라진 글이 있습니다' : !puts ? '저장된 글이 없어 판단할 수 없습니다' : st.unk.length ? '일부 학생의 글을 확인하지 못했습니다' : '쓴 글은 모두 남았습니다';
+  const li = [`학생 ${st.n}명 가운데 ${inn}명 접속, 시험 시간 ${Math.round((st.t1 - st.t0) / 1000)}초`, `글 저장 ${puts}번 성공, 전체 요청 ${st.rows.length}번 가운데 ${fail.length}번 실패(${(fail.length / Math.max(1, st.rows.length) * 100).toFixed(1)}%)`,
+    `다시 열어 본 글: ${checked}명 가운데 ${checked - st.lost.length - st.unk.length}명 그대로, ${st.lost.length}명 다름, ${st.unk.length}명 확인 못 함`, `시트에 적힌 글: ${st.sheet.ok}명 그대로, ${st.sheet.bad}명 다름, ${st.sheet.unk}명 확인 못 함`, `한꺼번에 답을 기다린 요청: 가장 많을 때 ${st.peak}개`];
+  if (st.nocheck) li.push('교사 코드가 등록돼 있지 않아 선생님 폰과 시트는 확인하지 못함');
+  if (st.hid) li.push('시험하는 동안 화면이 가려진 적이 있어 결과가 정확하지 않을 수 있음');
+  const E = Object.entries(errs).sort((a, b) => b[1] - a[1]);
+  $('res').innerHTML = `<h2 class="${st.lost.length || st.sheet.bad ? 'bad' : ''}">${head}</h2><ul>${li.map(x => `<li>${esc(x)}</li>`).join('')}</ul><h2 style="margin-top:20px">걸린 시간</h2><table><tr><th>요청</th><th>횟수</th><th>실패</th><th>보통</th><th>느린 5%</th><th>최대</th></tr>${rows.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>${E.length ? `<h2 style="margin-top:20px">실패한 까닭</h2><ul>${E.slice(0, 8).map(x => `<li>${esc(x[0])} (${x[1]}번)</li>`).join('')}</ul>` : ''}<button class="sub" id="copy" type="button">결과 복사하기</button>`;
+  $('res').hidden = false;
+  const text = [head, ...li, ...rows.map(r => `${r[0]}: ${r[1]}번, 실패 ${r[2]}, 보통 ${r[3]}, 느린 5% ${r[4]}, 최대 ${r[5]}`), ...E.map(x => `${x[0]} (${x[1]}번)`)].join('\n');
+  $('copy').onclick = async () => { try { await navigator.clipboard.writeText(text); $('copy').textContent = '복사했습니다'; } catch (_) { $('copy').textContent = '복사하지 못했습니다. 화면을 찍어 주세요'; } };
+  $('res').scrollIntoView();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && S && !S.stop) S.hid++; });
+addEventListener('beforeunload', (e) => { if (S && !S.done) e.preventDefault(); });
+$('stop').onclick = () => { if (S) S.stop = true; };
+if (!TOKEN) { $('go').disabled = true; $('msg').textContent = '이 브라우저에는 클래스로그가 연결돼 있지 않습니다. 칠판 시험판을 쓰시던 브라우저에서 이 주소를 열어 주세요.'; $('msg').className = 'bad'; }
+$('f').onsubmit = async (e) => {
+  e.preventDefault(); const go = $('go'), min = LOCAL && Q.get('min') ? Number(Q.get('min')) : Number($('min').value);
+  go.disabled = true; $('res').hidden = true; $('msg').className = 'mute'; $('msg').textContent = '이 화면을 켜 두세요.'; $('run').hidden = false; $('stop').hidden = false; $('phase').textContent = '준비하는 중'; $('live').textContent = ''; $('bar').firstChild.style.width = 0;
+  let lock = null; try { lock = await navigator.wakeLock.request('screen'); } catch (_) {}
+  try { report(await run(Number($('n').value), min, $('pin').value.trim())); $('msg').textContent = '끝났습니다. 아래 결과를 찍거나 복사해 보내 주세요.'; }
+  catch (x) { $('msg').className = 'bad'; $('msg').textContent = '시작하지 못했습니다. ' + x.message; }
+  if (S) S.done = true; if (lock) lock.release().catch(() => {}); $('run').hidden = true; go.disabled = false;
+};
+</script></body></html>
