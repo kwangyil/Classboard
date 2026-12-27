@@ -571,3 +571,5 @@ body:has(#prep-root:not([hidden]))>#lesson-print{display:block!important;color:#
 .ls-hint{background:var(--tint)}.ls-hint p{margin:0;font-size:18px;line-height:1.6}
 .lb-prog{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:calc(16px*var(--fs));padding:2px 4px}.lb-row>b+.lb-parts+.lb-mem{grid-column:auto/-1}
 @media (max-width:480px){.ck-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ck-cell.has{grid-column:1/-1}.ck-cell:not(.has) .ck-more{display:none}.ck-cell:not(.has) .ck-name{padding-right:0}.ck-top{flex-wrap:nowrap}#ck-at{white-space:nowrap}}
+
+#sheetbar.one #sheetPgPrev,#sheetbar.one #sheetPgLbl,#sheetbar.one #sheetPgNext{display:none}

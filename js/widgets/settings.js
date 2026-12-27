@@ -419,9 +419,10 @@
       const pages = (Array.isArray(sc.pages) && sc.pages.length) ? sc.pages : [sc];
       return pages.map((pg, j) => {
         const tbs = (pg.textBoxes || []).map(t => t.text).filter(Boolean).join(' / ');
+        if (pg.sheet && pg.sheet.kind === 'pdf' && !(pg.strokes || []).length && !tbs) return ''; // 쓰지 않은 PDF 쪽
         return `  - [수업화면 ${i + 1} · 판서 ${j + 1}] 획 ${(pg.strokes || []).length}개${tbs ? ' · 글상자: ' + tbs : ''}`;
-      }).join('\n');
-    }).join('\n');
+      }).filter(Boolean).join('\n');
+    }).filter(Boolean).join('\n');
     const md = [
       `# ${state.selectedClass}반 수업 기록 (${dateStr} · ${state.selectedPeriod})`,
       `- 수업ID: ${state.lessonId}`,
@@ -460,7 +461,7 @@
     const list = getRosterList();
     const prog = document.getElementById('today-progress-input').value.trim();
     const dateStr = new Date().toISOString().slice(0, 10);
-    let boardPages = []; try { boardPages = window.__cbExportAllScenes ? window.__cbExportAllScenes() : []; } catch (e) { boardPages = []; }
+    let boardPages = []; try { boardPages = window.__cbExportAllScenes ? await window.__cbExportAllScenes() : []; } catch (e) { boardPages = []; }
     if (!Array.isArray(state.pastSessions)) state.pastSessions = [];
     const existingIdx = state.pastSessions.findIndex(p => p.lessonId === state.lessonId);
     const snap = {

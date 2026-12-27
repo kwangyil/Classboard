@@ -694,7 +694,7 @@
 
   const btnSheetPublishStu = document.getElementById('sheetPublishStu');
   if (btnSheetPublishStu) {
-    btnSheetPublishStu.addEventListener('click', () => {
+    btnSheetPublishStu.addEventListener('click', async () => {
       const sc = state.scenes && state.scenes[state.sceneIdx];
       const pg = sc && Array.isArray(sc.pages) ? sc.pages[sc.pageIdx || 0] : sc;
       const sh = pg && pg.sheet;
@@ -704,9 +704,9 @@
       if (sh.kind === 'img' && sh.dataUrl) {
         dataUrl = sh.dataUrl;
         fileName += '.png';
-      } else if (sh.kind === 'pdf' && sh.pdfData) {
+      } else if (sh.kind === 'pdf' && await window.__cbPdfBytes(sh.pdfKey)) {
         let bin = '';
-        const bytes = sh.pdfData;
+        const bytes = await window.__cbPdfBytes(sh.pdfKey);
         for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
         dataUrl = 'data:application/pdf;base64,' + btoa(bin);
         fileName += '.pdf';
