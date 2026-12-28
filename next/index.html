@@ -16,7 +16,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261228-1">
+<link rel="stylesheet" href="css/app.css?v=20261228-2">
 </head>
 <body>
 <header id="topbar">
@@ -169,8 +169,8 @@
       <div id="poll-result-box" class="poll-bar-chart" style="display:none;"></div>
       <div id="poll-blind-status" class="note"></div>
       <div id="poll-voted-overlay" class="poll-voted-overlay">투표했습니다</div></div>
-    <div class="w-pan" data-pan-id="far"><div class="p-row"><b>투표</b><div class="p-g"><button type="button" id="btn-poll-remote-create" class="tool-btn " >투표 열기</button><button type="button" id="btn-poll-remote-fetch" class="tool-btn " >표 모으기</button><label class="tool-btn"><input id="chk-poll-req-name" type="checkbox" />학번·이름 받기</label></div></div><div class="p-row"><b>한 번 더</b><div class="p-g"><button type="button" id="btn-poll-allow-once" class="tool-btn " title="이미 투표한 기기 1대만 한 번 더 투표 허용 (일회용 QR)">한 명만 다시 투표</button></div></div></div><div class="w-pan" data-pan-id="edit"><div class="p-row"><b>질문</b><div class="p-g"><input id="poll-q-input" class="tool-btn grow" placeholder="질문" /></div></div><div class="p-row"><b>답</b><div class="p-g"><button type="button" class="tool-btn" data-poll-tpl="ox">O/X</button><button type="button" class="tool-btn" data-poll-tpl="yn">찬성·반대</button><button type="button" class="tool-btn" data-poll-tpl="15">5지선다</button><button type="button" class="tool-btn" data-poll-tpl="5p">5점 척도</button><input id="poll-opts-input" class="tool-btn grow" placeholder="답을 쉼표로 나눠 쓰기" /></div></div><div class="p-row"><b>빈 답</b><div class="p-g"><input id="poll-blank-count" class="tool-btn num" type="number" min="2" max="10" value="4" />개 <button type="button" id="btn-poll-blank-apply" class="tool-btn " >만들기</button></div></div><div class="p-row"><b>방식</b><div class="p-g"><label class="tool-btn"><input id="chk-poll-multi" type="checkbox" />여러 개 고르기</label><select id="poll-answer-select" class="tool-btn" title="결과를 볼 때 정답 표시"></select></div></div><div class="p-row"><b>제한 시간</b><div class="p-g"><input id="poll-timer-sec" class="tool-btn num" type="number" min="10" max="600" value="60" />초 <button type="button" id="btn-poll-timer-toggle" class="tool-btn " >시작</button></div></div><div class="p-row"><b>자주 쓰는 질문</b><div class="p-g"><select id="poll-saved-q-select" class="tool-btn"></select><button type="button" id="btn-poll-save-q" class="tool-btn " >이 질문 저장</button><button type="button" id="btn-poll-del-q" class="tool-btn " >고른 질문 지우기</button></div></div><div class="p-del"><button type="button" id="btn-poll-reset" class="tool-btn del" >표 모두 지우기</button></div></div>
-    <div class="w-bar"><button type="button" id="btn-poll-reveal" class="tool-btn go" >결과 보기</button><button type="button" id="btn-poll-touch-undo" class="tool-btn " >한 표 취소</button><button type="button" class="tool-btn push" data-pan="far">휴대폰 투표</button><button type="button" class="tool-btn " data-pan="edit">문항</button></div>
+    <div class="w-pan" data-pan-id="far"><div class="p-row"><b>이름</b><div class="p-g"><label class="tool-btn"><input id="chk-poll-req-name" type="checkbox" />학번·이름 받기</label></div></div><div class="p-row"><b>한 번 더</b><div class="p-g"><button type="button" id="btn-poll-allow-once" class="tool-btn " title="이미 투표한 기기 1대만 한 번 더 투표 허용 (일회용 QR)">한 명만 다시 투표</button></div></div></div><div class="w-pan" data-pan-id="edit"><div class="p-row"><b>질문</b><div class="p-g"><input id="poll-q-input" class="tool-btn grow" placeholder="질문" /></div></div><div class="p-row"><b>답</b><div class="p-g"><button type="button" class="tool-btn" data-poll-tpl="ox">O/X</button><button type="button" class="tool-btn" data-poll-tpl="yn">찬성·반대</button><button type="button" class="tool-btn" data-poll-tpl="15">5지선다</button><button type="button" class="tool-btn" data-poll-tpl="5p">5점 척도</button><input id="poll-opts-input" class="tool-btn grow" placeholder="답을 쉼표로 나눠 쓰기" /></div></div><div class="p-row"><b>빈 답</b><div class="p-g"><input id="poll-blank-count" class="tool-btn num" type="number" min="2" max="10" value="4" />개 <button type="button" id="btn-poll-blank-apply" class="tool-btn " >만들기</button></div></div><div class="p-row"><b>방식</b><div class="p-g"><label class="tool-btn"><input id="chk-poll-multi" type="checkbox" />여러 개 고르기</label><select id="poll-answer-select" class="tool-btn" title="결과를 볼 때 정답 표시"></select></div></div><div class="p-row"><b>제한 시간</b><div class="p-g"><input id="poll-timer-sec" class="tool-btn num" type="number" min="10" max="600" value="60" />초 <button type="button" id="btn-poll-timer-toggle" class="tool-btn " >시작</button></div></div><div class="p-row"><b>자주 쓰는 질문</b><div class="p-g"><select id="poll-saved-q-select" class="tool-btn"></select><button type="button" id="btn-poll-save-q" class="tool-btn " >이 질문 저장</button><button type="button" id="btn-poll-del-q" class="tool-btn " >고른 질문 지우기</button></div></div><div class="p-del"><button type="button" id="btn-poll-reset" class="tool-btn del" >표 모두 지우기</button></div></div>
+    <div class="w-bar"><button type="button" id="btn-poll-remote-create" class="tool-btn go" >투표 시작</button><button type="button" id="btn-poll-end" class="tool-btn " hidden>투표 끝내기</button><button type="button" id="btn-poll-reveal" class="tool-btn " >결과 보기</button><button type="button" id="btn-poll-touch-undo" class="tool-btn " >한 표 취소</button><button type="button" class="tool-btn push" data-pan="far">투표 설정</button><button type="button" class="tool-btn " data-pan="edit">질문 바꾸기</button></div>
     <div class="w-frame">
       <span class="w-title" title="누르면 창 설정, 끌면 옮기기">설문<span id="poll-count-pill" class="w-sub"></span><span id="poll-timer-badge" class="w-sub" style="display:none;"></span></span>
       <button type="button" class="w-f w-max-btn" title="크게" aria-label="크게"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 20h5v-5M4 4l6 6M20 20l-6-6"/></svg></button>
@@ -896,27 +896,27 @@
 </div>
 <div id="toast"></div>
 <script>window.__GAS_PARAMS__ = window.__GAS_PARAMS__ || {};</script>
-<script src="js/core.js?v=20261228-1"></script>
-<script src="js/widgets/groups.js?v=20261228-1"></script>
-<script src="js/widgets/attendance.js?v=20261228-1"></script>
-<script src="js/widgets/poll.js?v=20261228-1"></script>
-<script src="js/widgets/comm.js?v=20261228-1"></script>
-<script src="js/widgets/qr.js?v=20261228-1"></script>
-<script src="js/widgets/timer.js?v=20261228-1"></script>
-<script src="js/shell.js?v=20261228-1"></script>
-<script src="js/widgets/board.js?v=20261228-1"></script>
-<script src="js/widgets/voice.js?v=20261228-1"></script>
-<script src="js/widgets/camera.js?v=20261228-1"></script>
-<script src="js/widgets/screens.js?v=20261228-1"></script>
-<script src="js/widgets/student.js?v=20261228-1"></script>
-<script src="js/widgets/hwp.js?v=20261228-1"></script>
-<script src="js/widgets/lesson.js?v=20261228-1"></script>
-<script src="js/widgets/join.js?v=20261228-1"></script>
-<script src="js/widgets/day.js?v=20261228-1"></script>
-<script src="js/boot.js?v=20261228-1"></script>
-<script src="js/widgets/notice.js?v=20261228-1"></script>
-<script src="js/widgets/settings.js?v=20261228-1"></script>
-<script src="js/widgets/remote.js?v=20261228-1"></script>
+<script src="js/core.js?v=20261228-2"></script>
+<script src="js/widgets/groups.js?v=20261228-2"></script>
+<script src="js/widgets/attendance.js?v=20261228-2"></script>
+<script src="js/widgets/poll.js?v=20261228-2"></script>
+<script src="js/widgets/comm.js?v=20261228-2"></script>
+<script src="js/widgets/qr.js?v=20261228-2"></script>
+<script src="js/widgets/timer.js?v=20261228-2"></script>
+<script src="js/shell.js?v=20261228-2"></script>
+<script src="js/widgets/board.js?v=20261228-2"></script>
+<script src="js/widgets/voice.js?v=20261228-2"></script>
+<script src="js/widgets/camera.js?v=20261228-2"></script>
+<script src="js/widgets/screens.js?v=20261228-2"></script>
+<script src="js/widgets/student.js?v=20261228-2"></script>
+<script src="js/widgets/hwp.js?v=20261228-2"></script>
+<script src="js/widgets/lesson.js?v=20261228-2"></script>
+<script src="js/widgets/join.js?v=20261228-2"></script>
+<script src="js/widgets/day.js?v=20261228-2"></script>
+<script src="js/boot.js?v=20261228-2"></script>
+<script src="js/widgets/notice.js?v=20261228-2"></script>
+<script src="js/widgets/settings.js?v=20261228-2"></script>
+<script src="js/widgets/remote.js?v=20261228-2"></script>
 
 </body>
 </html>

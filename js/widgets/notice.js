@@ -1115,7 +1115,7 @@
         playTimerBeep();
         state.pollRevealed = true;
         persistLocal(); renderPoll();
-        showToast('설문 시간 종료! 결과를 공개합니다.');
+        showToast('설문 시간 종료! 결과를 공개합니다.'); endPoll();
       }
     }, 1000);
   });
@@ -1125,12 +1125,12 @@
   chkPollMulti.checked = !!state.pollMulti;
   chkPollReqName.checked = !!state.pollRequireName;
   chkPollMulti.addEventListener('change', e => { state.pollMulti = e.target.checked; pollMultiSelected.clear(); persistLocal(); renderPoll(); });
-  chkPollReqName.addEventListener('change', e => { state.pollRequireName = e.target.checked; persistLocal(); });
+  chkPollReqName.addEventListener('change', e => { state.pollRequireName = e.target.checked; persistLocal(); renderPoll(); });
 
   document.getElementById('btn-poll-multi-submit').addEventListener('click', () => {
     if (!pollMultiSelected.size || pollLock) return;
     pollLock = true;
-    pollMultiSelected.forEach(idx => state.pollVotes.push(idx));
+    if (state.remotePollId) { state.pollHand = (state.pollHand || []).concat(Array.from(pollMultiSelected)); pollMerge(); } else pollMultiSelected.forEach(idx => state.pollVotes.push(idx));
     pollMultiSelected.clear();
     persistLocal();
     const ov = document.getElementById('poll-voted-overlay');
@@ -1138,29 +1138,13 @@
     setTimeout(() => { ov.classList.remove('open'); pollLock = false; renderPoll(); }, 750);
   });
 
-  document.getElementById('btn-poll-remote-create').addEventListener('click', () => {
-    const pid = 'P' + Date.now().toString().slice(-6);
-    apiPost('poll_create', { pollId: pid, className: state.selectedClass, question: state.pollQuestion, options: state.pollOptions, multi: !!state.pollMulti, requireName: !!state.pollRequireName })
-      .then(() => { window.__pollRemoteActive = true; state.remotePollId = pid; persistLocal(); renderPoll(); refreshQr(); showToast(`원격 설문(${pid}) 생성됨`); })
-      .catch(e => showToast('원격 설문 생성 실패: ' + e.message));
-  });
-  document.getElementById('btn-poll-remote-fetch').addEventListener('click', () => {
-    if (!state.remotePollId) { showToast('먼저 [원격 열기]로 설문을 만들어 주세요.'); return; }
-    apiGet('poll_results', { pollId: state.remotePollId }).then(r => {
-      const counts = (r && r.counts) || [];
-      state.pollVotes = [];
-      counts.forEach((cnt, idx) => { for (let k = 0; k < Number(cnt || 0); k++) state.pollVotes.push(idx); });
-      persistLocal(); renderPoll();
-      showToast(state.pollRevealed
-        ? `원격 설문 총 ${state.pollVotes.length}표 집계 반영됨`
-        : `원격 설문 총 ${state.pollVotes.length}표 집계 완료 ([결과 공개]로 그래프 확인)`);
-    }).catch(e => showToast('원격 집계 실패: ' + e.message));
-  });
+  document.getElementById('btn-poll-remote-create').addEventListener('click', startPoll);
+  document.getElementById('btn-poll-end').addEventListener('click', endPoll);
   function openPollQrBigModal() {
     const pImg = document.getElementById('poll-qr-img');
     const url = (pImg && pImg.dataset.rawUrl) || '';
     if (!url) return;
-    document.getElementById('qr-big-title').textContent = `실시간 원격 설문 QR (${state.remotePollId || ''})`;
+    document.getElementById('qr-big-title').textContent = '투표 QR';
     paintQrBigUrl(url, false);
     renderQrLocal('qr-big-img', url, 340);
     document.getElementById('qr-big-modal').classList.add('open');
@@ -1170,7 +1154,7 @@
   const pollQrBigBtn = document.getElementById('btn-poll-qr-big');
   if (pollQrBigBtn) pollQrBigBtn.addEventListener('click', openPollQrBigModal);
   function openPollAllowOnceQrModal() {
-    if (!state.remotePollId) { showToast('먼저 [원격 열기]로 설문을 열어 주세요.'); return; }
+    if (!state.remotePollId) { showToast('먼저 [투표 시작]을 눌러 주세요.'); return; }
     showToast('서버에서 1회 허용권을 발급하는 중...');
     apiPost('poll_allow_once', { pollId: state.remotePollId, className: state.selectedClass })
       .then(r => {
@@ -1189,9 +1173,9 @@
   if (pollAllowOnceBtn) pollAllowOnceBtn.addEventListener('click', openPollAllowOnceQrModal);
   const pollAllowOnceInlineBtn = document.getElementById('btn-poll-allow-once-inline');
   if (pollAllowOnceInlineBtn) pollAllowOnceInlineBtn.addEventListener('click', openPollAllowOnceQrModal);
-  document.getElementById('btn-poll-touch-undo').addEventListener('click', () => { state.pollVotes.pop(); persistLocal(); renderPoll(); });
+  document.getElementById('btn-poll-touch-undo').addEventListener('click', () => { if (state.remotePollId) { (state.pollHand || []).pop(); pollMerge(); } else state.pollVotes.pop(); persistLocal(); renderPoll(); });
   document.getElementById('btn-poll-reveal').addEventListener('click', () => { state.pollRevealed = !state.pollRevealed; persistLocal(); renderPoll(); });
-  document.getElementById('btn-poll-reset').addEventListener('click', () => { state.pollVotes = []; state.pollRevealed = false; pollMultiSelected.clear(); persistLocal(); renderPoll(); showToast('설문 초기화'); });
+  document.getElementById('btn-poll-reset').addEventListener('click', () => { if (state.remotePollId) { showToast('투표 중입니다. [투표 끝내기]를 누른 뒤 지워 주세요'); return; } state.pollVotes = []; state.pollRevealed = false; pollMultiSelected.clear(); persistLocal(); renderPoll(); showToast('표를 모두 지웠습니다'); });
   // 학생 제출함 (미제출 표시 + 크게 보기 + 피드백 연결 + 자동 새로고침)
   let submitBigDataUrl = '';
   function formatSubmitTime(raw) {

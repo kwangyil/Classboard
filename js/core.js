@@ -715,6 +715,7 @@
       pollRevealed: !!state.pollRevealed,
       pollCorrectIdx: typeof state.pollCorrectIdx === 'number' ? state.pollCorrectIdx : -1,
       remotePollId: state.remotePollId || '',
+      pollOpen: { shape: state.pollOpenShape || '', far: (state.pollFar || []).slice(), hand: (state.pollHand || []).slice(), people: state.pollPeople || 0 },
       commMessages: (state.commMessages || []).slice(),
       voiceNotes: JSON.parse(JSON.stringify(state.voiceNotes || []))
     };
@@ -741,6 +742,7 @@
       state.pollRevealed = !!saved.pollRevealed;
       state.pollCorrectIdx = typeof saved.pollCorrectIdx === 'number' ? saved.pollCorrectIdx : -1;
       state.remotePollId = saved.remotePollId || '';
+      { const o = saved.pollOpen || {}; state.pollOpenShape = o.shape || ''; state.pollFar = o.far || []; state.pollHand = o.hand || []; state.pollPeople = o.people || 0; }
       state.commStop = false;
       state.commMessages = Array.isArray(saved.commMessages) ? saved.commMessages.slice() : [];
       state.voiceNotes = Array.isArray(saved.voiceNotes) ? JSON.parse(JSON.stringify(saved.voiceNotes)) : [];
@@ -761,6 +763,7 @@
       state.pollRevealed = false;
       state.pollCorrectIdx = -1;
       state.remotePollId = '';
+      state.pollOpenShape = ''; state.pollFar = []; state.pollHand = []; state.pollPeople = 0;
       state.commStop = false;
       state.commMessages = [];
       state.voiceNotes = [];

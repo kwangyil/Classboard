@@ -28,7 +28,7 @@
     deleteClassKeys(state.groupStage, state.selectedClass);
     if (state.extraGroups) state.extraGroups[state.selectedClass] = [];
     state.pickedList = []; pickedGroupHistory = [];
-    state.pollVotes = []; state.pollRevealed = false; pollMultiSelected.clear();
+    state.pollVotes = []; state.pollFar = []; state.pollHand = []; state.pollPeople = 0; state.remotePollId = ''; state.pollOpenShape = ''; state.pollRevealed = false; pollMultiSelected.clear();
     state.scenes = [makeScene('화면 1')]; state.sceneIdx = 0;
     state.noticeText = ''; state.noticeItems = [{ id: 'w-notice', title: '안내 1', html: '', fontSize: 16 }];
     clearTalk(state.selectedClass);

@@ -744,6 +744,7 @@
         worksheet: !!(gate && gate.worksheet && gate.worksheet.fileId)
       };
       // 선생님이 새 설문을 열면 학생이 ID를 넣지 않아도 그 설문으로 바뀐다. (QR로 받은 설문은 그대로 둔다)
+      let newPoll = false;
       const pollIdEl = document.getElementById('stu-poll-id');
       if (gate && gate.pollId && gate.pollId !== lastGatePollId) {
         const moved = !!lastGatePollId;
@@ -753,6 +754,7 @@
           activeMobilePoll = null;
           if (currentStuTab === 'poll') loadStuPoll();
         }
+        newPoll = !!gate.poll; // 새 투표가 시작됐다
       }
       pollIdEl.hidden = !!pollIdEl.value.trim();
       const stop = !!(gate && gate.commStop); document.getElementById('scomm-stop').hidden = !stop;
@@ -782,6 +784,11 @@
         currentStuTab = 'worksheet';
         switchTab('worksheet');
       } else if (newSheet && currentStuTab !== 'worksheet') wsTab.classList.add('fresh');
+      const pollTab = document.querySelector('#stu-tabs button[data-smode="poll"]');
+      if (!openMap.poll) pollTab.classList.remove('fresh');
+      // 새 투표가 시작되면 그 화면으로 옮긴다. 활동지를 쓰는 중이면 표시만 한다.
+      if (newPoll && !busy && !newSheet && !cameForOther && currentStuTab !== 'worksheet' && currentStuTab !== 'poll') { currentStuTab = 'poll'; switchTab('poll'); loadStuPoll(); }
+      else if (newPoll && currentStuTab !== 'poll') pollTab.classList.add('fresh');
       if (currentStuTab === 'worksheet' && openMap.worksheet && !wsData) loadStudentWorksheet();
       if (!allowed.includes(currentStuTab)) {
         currentStuTab = cameForOther ? mode : allowed[0];
@@ -842,6 +849,7 @@
         b.addEventListener('click', () => {
           currentStuTab = b.dataset.smode;
           if (currentStuTab === 'worksheet') { b.classList.remove('fresh'); loadStudentWorksheet(); }
+          if (currentStuTab === 'poll') b.classList.remove('fresh');
           if (currentStuTab === 'poll' && !activeMobilePoll && document.getElementById('stu-poll-id').value.trim()) loadStuPoll();
         });
       });
