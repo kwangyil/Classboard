@@ -675,6 +675,8 @@
       pollId: (w['w-poll'] && w['w-poll'].visible && state.remotePollId) ? state.remotePollId : '',
       voice: submitOpen && state.submitKind === 'voice',
       comm: !!(w['w-comm'] && w['w-comm'].visible && !w['w-comm'].minimized),
+      commMax: typeof state.commMax === 'number' ? state.commMax : 3,
+      commStop: !!state.commStop,
       worksheet: sharedWorksheetMeta || null
     };
     const sig = state.selectedClass + '|' + JSON.stringify(gate);

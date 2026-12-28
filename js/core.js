@@ -741,6 +741,7 @@
       state.pollRevealed = !!saved.pollRevealed;
       state.pollCorrectIdx = typeof saved.pollCorrectIdx === 'number' ? saved.pollCorrectIdx : -1;
       state.remotePollId = saved.remotePollId || '';
+      state.commStop = false;
       state.commMessages = Array.isArray(saved.commMessages) ? saved.commMessages.slice() : [];
       state.voiceNotes = Array.isArray(saved.voiceNotes) ? JSON.parse(JSON.stringify(saved.voiceNotes)) : [];
     } else {
@@ -760,6 +761,7 @@
       state.pollRevealed = false;
       state.pollCorrectIdx = -1;
       state.remotePollId = '';
+      state.commStop = false;
       state.commMessages = [];
       state.voiceNotes = [];
     }

@@ -110,7 +110,16 @@
     });
   }
 
+  // 학생이 보내는 횟수와 멈추기. 서버가 막으므로 학생 화면을 새로고침하지 않아도 바로 통한다.
+  function paintCommLimit() {
+    const max = typeof state.commMax === 'number' ? state.commMax : 3, b = document.getElementById('btn-comm-stop');
+    b.textContent = state.commStop ? '다시 받기' : '멈추기'; b.classList.toggle('active', !!state.commStop);
+    document.getElementById('comm-max-select').value = String(max);
+  }
+  document.getElementById('btn-comm-stop').addEventListener('click', () => { state.commStop = !state.commStop; paintCommLimit(); persistLocal(); window.__cbSyncStudentGate(false); showToast(state.commStop ? '학생이 보내는 것을 멈췄습니다' : '학생이 다시 보낼 수 있습니다'); });
+  document.getElementById('comm-max-select').addEventListener('change', (e) => { state.commMax = Number(e.target.value); persistLocal(); window.__cbSyncStudentGate(false); showToast(state.commMax ? `한 사람이 한 시간에 ${state.commMax}번까지` : '횟수 제한을 풀었습니다'); });
   function renderComm() {
+    paintCommLimit();
     renderCommPresetEditor();
     const grid = document.getElementById('comm-card-grid');
     if (grid) {
@@ -175,7 +184,7 @@
       d.innerHTML = `<span>${escHtml(text)}</span><button class="comm-msg-del" title="메시지 삭제">×</button>`;
       d.querySelector('.comm-msg-del').addEventListener('click', () => {
         const removed = state.commMessages.splice(i, 1)[0];
-        if (removed && /^sc_/.test(removed.id || '')) state.commGone = (state.commGone || []).concat(removed.id).slice(-200); // 서버 목록에서 다시 들어오지 않게
+        if (removed && /^sc_/.test(removed.id || '')) state.commGone = (state.commGone || []).concat(removed.id).slice(-400); // 서버 목록에서 다시 들어오지 않게
         if (removed && removed.rec) LessonNet.unrec(removed.cls || String(removed.toKey).split('_')[0], removed.rec);
         if (removed && typeof removed === 'object' && state.commStats) {
           if (removed.fromKey && state.commStats[removed.fromKey]) {
@@ -193,6 +202,15 @@
     }
     box.scrollTop = box.scrollHeight;
     if (typeof renderLiveTicker === 'function') renderLiveTicker();
+  }
+  // 칠판에서 이 반의 피드백과 소통을 비운다. 시트의 기록은 그대로다. 서버에 있는 것이 다시 들어오지 않게 무엇을 비웠는지 적어 둔다.
+  function clearTalk(cls) {
+    const fb = (state.feedbacks || []).filter(f => f.className === cls), cm = (state.commMessages || []).filter(m => m && typeof m === 'object');
+    state.fbGone = Array.from(new Set((state.fbGone || []).concat(fb.flatMap(f => [f.srvKey, f.id && 'id:' + f.id, f.batchId && 'id:' + f.batchId].filter(Boolean))))).slice(-400);
+    state.commGone = Array.from(new Set((state.commGone || []).concat(cm.map(m => m.id).filter(id => /^sc_/.test(id || ''))))).slice(-400);
+    state.feedbacks = (state.feedbacks || []).filter(f => f.className !== cls);
+    state.commMessages = []; deleteClassKeys(state.commStats, cls);
+    return fb.length + cm.length;
   }
   // === 12. 피드백·소통 한 줄 흘러가기 ===
   function formatTickerCommText(m) {

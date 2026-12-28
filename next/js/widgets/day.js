@@ -125,6 +125,8 @@
     base(l) {
       const all = LessonStore.read(this.BKEY) || {}, k = `${l.date}|${l.p}`, b = all[l.c];
       if (b && b.k === k) return b;
+      // 새 시간이면 지난 시간의 피드백과 소통을 칠판에서 비운다(시트에는 남아 있다). 바로 이어지는 연강이면 그대로 둔다.
+      if (b && !(b.k === `${l.date}|${l.p - 1}`) && l.c === state.selectedClass && clearTalk(l.c)) { persistLocal(); renderRoster(); renderComm(); }
       all[l.c] = Object.assign({ k }, this.mine(l.c));
       LessonStore.write(this.BKEY, all);
       return all[l.c];

@@ -31,8 +31,7 @@
     state.pollVotes = []; state.pollRevealed = false; pollMultiSelected.clear();
     state.scenes = [makeScene('화면 1')]; state.sceneIdx = 0;
     state.noticeText = ''; state.noticeItems = [{ id: 'w-notice', title: '안내 1', html: '', fontSize: 16 }];
-    state.feedbacks = (state.feedbacks || []).filter(f => f.className !== state.selectedClass);
-    state.commMessages = []; deleteClassKeys(state.commStats, state.selectedClass);
+    clearTalk(state.selectedClass);
     state.voiceNotes = []; state.todayProgress = '';
     const progInp = document.getElementById('today-progress-input'); if (progInp) progInp.value = '';
     document.getElementById('picker-name').textContent = '?';

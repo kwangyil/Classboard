@@ -16,7 +16,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261227-2">
+<link rel="stylesheet" href="css/app.css?v=20261228-1">
 </head>
 <body>
 <header id="topbar">
@@ -238,7 +238,7 @@
       <div id="comm-list-box"></div>
       <div id="comm-card-grid" class="comm-grid"></div></div>
     <div id="comm-send-popup" class="w-pan comm-popup" data-pan-id="send"><b id="comm-popup-title"></b><div id="comm-popup-chips" class="p-g"></div><div class="fb-row"><label class="tool-btn"><input id="comm-popup-anon-chk" type="checkbox" />익명</label><input id="comm-popup-custom" class="tool-btn" placeholder="직접 쓰기" /><button type="button" id="btn-comm-popup-send" class="tool-btn " >보내기</button><button type="button" id="btn-comm-popup-close" class="tool-btn " >취소</button></div></div><div class="w-pan" data-pan-id="pre"><div id="comm-preset-edit-list" class="p-g"></div><div class="fb-row"><input id="comm-preset-add-input" class="tool-btn" placeholder="새 응원 문구" /><button type="button" id="btn-comm-preset-add" class="tool-btn " >넣기</button></div></div>
-    <div class="w-bar"><input id="comm-msg-input" class="tool-btn grow" placeholder="반 전체에 응원 보내기" /><button type="button" id="btn-comm-send" class="tool-btn go" >보내기</button><label class="tool-btn"><input id="comm-anon-chk" type="checkbox" />익명</label><button type="button" class="tool-btn " data-pan="pre">응원 문구</button></div>
+    <div class="w-bar"><input id="comm-msg-input" class="tool-btn grow" placeholder="반 전체에 응원 보내기" /><button type="button" id="btn-comm-send" class="tool-btn go" >보내기</button><label class="tool-btn"><input id="comm-anon-chk" type="checkbox" />익명</label><button type="button" class="tool-btn " data-pan="pre">응원 문구</button><select id="comm-max-select" class="tool-btn" title="학생 한 명이 한 시간에 보낼 수 있는 횟수" aria-label="학생 한 명이 한 시간에 보낼 수 있는 횟수"><option value="1">1번씩</option><option value="2">2번씩</option><option value="3">3번씩</option><option value="5">5번씩</option><option value="10">10번씩</option><option value="0">제한 없음</option></select><button type="button" id="btn-comm-stop" class="tool-btn " title="학생이 보내는 것을 멈추기">멈추기</button></div>
     <div class="w-frame">
       <span class="w-title" title="누르면 창 설정, 끌면 옮기기">소통<span class="w-sub">이름을 끌어 친구에게 놓기</span></span>
       <button type="button" class="w-f w-max-btn" title="크게" aria-label="크게"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 20h5v-5M4 4l6 6M20 20l-6-6"/></svg></button>
@@ -735,6 +735,7 @@
 
 
     <div id="stu-pane-comm" style="display:none;flex-direction:column;gap:12px;">
+      <div id="scomm-stop" class="stu-section-card" hidden><b>선생님이 소통을 잠깐 멈췄습니다</b></div>
       <div class="stu-section-card">
         <div class="stu-section-title">친구에게 응원·피드백 보내기</div>
         <select id="scomm-to-select" class="stu-field"></select>
@@ -895,27 +896,27 @@
 </div>
 <div id="toast"></div>
 <script>window.__GAS_PARAMS__ = window.__GAS_PARAMS__ || {};</script>
-<script src="js/core.js?v=20261227-2"></script>
-<script src="js/widgets/groups.js?v=20261227-2"></script>
-<script src="js/widgets/attendance.js?v=20261227-2"></script>
-<script src="js/widgets/poll.js?v=20261227-2"></script>
-<script src="js/widgets/comm.js?v=20261227-2"></script>
-<script src="js/widgets/qr.js?v=20261227-2"></script>
-<script src="js/widgets/timer.js?v=20261227-2"></script>
-<script src="js/shell.js?v=20261227-2"></script>
-<script src="js/widgets/board.js?v=20261227-2"></script>
-<script src="js/widgets/voice.js?v=20261227-2"></script>
-<script src="js/widgets/camera.js?v=20261227-2"></script>
-<script src="js/widgets/screens.js?v=20261227-2"></script>
-<script src="js/widgets/student.js?v=20261227-2"></script>
-<script src="js/widgets/hwp.js?v=20261227-2"></script>
-<script src="js/widgets/lesson.js?v=20261227-2"></script>
-<script src="js/widgets/join.js?v=20261227-2"></script>
-<script src="js/widgets/day.js?v=20261227-2"></script>
-<script src="js/boot.js?v=20261227-2"></script>
-<script src="js/widgets/notice.js?v=20261227-2"></script>
-<script src="js/widgets/settings.js?v=20261227-2"></script>
-<script src="js/widgets/remote.js?v=20261227-2"></script>
+<script src="js/core.js?v=20261228-1"></script>
+<script src="js/widgets/groups.js?v=20261228-1"></script>
+<script src="js/widgets/attendance.js?v=20261228-1"></script>
+<script src="js/widgets/poll.js?v=20261228-1"></script>
+<script src="js/widgets/comm.js?v=20261228-1"></script>
+<script src="js/widgets/qr.js?v=20261228-1"></script>
+<script src="js/widgets/timer.js?v=20261228-1"></script>
+<script src="js/shell.js?v=20261228-1"></script>
+<script src="js/widgets/board.js?v=20261228-1"></script>
+<script src="js/widgets/voice.js?v=20261228-1"></script>
+<script src="js/widgets/camera.js?v=20261228-1"></script>
+<script src="js/widgets/screens.js?v=20261228-1"></script>
+<script src="js/widgets/student.js?v=20261228-1"></script>
+<script src="js/widgets/hwp.js?v=20261228-1"></script>
+<script src="js/widgets/lesson.js?v=20261228-1"></script>
+<script src="js/widgets/join.js?v=20261228-1"></script>
+<script src="js/widgets/day.js?v=20261228-1"></script>
+<script src="js/boot.js?v=20261228-1"></script>
+<script src="js/widgets/notice.js?v=20261228-1"></script>
+<script src="js/widgets/settings.js?v=20261228-1"></script>
+<script src="js/widgets/remote.js?v=20261228-1"></script>
 
 </body>
 </html>

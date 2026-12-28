@@ -461,7 +461,7 @@
     persistLocal(); renderRoster();
     if (typeof playClassroomSfx === 'function') playClassroomSfx(type === 'warn' ? 'warn' : 'praise');
     apiPost('teacher_feedback', {
-      className: state.selectedClass, lessonId: state.lessonId,
+      id: item.id, className: state.selectedClass, lessonId: state.lessonId,
       targetType: item.targetType, targetName, type: item.type, visibility: 'public', text: item.text
     }).catch(() => {});
     showToast(`${type === 'warn' ? '' : ''} ${targetName}: ${txt}`);
@@ -548,6 +548,7 @@
     });
     if (typeof playClassroomSfx === 'function') playClassroomSfx(type === 'warn' ? 'warn' : 'praise');
     apiPost('teacher_feedback', {
+      id: batchId,
       className: state.selectedClass,
       lessonId: state.lessonId,
       targetType: 'batch',
@@ -720,16 +721,17 @@
     if (!hasGasServer() && !state.gasUrl) return;
     fbSyncBusy = true;
     const reqClass = state.selectedClass;
-    apiGet('teacher_feedbacks', { className: reqClass }).then(r => {
+    apiGet('teacher_feedbacks', { className: reqClass, today: 1 }).then(r => {
       const items = (r && r.items) || [];
       const deleted = new Set(state.deletedFeedbackKeys || []);
       let added = 0;
       items.forEach((it, idx) => {
         if (it.batchId && deleted.has('batch:' + it.batchId)) return;
+        if (it.id && (deleted.has('batch:' + it.id) || state.feedbacks.some(f => f.batchId === it.id))) return; // 여러 명에게 한꺼번에 준 것은 이미 칠판에 있다
         const srvTime = it.time || it.timestamp || it.createdAt || '';
         const srvId = it.id ? String(it.id) : '';
         const srvKey = srvId ? ('id:' + srvId) : (`srv:${reqClass}|${it.targetType || 'student'}|${it.targetName || ''}|${it.text || ''}|${srvTime}`);
-        if (deleted.has(srvKey) || STT_PENDING(it.text)) return; // 아직 글이 안 된 녹음은 글이 된 뒤에 받는다
+        if (deleted.has(srvKey) || (state.fbGone || []).includes(srvKey) || STT_PENDING(it.text)) return; // 아직 글이 안 된 녹음은 글이 된 뒤에 받는다
         const cand = {
           id: srvId || ('fb_srv_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5)),
           srvKey,

@@ -625,10 +625,11 @@
           fromName,
           toName,
           anonymous: false,
-          text: txt
-        }).then(() => {
+          text: txt,
+          deviceId: getPollDeviceId()
+        }).then(r => {
           document.getElementById('scomm-msg-input').value = '';
-          setMobMsg('scomm-msg', `${toName}에게 응원을 보냈어요!`, false);
+          setMobMsg('scomm-msg', `${toName}에게 응원을 보냈어요!` + (r && r.left >= 0 ? (r.left ? ` 이번 시간에 ${r.left}번 더 보낼 수 있어요.` : ' 이번 시간에 보낼 수 있는 만큼 다 보냈어요.') : ''), false);
         }).catch(e => setMobMsg('scomm-msg', '전송 실패: ' + e.message, true));
       });
     }
@@ -644,7 +645,8 @@
         apiPost('student_question_send', {
           className: cls,
           fromName,
-          question: qText
+          question: qText,
+          deviceId: getPollDeviceId()
         }).then(() => {
           document.getElementById('sq-text-input').value = '';
           setMobMsg('sq-msg', '선생님께 질문이 전달되었습니다!', false);
@@ -753,6 +755,8 @@
         }
       }
       pollIdEl.hidden = !!pollIdEl.value.trim();
+      const stop = !!(gate && gate.commStop); document.getElementById('scomm-stop').hidden = !stop;
+      ['btn-scomm-send', 'btn-sq-send'].forEach(id => { document.getElementById(id).disabled = stop; });
       const newSheet = renderStudentWorksheet(gate && gate.worksheet);
 
       const allowed = ['worksheet', 'student', 'poll', 'voice', 'comm'].filter(k => openMap[k]);
