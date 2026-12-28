@@ -213,69 +213,31 @@
     return fb.length + cm.length;
   }
   // === 12. 피드백·소통 한 줄 흘러가기 ===
-  function formatTickerCommText(m) {
-    if (!m) return '';
-    const isAnon = !!(typeof m === 'object' && m.anonymous) || /익명/.test(typeof m === 'string' ? m : (m.text || ''));
-    if (isAnon) {
-      if (typeof m === 'object' && m.rawMsg) return '💬 ' + String(m.rawMsg).trim();
-      const raw = String(typeof m === 'string' ? m : (m.text || '')).trim();
-      const quoted = raw.match(/"([^"]+)"/);
-      if (quoted) return '💬 ' + quoted[1].trim();
-      const cleaned = raw.replace(/^[^:]*:\s*/, '').replace(/익명\s*[:·-]?\s*/g, '').trim();
-      return '💬 ' + (cleaned || raw);
-    }
-    return '💬 ' + String(typeof m === 'string' ? m : (m.text || '')).trim();
+  // 띠는 창을 덮어 두었을 때 대신 보여 주는 자리다(선생님 12-28). 왼쪽은 안내, 오른쪽은 피드백·소통·질문을 하나씩.
+  // 창이 화면에 떠 있으면 그 글은 창에서 보면 되므로 띠에서 뺀다.
+  const tkShown = (id) => { const c = state.widgets && state.widgets[id]; return !!c && c.visible !== false && !c.minimized; };
+  const tkPlain = (t) => String(t || '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim();
+  const tkName = (t) => String(t || '').replace(/(^|[\s,])\d{4,5}\s+(?=[가-힣])/g, '$1').trim();
+  function tickerNotice() {
+    return (state.noticeItems || []).filter(n => !tkShown(n.id)).map(n => {
+      const ed = document.querySelector(`#${CSS.escape(n.id)} .notice-editor`), tmp = document.createElement('div');
+      tmp.innerHTML = String((ed ? ed.innerHTML : n.html) || '').replace(/<br\s*\/?>/gi, ' ').replace(/<\/(div|p|li)>/gi, ' ');
+      return { id: n.id, text: (tmp.textContent || '').replace(/\s+/g, ' ').trim() };
+    }).filter(n => n.text);
   }
-  function buildLiveTickerItems() {
-    const noticeList = [];
-    (state.noticeItems || []).forEach((n, nIdx) => {
-      const cfg = state.widgets && state.widgets[n.id];
-      if (cfg && (cfg.visible === false || cfg.minimized)) return;
-      const domEd = document.querySelector(`#${(typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(n.id) : n.id} .notice-editor`);
-      const rawHtml = (domEd && domEd.innerHTML !== undefined) ? domEd.innerHTML : String(n.html || '');
-      const tmp = document.createElement('div');
-      tmp.innerHTML = String(rawHtml || '').replace(/<br\s*\/?>/gi, ' ').replace(/<\/(div|p|li)>/gi, ' ');
-      const text = (tmp.textContent || '').replace(/\s+/g, ' ').trim();
-      if (!text) return;
-      noticeList.push({ source: 'notice', widgetId: n.id, ts: nIdx, text: '📋 안내: ' + text });
+  function tickerTalk() {
+    const out = [], seen = new Set(), at = (t, i) => { const v = Date.parse(t); return isNaN(v) ? i : v; };
+    (state.feedbacks || []).forEach((f, i) => {
+      if (!f || f.className !== state.selectedClass || f.visibility === 'private' || (f.batchId && seen.has(f.batchId))) return;
+      if (f.batchId) seen.add(f.batchId);
+      out.push({ key: f.batchId || f.id, kind: 'fb', tag: '피드백', w: 'w-groups', at: at(f.time, i), text: tkPlain(`${f.batchId ? `${f.batchLabel || '여러 명'} ${f.batchCount || 1}명` : tkName(f.targetName)}: ${String(f.text || '').replace(/^\[(칭찬)\]\s*/, '')}`) });
     });
-    const feedItems = [];
-    const seenBatch = new Set();
-    (state.feedbacks || []).forEach((f, idx) => {
-      if (!f || f.className !== state.selectedClass || f.visibility === 'private') return;
-      if (f.batchId) {
-        if (seenBatch.has(f.batchId)) return;
-        seenBatch.add(f.batchId);
-        const ts = f.time ? Date.parse(f.time) : (1000000 + idx);
-        feedItems.push({
-          source: 'feedback',
-          widgetId: 'w-groups',
-          ts: isNaN(ts) ? (1000000 + idx) : ts,
-          text: `👏 ${f.batchLabel || '일괄'} (${f.batchCount || 1}명): ${f.text || ''}`
-        });
-      } else {
-        const ts = f.time ? Date.parse(f.time) : (1000000 + idx);
-        feedItems.push({
-          source: 'feedback',
-          widgetId: 'w-groups',
-          ts: isNaN(ts) ? (1000000 + idx) : ts,
-          text: `👏 ${f.targetName || ''}: ${f.text || ''}`
-        });
-      }
+    if (!tkShown('w-comm')) (state.commMessages || []).forEach((m, i) => {
+      const o = m && typeof m === 'object' ? m : { text: String(m || '') }, raw = tkPlain(o.text), q = raw.match(/^\[질문 · ([^\]]*)\]\s*(.*)$/), c = raw.match(/^(.*?) → (.*?): "?(.*?)"?$/);
+      const text = q ? `${tkName(q[1])}: ${q[2]}` : o.anonymous ? tkPlain(o.rawMsg) || raw : c ? `${tkName(c[1])} → ${tkName(c[2])}: ${c[3]}` : raw;
+      if (text) out.push({ key: o.id || 'c' + i + text, kind: q ? 'q' : 'comm', tag: q ? '질문' : '소통', w: 'w-comm', at: at(o.time, i), text });
     });
-    (state.commMessages || []).forEach((m, idx) => {
-      const text = formatTickerCommText(m);
-      if (!text) return;
-      const ts = (m && typeof m === 'object' && m.time) ? Date.parse(m.time) : (2000000 + idx);
-      feedItems.push({
-        source: 'comm',
-        widgetId: 'w-comm',
-        ts: isNaN(ts) ? (2000000 + idx) : ts,
-        text
-      });
-    });
-    feedItems.sort((a, b) => a.ts - b.ts);
-    return noticeList.concat(feedItems.slice(-20));
+    return out.sort((a, b) => b.at - a.at).slice(0, 8);
   }
   function updateTickerClock() {
     const el = document.getElementById('live-ticker-clock');
@@ -295,46 +257,48 @@
     persistLocal();
     applyWidgets();
   }
-  function renderLiveTicker() {
-    const bar = document.getElementById('live-ticker-bar');
-    const track = document.getElementById('live-ticker-track');
-    const dockBtn = document.getElementById('btn-dock-ticker');
-    if (!bar || !track) return;
-    const on = state.tickerEnabled !== false;
-    bar.classList.toggle('off', !on);
-    if (dockBtn) dockBtn.classList.toggle('active', on);
-    const items = buildLiveTickerItems();
-    track.innerHTML = '';
-    if (!items.length) {
-      track.classList.add('static-mode');
-      const empty = document.createElement('span');
-      empty.style.cssText = 'font-size:16px;color:#94a3b8;font-weight:700;';
-      empty.textContent = '안내·피드백·소통이 이곳에 흘러갑니다.';
-      track.appendChild(empty);
-      return;
-    }
-    const appendPass = () => {
-      items.forEach(it => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'live-ticker-item ' + (it.source === 'comm' ? 'src-comm' : (it.source === 'notice' ? 'src-notice' : 'src-fb'));
-        b.textContent = it.text;
-        b.addEventListener('click', () => {
-          const cfg = state.widgets[it.widgetId];
-          if (cfg) {
-            cfg.visible = true;
-            cfg.minimized = false;
-            bringToFront(it.widgetId);
-            applyWidgets();
-            persistLocal();
-          }
-        });
-        track.appendChild(b);
-      });
-    };
-    appendPass();
-    if (items.length > 1 || (items[0] && items[0].text.length > 40)) { appendPass(); track.classList.remove('static-mode'); }
-    else { track.classList.add('static-mode'); track.style.animationDuration = ''; }
-    const dur = Math.max(16, Math.min(60, Math.max(3, items.length) * 6));
-    track.style.animationDuration = dur + 's';
+  function openFromTicker(id) {
+    const cfg = state.widgets[id]; if (!cfg) return;
+    cfg.visible = true; cfg.minimized = false; bringToFront(id); applyWidgets(); persistLocal();
   }
+  // 자리를 넘는 글만 흐르게 한다. loop면 끝없이, 아니면 끝까지 한 번
+  function tickerRun(box, text, loop) {
+    const run = box.querySelector('.tk-run'), w = box.querySelector('.tk-view').clientWidth;
+    run.style.animation = 'none'; run.textContent = text; run.classList.remove('dup');
+    const len = run.scrollWidth, over = len > w + 2;
+    if (!over || !w) return 0;
+    const sec = Math.max(6, len / 90); // 1초에 90칸쯤이면 뒷자리에서도 따라 읽는다
+    if (loop) { run.innerHTML = '<span></span><span aria-hidden="true"></span>'; run.childNodes.forEach(x => { x.textContent = text; }); run.style.animation = `tkLoop ${sec}s linear infinite`; return 0; }
+    run.style.setProperty('--tk', `${w - len}px`); run.style.animation = `tkOnce ${sec * (len - w) / len + 3}s linear forwards`;
+    return sec * (len - w) / len + 3;
+  }
+  const Ticker = {
+    noteKey: '', talk: [], cur: '', t: 0, known: null,
+    next(key) {
+      clearTimeout(this.t);
+      const box = document.getElementById('tk-talk'); if (box.hidden || !this.talk.length) { this.cur = ''; return; }
+      const i = this.talk.findIndex(x => x.key === (key || this.cur)), it = this.talk[key ? Math.max(0, i) : (i + 1) % this.talk.length];
+      const same = it.key === this.cur && !key; this.cur = it.key; this.w = it.w;
+      if (!same) { const tag = box.querySelector('.tk-tag'); tag.textContent = it.tag; tag.className = 'tk-tag ' + it.kind; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); }
+      const run = same ? 0 : tickerRun(box, it.text, false);
+      this.t = setTimeout(() => this.next(), Math.max(5000, run * 1000 + 1500));
+    },
+    draw(force) {
+      const bar = document.getElementById('live-ticker-bar'), nb = document.getElementById('tk-note'), tb = document.getElementById('tk-talk'), on = state.tickerEnabled !== false;
+      bar.classList.toggle('off', !on); document.getElementById('btn-dock-ticker').classList.toggle('active', on);
+      const notes = tickerNotice(), text = notes.map(n => n.text).join('   ·   '), talk = tickerTalk();
+      const had = nb.hidden + '|' + tb.hidden; nb.hidden = !text; tb.hidden = !talk.length;
+      document.getElementById('tk-empty').hidden = !!text || !!talk.length;
+      this.note = notes[0] && notes[0].id;
+      const wide = had !== nb.hidden + '|' + tb.hidden;
+      if (text && (force || wide || text !== this.noteKey)) tickerRun(nb, text, true);
+      this.noteKey = text;
+      const fresh = this.known && talk.find(x => !this.known.has(x.key)); this.known = new Set(talk.map(x => x.key));
+      this.talk = talk;
+      if (fresh) this.next(fresh.key); else if (talk.length && (force || wide || !talk.some(x => x.key === this.cur))) this.next(talk.some(x => x.key === this.cur) ? this.cur : talk[0].key);
+    }
+  };
+  document.getElementById('tk-note').addEventListener('click', () => Ticker.note && openFromTicker(Ticker.note));
+  document.getElementById('tk-talk').addEventListener('click', () => Ticker.w && openFromTicker(Ticker.w));
+  new ResizeObserver(() => { const w = document.getElementById('live-ticker-bar').clientWidth; if (w && w !== Ticker.wide) { Ticker.wide = w; Ticker.draw(true); } }).observe(document.getElementById('live-ticker-bar'));
+  function renderLiveTicker() { if (document.getElementById('live-ticker-bar')) Ticker.draw(); }

@@ -47,9 +47,10 @@
 </div>
 <div id="live-ticker-bar" aria-label="안내·피드백·소통 흐름">
   <span id="live-ticker-clock"></span>
-  <span class="live-ticker-badge"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4"/></svg> 실시간</span>
-  <div class="live-ticker-viewport">
-    <div id="live-ticker-track" class="live-ticker-track static-mode"></div>
+  <div class="tk-body">
+    <button type="button" id="tk-note" title="누르면 안내 창을 엽니다" hidden><span class="tk-tag note">안내</span><span class="tk-view"><span class="tk-run"></span></span></button>
+    <button type="button" id="tk-talk" title="누르면 창을 엽니다" hidden><span class="tk-tag"></span><span class="tk-view"><span class="tk-run"></span></span></button>
+    <span id="tk-empty" class="note">안내 창을 닫으면 여기에 흐릅니다</span>
   </div>
   <button id="btn-ticker-toggle" type="button" title="한 줄 띠 끄기">끄기</button>
 </div>
