@@ -33,6 +33,7 @@
 
 
     root.classList.toggle('is-student', !isTeacherMode && !isDirectUtilityMode);
+    root.classList.toggle('is-remote', isTeacherMode);
 
     function switchTab(m) {
       if ((m === 'teacher' || m === 'remote') && !isTeacherMode) m = 'student';
@@ -343,18 +344,27 @@
     const svRecBtn = document.getElementById('btn-sv-rec');
     const svStopBtn = document.getElementById('btn-sv-stop');
     const svSendBtn = document.getElementById('btn-sv-send');
+    // 소리 막대. 목소리가 작으면 더 가까이 대라고 알려 준다
+    let svQuiet = 0;
+    function svLevel(v) {
+      const box = document.getElementById('sv-level'); box.hidden = v === null; if (v === null) { svQuiet = 0; return; }
+      box.firstElementChild.style.setProperty('--v', Math.min(1, v * 6).toFixed(2));
+      svQuiet = v > 0.03 ? 0 : svQuiet + 1;
+      box.classList.toggle('low', svQuiet > 60); box.lastElementChild.textContent = svQuiet > 60 ? '마이크를 입에 더 가까이 대고 말하세요' : '잘 들립니다';
+    }
     svRecBtn.addEventListener('click', async () => {
       if (svRec && svRec.state === 'recording') return;
       try {
-        const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const st = await navigator.mediaDevices.getUserMedia({ audio: { autoGainControl: false, noiseSuppression: true, echoCancellation: true } });
+        const near = NearMic(st, svLevel);
         svChunks = []; svBlob = null;
-        svRec = new MediaRecorder(st);
+        svRec = new MediaRecorder(near.stream);
         svRec.ondataavailable = ev => { if (ev.data.size) svChunks.push(ev.data); };
         svRec.onstop = () => {
           svBlob = new Blob(svChunks, { type: svRec.mimeType || 'audio/webm' });
           const pl = document.getElementById('sv-player');
           pl.src = URL.createObjectURL(svBlob); pl.style.display = 'block';
-          st.getTracks().forEach(t => t.stop());
+          near.close(); st.getTracks().forEach(t => t.stop()); svLevel(null);
           svRecBtn.disabled = false;
           svStopBtn.disabled = true;
           svSendBtn.disabled = false;
@@ -428,10 +438,17 @@
       if (scamStream) { try { scamStream.getTracks().forEach(t => t.stop()); } catch (_) {} scamStream = null; }
       const sv = document.getElementById('scam-video');
       if (sv) sv.srcObject = null;
-      if (showMsg) setMobMsg('scam-msg', '■ 영상 송출을 종료했습니다. 다시 연결하려면 [실시간 송출 시작]을 누르세요.', false);
+      if (showMsg) setMobMsg('scam-msg', '멈췄습니다. 다시 비추려면 [비추기]를 누르세요.', false);
     }
     const scamStopBtn = document.getElementById('btn-scam-stop');
     if (scamStopBtn) scamStopBtn.addEventListener('click', () => stopPhoneDoccam(true));
+    function camFromBoard(id) {
+      document.getElementById('scam-peer-id').value = id;
+      const live = scamStream && scamCamId === id && scamStream.getVideoTracks().some(t => t.readyState === 'live');
+      const starting = scamCamId === id && Date.now() - scamAt < 4000; // 같은 부탁이 두 갈래로 온다
+      switchTab('cam'); if (!live && !starting) { scamCamId = id; scamAt = Date.now(); document.getElementById('btn-scam-start').click(); }
+    }
+    let scamCamId = '', scamAt = 0;
     document.getElementById('btn-scam-start').addEventListener('click', async () => {
       const targetPeer = document.getElementById('scam-peer-id').value.trim();
       const sv = document.getElementById('scam-video');
@@ -457,7 +474,7 @@
           if (hasVisibleFrame()) {
             confirmed = true;
             clearInterval(scamPollTimer); scamPollTimer = null;
-            setMobMsg('scam-msg', peerOpened ? '칠판으로 실시간 영상 송출 중!' : '카메라 영상 확인됨', false);
+            setMobMsg('scam-msg', peerOpened ? (mode === 'remote' ? '칠판에 비추고 있습니다. 칠판에서 화상기를 닫으면 리모컨으로 돌아갑니다' : '칠판에 비추고 있습니다') : '카메라 영상 확인됨', false);
           }
         };
         sv.addEventListener('loadeddata', confirmStreaming, { once: true });
@@ -494,7 +511,7 @@
       const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
       c.getContext('2d').drawImage(v, 0, 0);
       apiPost('snapshot', { label: cls + ' 무선스냅샷', imageDataUrl: c.toDataURL('image/jpeg', 0.85) })
-        .then(() => { setMobMsg('scam-msg', '스냅샷 서버 전송 완료!', false); })
+        .then(() => { setMobMsg('scam-msg', '사진을 남겼습니다', false); })
         .catch(e => { setMobMsg('scam-msg', '전송 실패: ' + e.message, true); });
     });
 
@@ -732,6 +749,18 @@
       setMobMsg('sws-msg', '', false);
     });
 
+    // 칠판의 안내. 한 줄을 넘으면 흐르고, 누르면 멈추고 전체가 보인다
+    const stuNotice = document.getElementById('stu-notice');
+    let stuNoticeText = '', stuNoticeW = 0;
+    function showStuNotice(text, force) {
+      if (text === stuNoticeText && !force) return;
+      stuNoticeText = text; stuNotice.hidden = !text; if (!text) return;
+      const open = stuNotice.classList.contains('open'), run = stuNotice.querySelector('.tk-run');
+      if (open) { run.style.animation = 'none'; run.textContent = text; } else tickerRun(stuNotice, text, true);
+    }
+    stuNotice.addEventListener('click', () => { stuNotice.classList.toggle('open'); showStuNotice(stuNoticeText, true); });
+    new ResizeObserver(() => { const w = stuNotice.clientWidth; if (w && w !== stuNoticeW) { stuNoticeW = w; showStuNotice(stuNoticeText, true); } }).observe(stuNotice);
+
     let currentStuTab = mode;
     let lastGatePollId = '', firstGate = true, gateSeen = false;
     function applyStudentGateUI(gate) {
@@ -757,6 +786,7 @@
         newPoll = !!gate.poll; // 새 투표가 시작됐다
       }
       pollIdEl.hidden = !!pollIdEl.value.trim();
+      showStuNotice(String((gate && gate.notice) || ''));
       const stop = !!(gate && gate.commStop); document.getElementById('scomm-stop').hidden = !stop;
       ['btn-scomm-send', 'btn-sq-send'].forEach(id => { document.getElementById(id).disabled = stop; });
       const newSheet = renderStudentWorksheet(gate && gate.worksheet);
@@ -1117,11 +1147,10 @@
 
           if (msg.type === 'cam_ready' && msg.camPeerId) {
             const camIn = document.getElementById('scam-peer-id');
-            if (camIn) camIn.value = msg.camPeerId;
-            switchTab('cam');
-            setMobMsg('scam-msg', '칠판 화상기가 열렸습니다! [실시간 송출 시작]을 누르세요.', false);
+            if (camIn) camFromBoard(msg.camPeerId);
             return;
           }
+          if (msg.type === 'cam_close') { stopPhoneDoccam(false); scamCamId = ''; setMobMsg('scam-msg', '', false); if (document.getElementById('stu-pane-cam').style.display !== 'none') switchTab('remote'); return; }
 
             if (msg.type === 'ack') {
               const reqId = String(msg.reqId || '');
@@ -1132,9 +1161,7 @@
               if (msg.state) applyRemBoardState(msg.state);
             if (msg.camPeerId) {
               const camIn = document.getElementById('scam-peer-id');
-              if (camIn) camIn.value = msg.camPeerId;
-              switchTab('cam');
-              setMobMsg('scam-msg', '칠판 화상기가 열렸습니다! [실시간 송출 시작]을 누르세요.', false);
+              if (camIn) camFromBoard(msg.camPeerId);
             }
 
               if (remAckLine) {

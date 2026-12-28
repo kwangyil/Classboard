@@ -156,6 +156,25 @@
       document.getElementById('layout-menu-popup').classList.remove('open');
     });
 
+    // 또렷한 칠판: 학생이 볼 것은 크고 색 있게. 12초 동안 아무것도 안 만지면 선생님용 단추가 흐려지고, 건드리면 바로 돌아온다
+    const layClear = (on) => { document.documentElement.toggleAttribute('data-clear', on); document.getElementById('btn-clear').textContent = on ? '또렷한 칠판 끄기' : '또렷한 칠판 켜기'; };
+    try { layClear(localStorage.getItem('cb_clear') === '1'); } catch (_) {}
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      const on = !document.documentElement.hasAttribute('data-clear'); layClear(on);
+      try { localStorage.setItem('cb_clear', on ? '1' : '0'); } catch (_) {}
+      document.getElementById('layout-menu-popup').classList.remove('open'); window.__cbRefreshBoard && window.__cbResizeBoard();
+    });
+    let idleT = 0;
+    const wake = () => {
+      document.body.classList.remove('idle'); clearTimeout(idleT);
+      idleT = setTimeout(() => {
+        const el = document.activeElement;
+        if (document.querySelector('.w-pan.open,.modal-backdrop.open') || (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== 'checkbox') || (el && el.isContentEditable)) wake();
+        else document.body.classList.add('idle');
+      }, 12000);
+    };
+    ['pointerdown', 'pointermove', 'keydown', 'wheel'].forEach(t => window.addEventListener(t, wake, { capture: true, passive: true })); wake();
+
     document.addEventListener('click', (e) => {
       const pBtn = e.target.closest('.widget [data-pan]');
       if (pBtn) {

@@ -28,18 +28,18 @@ body.board-max :is(#topbar,#live-ticker-bar){display:none}
 .top-input{width:200px;font-weight:500}
 #past-edit-banner{display:none;flex:none;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:var(--warn);font-weight:600;font-size:15px;z-index:8900}
 #past-edit-banner.open{display:flex}
-#live-ticker-bar{flex:none;display:flex;align-items:center;gap:12px;height:44px;padding:0 6px 0 14px;background:var(--paper);border-top:1px solid var(--line);font-size:16px;z-index:90}
+#live-ticker-bar{flex:none;display:flex;align-items:center;gap:16px;height:52px;padding:0 6px 0 14px;background:var(--paper);border-top:1px solid var(--line);font-size:16px;z-index:90}
 #live-ticker-bar.off{display:none}
 #live-ticker-clock{font-weight:600;white-space:nowrap}
-.live-ticker-badge{color:var(--on);font-weight:700;font-size:15px;white-space:nowrap}
-.live-ticker-viewport{flex:1;min-width:0;overflow:hidden;height:100%;display:flex;align-items:center}
-.live-ticker-track{display:inline-flex;align-items:center;gap:24px;white-space:nowrap;animation:cbTickerScroll 28s linear infinite}
-.live-ticker-track.static-mode{animation:none;color:var(--mute)}
-.live-ticker-viewport:hover .live-ticker-track{animation-play-state:paused}
-@keyframes cbTickerScroll{to{transform:translateX(-50%)}}
-.live-ticker-item{border:0;background:none;font-size:17px;font-weight:600;padding:4px 2px;white-space:nowrap}
-.live-ticker-item.src-notice{color:var(--on);font-weight:700}
-.live-ticker-item.src-comm{color:var(--red)}
+.tk-body{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:16px}
+#tk-note,#tk-talk{flex:1 1 0;min-width:0;height:100%;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;color:var(--ink);text-align:left}
+#tk-note{flex-grow:1.4}#tk-note:not([hidden])+#tk-talk{border-left:1px solid var(--line);padding-left:16px}
+.tk-view{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-size:21px;font-weight:600;line-height:1.5}
+.tk-run{display:inline-block;white-space:nowrap}.tk-run>span{padding-right:80px}
+.tk-tag{flex:none;border-radius:7px;padding:3px 9px;font-size:16px;font-weight:700;background:#dbe8fb;color:#12427f}
+.tk-tag.fb{background:#d9f0e3;color:#14532d}.tk-tag.comm{background:#fde1e4;color:#8f1d2c}.tk-tag.q{background:#fdecc0;color:#6b4300}
+#tk-talk.in{animation:tkIn .35s ease-out}
+@keyframes tkLoop{to{transform:translateX(-50%)}}@keyframes tkOnce{0%,15%{transform:none}85%,100%{transform:translateX(var(--tk))}}@keyframes tkIn{from{opacity:0;transform:translateY(8px)}}
 #btn-ticker-toggle{border:0;background:none;color:var(--mute);height:42px;padding:0 12px;font-size:15px}
 
 /* 창 */
@@ -425,6 +425,39 @@ mark.notice-hl{background:#ffe48a;color:#16181f;border-radius:4px;padding:1px 5p
 .is-student #stu-poll-q{font-size:24px!important}
 .is-student #stu-memo{min-height:160px}
 }
+/* 안내 띠: 칠판의 안내가 학생 화면에도 흐른다 */
+.stu-notice{grid-column:1/-1;display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:50px;border:0;border-radius:14px;padding:6px 14px;background:var(--paper);box-shadow:var(--shade);color:var(--ink);text-align:left}
+.stu-notice .tk-view{font-size:19px}
+.stu-notice.open{align-items:flex-start;padding-block:12px}.stu-notice.open .tk-view,.stu-notice.open .tk-run{white-space:normal;overflow:visible}
+.sv-level{display:grid;gap:6px}.sv-level i{height:14px;border-radius:7px;background:linear-gradient(var(--on),var(--on)) 0/calc(var(--v,0)*100%) 100% no-repeat var(--fill)}
+.sv-level b{font-size:17px}.sv-level.low b{color:var(--red)}
+#student-mode-root :is(#stu-msg,#sv-msg,#scomm-msg,#sq-msg,#stu-poll-msg,#sws-msg,#tfb-msg,#scam-msg,#smedia-msg){font-size:16px!important}
+/* 태블릿과 크롬북이 기준. 글자와 누르는 곳을 키우고 화면 너비를 다 쓴다 */
+@media (min-width:600px){
+.stu-shell{max-width:1100px}
+.is-student .stu-field{min-height:54px;font-size:18px}.is-student .stu-btn{min-height:56px;font-size:18px}
+.is-student .stu-preset-chip{min-height:50px;font-size:17px;padding:0 16px}
+.is-student .stu-section-title,.is-student .stu-pane-title{font-size:21px}
+.is-student .stu-btn.opt{min-height:66px;font-size:21px}
+.is-student .stu-main{padding:22px 24px}
+.is-student :is(#btn-sv-rec,#btn-sv-stop){min-height:84px;font-size:22px}
+}
+@media (min-width:600px){.is-student #btn-stu-me-change{min-height:42px;font-size:15px;padding:0 12px}.is-remote #scam-peer-id{display:none}}
+@media (min-width:600px) and (max-width:859px){
+.is-student .stu-me form{grid-template-columns:1fr 1fr auto;align-items:end}.is-student .stu-me form>.stu-btn{grid-column:auto;padding:0 26px}
+.is-student .stu-tabs button{min-height:56px;font-size:18px}.is-student .stu-tabs button[data-smode=worksheet]{flex:1}
+.is-student #stu-pane-comm{flex-flow:row wrap!important;gap:28px!important}.is-student #stu-pane-comm>.stu-section-card{flex:1 1 280px;min-width:0}.is-student #scomm-stop{flex-basis:100%!important}
+.is-student #stu-poll-q{font-size:23px!important}
+}
+@media (min-width:860px){.is-student .stu-shell{max-width:none;grid-template-rows:auto auto 1fr}.is-student .stu-shell:has(#stu-notice[hidden]){grid-template-rows:auto 1fr}.is-student .stu-main>div{max-width:940px}.is-student #stu-pane-comm{flex-wrap:wrap}.is-student #scomm-stop{flex-basis:100%!important}}
+/* 리모컨: 폴드를 펼친 화면이 기준. 왼쪽은 칠판에 쓰기, 오른쪽은 단추 */
+@media (min-width:680px){
+.is-remote .stu-shell{max-width:1200px}.is-remote .stu-head{display:none}.is-remote .stu-tabs button{min-height:52px;font-size:18px}
+.is-remote #rem-controls{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:4px 20px!important;align-items:start}
+.is-remote #rem-controls>:not(.rem-draw){grid-column:2}.is-remote #rem-controls>.rem-ack-line{grid-column:1/-1;grid-row:1}.is-remote #rem-controls>.rem-draw{grid-column:1;grid-row:2/span 5}
+.is-remote .rem-btn{min-height:58px;font-size:17px;padding:0 6px}.is-remote .rem-draw-tools .tool-btn{min-height:48px;font-size:16px}.is-remote .rem-card{padding-top:10px}
+.is-remote #scam-video{max-height:62dvh!important}.is-remote .stu-field{min-height:54px;font-size:18px}.is-remote .stu-btn{min-height:58px;font-size:18px}
+}
 /* ── 활동지 수업: 학생 ── */
 #lesson-root{display:flex;flex-direction:column;gap:10px;min-width:0}
 .ls-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}.ls-title{font-size:18px;margin-right:auto}
@@ -573,3 +606,31 @@ body:has(#prep-root:not([hidden]))>#lesson-print{display:block!important;color:#
 @media (max-width:480px){.ck-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ck-cell.has{grid-column:1/-1}.ck-cell:not(.has) .ck-more{display:none}.ck-cell:not(.has) .ck-name{padding-right:0}.ck-top{flex-wrap:nowrap}#ck-at{white-space:nowrap}}
 
 #sheetbar.one #sheetPgPrev,#sheetbar.one #sheetPgLbl,#sheetbar.one #sheetPgNext{display:none}
+
+/* ── 또렷한 칠판 ── 배치 메뉴에서 켜고 끈다. 학생이 볼 것은 크고 색 있게, 선생님용 단추는 가만히 두면 흐려진다 */
+:root{--c0:#1f5fae;--c1:#c4532f;--c2:#2b7f52;--c3:#a97a08;--c4:#6a50b8;--c5:#0d7f86}
+:root[data-look=dark]{--c0:#84b8f2;--c1:#f29b7c;--c2:#7fd0a3;--c3:#e8c35a;--c4:#b8a5f2;--c5:#6fd0d6}
+.m-neat{display:none}
+[data-clear] .m-raw{display:none}[data-clear] .m-neat{display:block;min-width:0;overflow-wrap:anywhere}
+[data-clear] .s-no:not(.need){display:none}
+[data-clear] .w-title::before{content:"";display:inline-block;width:13px;height:13px;border-radius:4px;background:var(--w,var(--mute));margin-right:9px;vertical-align:-1px}
+[data-clear] .widget{border-top:5px solid var(--w,transparent)}
+[data-clear] :is(#w-groups,[data-toggle-widget=w-groups]){--w:var(--c2)}[data-clear] :is(.widget:has(.notice-editor),#btn-dock-add-notice,#w-lesson,[data-toggle-widget=w-lesson]){--w:var(--c0)}
+[data-clear] :is(#w-comm,[data-toggle-widget=w-comm]){--w:#c2415c}[data-clear] :is(#w-poll,[data-toggle-widget=w-poll]){--w:var(--c4)}[data-clear] :is(#w-timer,[data-toggle-widget=w-timer]){--w:var(--c1)}
+[data-clear] :is(#w-submit,[data-toggle-widget=w-submit]){--w:var(--c5)}[data-clear] :is(#w-picker,[data-toggle-widget=w-picker]){--w:var(--c3)}
+[data-clear] .icon-btn .dock-svg{color:var(--w,currentColor)}
+[data-clear] .unassigned-box .group-members{grid-template-columns:repeat(auto-fill,minmax(calc(190px*var(--fs)),1fr));gap:10px}
+[data-clear] .unassigned-box .stu-chip{min-height:calc(76px*var(--fs));font-size:calc(clamp(20px,2.5cqw,32px)*var(--fs))}
+[data-clear] .group-members .stu-chip{font-size:calc(clamp(19px,2.2cqw,30px)*var(--fs))}
+[data-clear] :is(.stu-chip,.grp-pill).stage-done{background:var(--c2);color:var(--paper)}[data-clear] .stu-chip.stage-done :is(em,.s-no){color:inherit}
+[data-clear] #comm-list-box{max-height:52%;gap:8px}
+[data-clear] .comm-msg-row{font-size:calc(clamp(18px,3.2cqw,26px)*var(--fs));font-weight:600;line-height:1.35;padding:10px 6px 10px 16px;border-left:7px solid #c2415c;border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--paper),#c2415c 9%)}
+[data-clear] .comm-msg-row.is-q{border-color:#d9a514;background:color-mix(in srgb,var(--paper),#f0b91f 20%)}
+[data-clear] .comm-card{font-size:calc(18px*var(--fs))}
+[data-clear] .poll-touch-btn,[data-clear] .poll-bar-row{border-left:12px solid var(--c);border-radius:0 12px 12px 0;background:color-mix(in srgb,var(--paper),var(--c) 11%);font-size:calc(clamp(20px,3.1cqw,38px)*var(--fs));min-height:88px}
+[data-clear] .poll-touch-btn.selected{background:var(--c);color:var(--paper)}[data-clear] .poll-bar-fill{background:var(--c)!important}[data-clear] .poll-bar-track{height:22px;border-radius:11px}
+[data-clear] .poll-q{font-size:calc(clamp(24px,4.2cqw,50px)*var(--fs))}
+[data-clear] .widget:has(.notice-editor) .notice-editor{background:color-mix(in srgb,var(--paper),var(--c0) 6%);border-radius:10px;line-height:1.7}
+[data-clear] :is(#topbar,#bottombar,.w-bar,.w-frame button,.comm-msg-del,#timer-preset-row,.unassigned-box .group-box-head .tool-btn,#btn-ticker-toggle){transition:opacity .5s}
+[data-clear] body.idle :is(#topbar,#bottombar,.w-bar,.w-frame button,.comm-msg-del,#timer-preset-row,.unassigned-box .group-box-head .tool-btn,#btn-ticker-toggle){opacity:.13}
+[data-clear] body.idle #topbar:has(.autosave-badge:is(.err,.off)){opacity:1}

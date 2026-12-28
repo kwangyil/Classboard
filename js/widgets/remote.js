@@ -234,8 +234,8 @@
         persistLocal();
         applyWidgets();
       }
-      const peerBtn = document.getElementById('btn-cam-peer');
-      if (peerBtn) peerBtn.click();
+      state.camSource = 'phone';
+      document.getElementById('btn-cam-peer').click();
       const readyId = (peerHost && !peerHost.destroyed && peerHost.id) ? peerHost.id : '';
       showToast('리모컨 요청으로 실물화상기 위젯이 열렸습니다.');
       return { ok: true, cmd, reqId, camPeerId: readyId, message: '칠판 화상기 실행됨', state: buildRemoteState() };
@@ -360,6 +360,7 @@
             updateRemoteTopbarBadge();
             refreshRemoteSettingsUI();
             try { conn.send({ type: 'auth_ok', boardName: remoteHostCfg.name, state: buildRemoteState() }); } catch (_) {}
+            setTimeout(() => { if (window.__cbCamShown) window.__cbCamShown(true); }, 300);
             showToast('교사 리모컨 연결됨');
             return;
           }
@@ -677,6 +678,7 @@
       comm: !!(w['w-comm'] && w['w-comm'].visible && !w['w-comm'].minimized),
       commMax: typeof state.commMax === 'number' ? state.commMax : 3,
       commStop: !!state.commStop,
+      notice: tickerNotice(true).map(n => n.text).join('   ·   ').slice(0, 400),
       worksheet: sharedWorksheetMeta || null
     };
     const sig = state.selectedClass + '|' + JSON.stringify(gate);

@@ -31,7 +31,9 @@
     showToast._t = setTimeout(() => t.classList.remove('show'), 2300);
   };
   const escHtml = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
-  const stuHtml = (s) => { const m = String(s).match(/^(\d+)\s+(.+)$/); return m ? `<span class="s-name">${escHtml(m[2])}</span><small class="s-no">${m[1]}</small>` : `<span class="s-name">${escHtml(s)}</span>`; };
+  // 같은 반에 이름이 같은 학생이 있을 때만 학번이 꼭 필요하다
+  const sameName = (n) => ((state.rosters && state.rosters[state.selectedClass]) || []).filter(x => String(x).replace(/^\d+\s+/, '') === n).length > 1;
+  const stuHtml = (s) => { const m = String(s).match(/^(\d+)\s+(.+)$/); return m ? `<span class="s-name">${escHtml(m[2])}</span><small class="s-no${sameName(m[2]) ? ' need' : ''}">${m[1]}</small>` : `<span class="s-name">${escHtml(s)}</span>`; };
   // === Api.gs google.script.run 브릿지 + fetch 폴백 ===
   let GAS_PARAMS = Object.assign({}, window.__GAS_PARAMS__ || {});
   try {
@@ -587,9 +589,9 @@
         if (!state.rosters[state.selectedClass]) state.selectedClass = Object.keys(state.rosters)[0] || '1-1';
         dropOldWidgets(state.widgets);
         if (!state.attendanceMemo) state.attendanceMemo = {};
-        const legacyStage = Math.max(2, Math.min(6, Number(saved.stageCount || state.stageCount) || 3));
-        state.studentStageCount = Math.max(2, Math.min(6, Number(saved.studentStageCount) || legacyStage));
-        state.groupStageCount = Math.max(2, Math.min(6, Number(saved.groupStageCount) || legacyStage));
+        const legacyStage = Math.max(1, Math.min(6, Number(saved.stageCount || state.stageCount) || 3));
+        state.studentStageCount = Math.max(1, Math.min(6, Number(saved.studentStageCount) || legacyStage));
+        state.groupStageCount = Math.max(1, Math.min(6, Number(saved.groupStageCount) || legacyStage));
         state.stageCount = state.studentStageCount;
         if (!Array.isArray(state.customNoticeTemplates)) state.customNoticeTemplates = [];
         if (!Array.isArray(state.noticeItems) || !state.noticeItems.length) {
@@ -869,4 +871,5 @@
     if (window.__cbSyncStudentGate) window.__cbSyncStudentGate(false);
     if (lid) lid.textContent = state.lessonId.slice(-6);
     if (window.__cbResizeBoard) window.__cbResizeBoard();
+    if (window.__cbWidgetsShown) window.__cbWidgetsShown();
   }

@@ -16,7 +16,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261228-2">
+<link rel="stylesheet" href="css/app.css?v=20261229-1">
 </head>
 <body>
 <header id="topbar">
@@ -47,9 +47,10 @@
 </div>
 <div id="live-ticker-bar" aria-label="안내·피드백·소통 흐름">
   <span id="live-ticker-clock"></span>
-  <span class="live-ticker-badge"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4"/></svg> 실시간</span>
-  <div class="live-ticker-viewport">
-    <div id="live-ticker-track" class="live-ticker-track static-mode"></div>
+  <div class="tk-body">
+    <button type="button" id="tk-note" title="누르면 안내 창을 엽니다" hidden><span class="tk-tag note">안내</span><span class="tk-view"><span class="tk-run"></span></span></button>
+    <button type="button" id="tk-talk" title="누르면 창을 엽니다" hidden><span class="tk-tag"></span><span class="tk-view"><span class="tk-run"></span></span></button>
+    <span id="tk-empty" class="note">안내 창을 닫으면 여기에 흐릅니다</span>
   </div>
   <button id="btn-ticker-toggle" type="button" title="한 줄 띠 끄기">끄기</button>
 </div>
@@ -92,7 +93,7 @@
     <div class="widget-body ">
       <div id="group-stage-bar" class="group-stage-bar" style="display:none;"></div>
       <div id="roster-grid" class="group-board"></div></div>
-    <div class="w-pan" data-pan-id="fb"><div id="fb-preset-bar" class="fb-preset-bar"></div><div class="fb-row"><select id="fb-target-select" class="tool-btn" title="누구에게 (모둠·학생)"></select><select id="fb-type-select" class="tool-btn"><option value="praise">칭찬</option><option value="warn">주의</option><option value="memo">비공개 메모</option></select><input id="fb-text-input" class="tool-btn" placeholder="직접 쓰기 (기록하면 자주 쓰는 말에도 들어갑니다)" /><button type="button" id="btn-fb-send" class="tool-btn " >기록</button></div><div id="fb-log-box" class="fb-log"></div></div><div class="w-pan" data-pan-id="say"><div class="fb-row"><div id="say-status" class="say-status">이름을 넣어 말하면 그 학생에게 붙습니다</div><div class="seg"><button type="button" class="tool-btn" data-say-vis="private">비공개</button><button type="button" class="tool-btn" data-say-vis="public">공개</button></div><button type="button" id="btn-say-cancel" class="tool-btn" hidden>버리기</button></div></div><div class="w-pan" data-pan-id="bulk"><b>누구에게 한꺼번에 피드백을 줄까요?</b><div id="stage-batch-fb-bar" class="p-g"></div></div><div class="w-pan" data-pan-id="make"><div class="p-row"><b>한 모둠</b><div class="p-g"><input id="group-size-input" class="tool-btn num" type="number" min="1" max="20" value="4" />명 <button type="button" id="btn-auto-groups" class="tool-btn " >자동 편성</button></div></div><div class="p-row"><b>모둠 수</b><div class="p-g"><button type="button" id="btn-add-group" class="tool-btn " >모둠 넣기</button><button type="button" id="btn-remove-group" class="tool-btn " >모둠 빼기</button></div></div><div class="p-row"><b>단계 수</b><div class="p-g"><label>개인 <select id="student-stage-count-select" class="tool-btn"><option value="2">2단계</option><option value="3" selected>3단계</option><option value="4">4단계</option><option value="5">5단계</option><option value="6">6단계</option></select></label><label>모둠 <select id="group-stage-count-select" class="tool-btn"><option value="2">2단계</option><option value="3" selected>3단계</option><option value="4">4단계</option><option value="5">5단계</option><option value="6">6단계</option></select></label></div></div><div class="p-del"><button type="button" id="btn-reset-progress" class="tool-btn del" >단계 처음으로</button></div></div>
+    <div class="w-pan" data-pan-id="fb"><div id="fb-preset-bar" class="fb-preset-bar"></div><div class="fb-row"><select id="fb-target-select" class="tool-btn" title="누구에게 (모둠·학생)"></select><select id="fb-type-select" class="tool-btn"><option value="praise">칭찬</option><option value="warn">주의</option><option value="memo">비공개 메모</option></select><input id="fb-text-input" class="tool-btn" placeholder="직접 쓰기 (기록하면 자주 쓰는 말에도 들어갑니다)" /><button type="button" id="btn-fb-send" class="tool-btn " >기록</button></div><div id="fb-log-box" class="fb-log"></div></div><div class="w-pan" data-pan-id="say"><div class="fb-row"><div id="say-status" class="say-status">이름을 넣어 말하면 그 학생에게 붙습니다</div><div class="seg"><button type="button" class="tool-btn" data-say-vis="private">비공개</button><button type="button" class="tool-btn" data-say-vis="public">공개</button></div><button type="button" id="btn-say-cancel" class="tool-btn" hidden>버리기</button></div></div><div class="w-pan" data-pan-id="bulk"><b>누구에게 한꺼번에 피드백을 줄까요?</b><div id="stage-batch-fb-bar" class="p-g"></div></div><div class="w-pan" data-pan-id="make"><div class="p-row"><b>한 모둠</b><div class="p-g"><input id="group-size-input" class="tool-btn num" type="number" min="1" max="20" value="4" />명 <button type="button" id="btn-auto-groups" class="tool-btn " >자동 편성</button></div></div><div class="p-row"><b>모둠 수</b><div class="p-g"><button type="button" id="btn-add-group" class="tool-btn " >모둠 넣기</button><button type="button" id="btn-remove-group" class="tool-btn " >모둠 빼기</button></div></div><div class="p-row"><b>단계 수</b><div class="p-g"><label>개인 <select id="student-stage-count-select" class="tool-btn"><option value="1">1단계(누르면 바로 완료)</option><option value="2">2단계</option><option value="3" selected>3단계</option><option value="4">4단계</option><option value="5">5단계</option><option value="6">6단계</option></select></label><label>모둠 <select id="group-stage-count-select" class="tool-btn"><option value="1">1단계(누르면 바로 완료)</option><option value="2">2단계</option><option value="3" selected>3단계</option><option value="4">4단계</option><option value="5">5단계</option><option value="6">6단계</option></select></label></div></div><div class="p-del"><button type="button" id="btn-reset-progress" class="tool-btn del" >단계 처음으로</button></div></div>
     <div class="w-bar"><button type="button" class="tool-btn go" data-pan="fb">피드백</button><button type="button" id="btn-say" class="tool-btn">말로 남기기</button><button type="button" class="tool-btn " data-pan="bulk">한꺼번에 피드백</button><button type="button" class="tool-btn push" data-pan="make">모둠·단계</button></div>
     <div class="w-frame">
       <span class="w-title" title="누르면 창 설정, 끌면 옮기기">활동<span id="groups-mini-stat" class="w-sub">0/0</span><span id="fb-sync-badge" hidden></span></span>
@@ -542,6 +543,7 @@
       <div class="stu-brand">클래스로그</div>
       <span id="stu-class-badge" class="lesson-badge">1-1반</span>
     </div>
+    <button type="button" id="stu-notice" class="stu-notice" title="누르면 전체가 보입니다" hidden><span class="tk-tag note">안내</span><span class="tk-view"><span class="tk-run"></span></span></button>
     <div class="stu-side">
     <div id="stu-me" class="stu-me" hidden>
       <form id="stu-me-form" autocomplete="off">
@@ -553,14 +555,14 @@
       <div id="stu-me-done" hidden><b id="stu-me-label"></b><button type="button" id="btn-stu-me-change" class="stu-btn secondary">다른 학생으로 바꾸기</button></div>
     </div>
     <div class="stu-tabs" id="stu-tabs">
-      <button data-smode="remote" style="display:none;">칠판제어</button>
-      <button data-smode="teacher" style="display:none;">‍교사피드백</button>
+      <button data-smode="remote" style="display:none;">칠판</button>
+      <button data-smode="teacher" style="display:none;">피드백</button>
       <button data-smode="worksheet" style="display:none;">활동지</button>
       <button data-smode="student" class="active">제출</button>
       <button data-smode="poll"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg> 설문</button>
       <button data-smode="voice">제출</button>
       <button data-smode="cam">화상기</button>
-      <button data-smode="media">매체전송</button>
+      <button data-smode="media">사진·영상</button>
       <button data-smode="comm" style="display:none;">소통·질문</button>
     </div>
     </div>
@@ -583,9 +585,9 @@
       <div id="rem-controls" style="display:flex;flex-direction:column;gap:10px;">
         <div id="rem-ack-line" class="rem-ack-line"></div>
 
-      <div class="rem-card">
+      <div class="rem-card rem-draw">
         <div class="rem-card-title">
-          <span>리모컨 판서 (칠판에 즉시 반영)</span>
+          <span>칠판에 쓰기</span>
           <button type="button" id="btn-rem-board-clear" class="tool-btn danger-tool" style="min-height:32px;height:32px;padding:0 9px;font-size:12px;">비우기</button>
         </div>
         <div class="rem-draw-tools">
@@ -612,7 +614,7 @@
       <div class="rem-card">
         <div class="rem-card-title"><span>화상기 · 말로 남기기</span></div>
         <div class="rem-row">
-          <button type="button" id="btn-rem-open-cam" class="rem-btn success" data-rem-cmd="open_cam" disabled>화상기 실행</button>
+          <button type="button" id="btn-rem-open-cam" class="rem-btn success" data-rem-cmd="open_cam" disabled>화상기 비추기</button>
           <button type="button" id="btn-rem-voice-rec" class="rem-btn warn" disabled>말로 남기기</button>
         </div>
         <div id="rem-voice-status" style="font-size:12px;font-weight:700;color:var(--mute);">이름을 넣어 말하면 그 학생에게 붙습니다. 공개·비공개는 칠판 활동 창에서 고른 대로입니다.</div>
@@ -701,7 +703,7 @@
 
     <div id="stu-pane-voice" style="display:none;flex-direction:column;gap:8px;">
       <h2 class="stu-pane-title">녹음 제출</h2>
-      <p class="note">폰을 입 가까이 대고 말하세요</p>
+      <p class="note">마이크를 입에 한 뼘 안으로 대고 말하세요</p>
       <input id="sv-group" class="stu-field" autocomplete="off" placeholder="모둠명 (선택 · 예: 1조)" />
       <input id="sv-no" class="stu-field" autocomplete="off" inputmode="numeric" placeholder="학번 4자리 (필수 · 예: 2801) *" />
       <input id="sv-name" class="stu-field" autocomplete="off" placeholder="이름 (필수) *" />
@@ -711,6 +713,7 @@
       </div>
       <audio id="sv-player" controls style="width:100%;display:none;"></audio>
       <button id="btn-sv-send" class="stu-btn">제출하기</button>
+      <div id="sv-level" class="sv-level" hidden><i></i><b></b></div>
       <div id="sv-msg" style="font-size:13px;font-weight:700;color:var(--on);"></div>
       <button id="btn-sv-reset" class="stu-btn secondary" style="display:none;">다른 친구/모둠 제출하기 (초기화)</button>
     </div>
@@ -719,9 +722,9 @@
       <input id="scam-peer-id" class="stu-field" autocomplete="off" placeholder="칠판 무선 ID (QR 접속 시 자동 입력)" />
       <video id="scam-video" autoplay playsinline muted style="width:100%;border-radius:10px;background:#0f172a;max-height:260px;"></video>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button id="btn-scam-start" class="stu-btn success" style="flex:1;min-width:130px;">실시간 송출 시작</button>
-        <button id="btn-scam-stop" class="stu-btn danger" style="flex:1;min-width:110px;">■ 송출 종료</button>
-        <button id="btn-scam-snap" class="stu-btn secondary" style="flex:1;min-width:120px;">스냅샷 전송</button>
+        <button id="btn-scam-start" class="stu-btn success" style="flex:1;min-width:130px;">비추기</button>
+        <button id="btn-scam-stop" class="stu-btn danger" style="flex:1;min-width:110px;">멈추기</button>
+        <button id="btn-scam-snap" class="stu-btn secondary" style="flex:1;min-width:120px;">사진 남기기</button>
       </div>
       <div id="scam-msg" style="font-size:13px;font-weight:700;color:var(--on);"></div>
     </div>
@@ -884,6 +887,7 @@
   <div class="wctx-sep"></div>
   <button class="wctx-item" id="btn-layout-save-cur"><span><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h12l4 4v14H5zM8 3v5h8V3M8 21v-7h8v7"/></svg> 현재 배치 저장...</span></button>
   <button class="wctx-item" id="btn-look">어두운 화면으로</button>
+  <button class="wctx-item" id="btn-clear">또렷한 칠판 켜기</button>
   <div class="wctx-sep"></div>
   <button class="wctx-item danger" id="btn-layout-reset-do" style="font-size:11.5px;opacity:0.88;"><span>↺ 기본 배치 초기화</span></button>
 </div>
@@ -896,27 +900,28 @@
 </div>
 <div id="toast"></div>
 <script>window.__GAS_PARAMS__ = window.__GAS_PARAMS__ || {};</script>
-<script src="js/core.js?v=20261228-2"></script>
-<script src="js/widgets/groups.js?v=20261228-2"></script>
-<script src="js/widgets/attendance.js?v=20261228-2"></script>
-<script src="js/widgets/poll.js?v=20261228-2"></script>
-<script src="js/widgets/comm.js?v=20261228-2"></script>
-<script src="js/widgets/qr.js?v=20261228-2"></script>
-<script src="js/widgets/timer.js?v=20261228-2"></script>
-<script src="js/shell.js?v=20261228-2"></script>
-<script src="js/widgets/board.js?v=20261228-2"></script>
-<script src="js/widgets/voice.js?v=20261228-2"></script>
-<script src="js/widgets/camera.js?v=20261228-2"></script>
-<script src="js/widgets/screens.js?v=20261228-2"></script>
-<script src="js/widgets/student.js?v=20261228-2"></script>
-<script src="js/widgets/hwp.js?v=20261228-2"></script>
-<script src="js/widgets/lesson.js?v=20261228-2"></script>
-<script src="js/widgets/join.js?v=20261228-2"></script>
-<script src="js/widgets/day.js?v=20261228-2"></script>
-<script src="js/boot.js?v=20261228-2"></script>
-<script src="js/widgets/notice.js?v=20261228-2"></script>
-<script src="js/widgets/settings.js?v=20261228-2"></script>
-<script src="js/widgets/remote.js?v=20261228-2"></script>
+<script src="js/core.js?v=20261229-1"></script>
+<script src="js/widgets/groups.js?v=20261229-1"></script>
+<script src="js/widgets/attendance.js?v=20261229-1"></script>
+<script src="js/widgets/poll.js?v=20261229-1"></script>
+<script src="js/widgets/comm.js?v=20261229-1"></script>
+<script src="js/widgets/qr.js?v=20261229-1"></script>
+<script src="js/widgets/timer.js?v=20261229-1"></script>
+<script src="js/shell.js?v=20261229-1"></script>
+<script src="js/widgets/board.js?v=20261229-1"></script>
+<script src="js/widgets/voice.js?v=20261229-1"></script>
+<script src="js/widgets/camera.js?v=20261229-1"></script>
+<script src="js/widgets/screens.js?v=20261229-1"></script>
+<script src="js/widgets/nearmic.js?v=20261229-1"></script>
+<script src="js/widgets/student.js?v=20261229-1"></script>
+<script src="js/widgets/hwp.js?v=20261229-1"></script>
+<script src="js/widgets/lesson.js?v=20261229-1"></script>
+<script src="js/widgets/join.js?v=20261229-1"></script>
+<script src="js/widgets/day.js?v=20261229-1"></script>
+<script src="js/boot.js?v=20261229-1"></script>
+<script src="js/widgets/notice.js?v=20261229-1"></script>
+<script src="js/widgets/settings.js?v=20261229-1"></script>
+<script src="js/widgets/remote.js?v=20261229-1"></script>
 
 </body>
 </html>

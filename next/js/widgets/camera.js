@@ -121,6 +121,7 @@
 
   function bindCamera() {
     document.getElementById('btn-cam-start').addEventListener('click', async () => {
+      state.camSource = 'pc'; persistLocal();
       try {
         camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
         document.getElementById('cam-video').srcObject = camStream;
@@ -191,7 +192,18 @@
         if (camPeerUrl && qrEl) renderQrLocal('cam-peer-qr', camPeerUrl, 120);
       }
     }
-    document.getElementById('btn-cam-peer').addEventListener('click', () => {
+    function camTellPhone(id) { if (activeRemoteConn && activeRemoteConn.open && !camActiveCall) { try { activeRemoteConn.send({ type: 'cam_ready', camPeerId: id }); } catch (_) {} } }
+    // 폰이 리모컨으로 이어져 있으면 화상기 창을 여는 것만으로 폰이 비추기 시작한다. 닫으면 폰은 리모컨으로 돌아간다.
+    // 교탁 PC의 카메라를 쓰는 분은 마지막에 고른 쪽을 따른다.
+    let camWasShown = false;
+    window.__cbCamShown = (joined) => {
+      const c = state.widgets['w-cam'], shown = !!(c && c.visible && !c.minimized), was = camWasShown; camWasShown = shown;
+      if (!(activeRemoteConn && activeRemoteConn.open)) return;
+      if (shown && (!was || joined) && state.camSource !== 'pc' && !camStream) document.getElementById('btn-cam-peer').click();
+      if (!shown && was) { try { activeRemoteConn.send({ type: 'cam_close' }); } catch (_) {} }
+    };
+    document.getElementById('btn-cam-peer').addEventListener('click', (e) => {
+      if (e.isTrusted) { state.camSource = 'phone'; persistLocal(); }
       const panel = document.getElementById('cam-peer-panel');
       const statusEl = document.getElementById('cam-peer-status');
       const hintEl = document.getElementById('cam-black-hint');
@@ -201,13 +213,16 @@
         statusEl.textContent = 'PeerJS 라이브러리가 아직 로드되지 않았습니다.';
         return;
       }
+      if (peerHost && !peerHost.destroyed && !camPeerUrl) return; // 준비하는 중
       if (peerHost && !peerHost.destroyed && camPeerUrl) {
+        camTellPhone(peerHost.id);
         if (peerHost.disconnected) { try { peerHost.reconnect(); } catch (_) {} }
         statusEl.textContent = '무선 대기 중 — 같은 QR로 다시 연결할 수 있습니다.';
         renderQrLocal('cam-peer-qr', camPeerUrl, 120);
         return;
       }
       if (peerHost) { try { peerHost.destroy(); } catch (_) {} }
+      camPeerUrl = '';
       const roomId = 'cbcam_' + Math.random().toString(36).slice(2, 8);
       statusEl.textContent = '무선 연결 준비 중...';
       peerHost = new window.Peer(roomId);
@@ -215,7 +230,7 @@
         camPeerUrl = studentQrUrl('cam', { peer: id });
         statusEl.textContent = '무선 대기 중 — 휴대폰으로 아래 QR을 찍어 연결하세요.';
         renderQrLocal('cam-peer-qr', camPeerUrl, 120);
-          if (activeRemoteConn && activeRemoteConn.open) { try { activeRemoteConn.send({ type: 'cam_ready', camPeerId: id }); } catch (_) {} }
+        camTellPhone(id);
       });
       peerHost.on('disconnected', () => {
         if (peerHost && !peerHost.destroyed) { try { peerHost.reconnect(); } catch (_) {} }

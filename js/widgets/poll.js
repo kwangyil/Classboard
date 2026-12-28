@@ -115,7 +115,7 @@
         const isCorrect = state.pollCorrectIdx === i;
         const label = o ? `${i + 1}. ${escHtml(o)}` : `${i + 1}번`;
         return `
-          <div class="poll-bar-row${isCorrect ? ' is-correct' : ''}">
+          <div class="poll-bar-row${isCorrect ? ' is-correct' : ''}" style="--c:var(--c${i % 6})">
             <div class="poll-bar-head">
               <span>${label}${isCorrect ? '<span class="poll-ans-badge">정답</span>' : ''}</span>
               <span>${c}표 (${pct}%)</span>
@@ -139,7 +139,7 @@
     state.pollOptions.forEach((opt, i) => {
       const b = document.createElement('button');
       b.className = 'poll-touch-btn' + (state.pollMulti && pollMultiSelected.has(i) ? ' selected' : '');
-      b.disabled = pollLock;
+      b.disabled = pollLock; b.style.setProperty('--c', `var(--c${i % 6})`);
       b.textContent = opt ? `${i + 1}. ${opt}` : `${i + 1}번`;
       b.addEventListener('click', () => {
         if (pollLock) return;
