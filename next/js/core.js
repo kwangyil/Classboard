@@ -60,6 +60,16 @@
       document.head.appendChild(sc);
     });
   }
+  // 여럿이 한꺼번에 보내면 서버가 차례를 기다리다 포기할 때가 있다. 오류를 띄우지 않고 조금 뒤에 다시 보낸다.
+  const BUSY_RE = /잠금 상태|잠금 시간|서버가 잠깐 바쁩니다|lock timeout|holding the lock/i;
+  async function whenFree(send, tries) {
+    for (let i = 0; ; i++) {
+      try { return await send(); } catch (e) {
+        if (!(e && (e.busy || BUSY_RE.test(e.message || ''))) || i >= (tries == null ? 4 : tries)) throw e;
+        await new Promise(r => setTimeout(r, 1000 * (i + 1) + Math.random() * 1500));
+      }
+    }
+  }
   function parseGasJsonText(txt, status) {
     let data = null;
     try { data = JSON.parse(txt); } catch (_) {
@@ -70,12 +80,15 @@
     }
     if (data && data.ok === false) {
       const err = new Error(data.error || '서버 요청 실패');
+      // 붐빈 것은 서버가 거절한 것이 아니다. 끊겼을 때처럼 다시 보낸다.
+      if (data.busy || BUSY_RE.test(err.message)) { err.busy = true; err.message = '서버가 잠깐 바쁩니다. 저절로 다시 보냅니다'; } else
       err._fromServer = true;
       throw err;
     }
     return data || { ok: true };
   }
-  function apiGet(action, extra) {
+  function apiGet(action, extra) { return whenFree(() => apiGetOnce(action, extra)); }
+  function apiGetOnce(action, extra) {
     return new Promise((resolve, reject) => {
       const token = (state.apiToken || GAS_PARAMS.token || '').trim();
       const params = Object.assign({ action }, extra || {});
@@ -106,7 +119,7 @@
         })
         .then(resolve)
         .catch(err => {
-          if (err && err._fromServer) return reject(err);
+          if (err && (err._fromServer || err.busy)) return reject(err);
           // CORS 차단 시 JSONP 자동 폴백
           jsonpGet(fullUrl)
             .then(d => {
@@ -130,6 +143,9 @@
       if (['autosave_session', 'save_lesson', 'save_past_session', 'teacher_feedback', 'snapshot'].includes(action)) return Promise.resolve({ ok: true });
       return Promise.reject(new Error('시험판이라 서버에 보내지 않습니다'));
     }
+    return whenFree(() => apiPostOnce(action, payload));
+  }
+  function apiPostOnce(action, payload) {
     return new Promise((resolve, reject) => {
       const token = (state.apiToken || GAS_PARAMS.token || '').trim();
       const body = Object.assign({ action }, payload || {});
@@ -445,7 +461,8 @@
       }
       setAutoSaveBadge('ok', formatNowKstHm());
     }).catch(e => {
-      setAutoSaveBadge('err', (e && e.message) || '네트워크 오류');
+      if (e && BUSY_RE.test(e.message || '')) scheduleServerAutoSave(10000); // 저장 중으로 두고 다시 보낸다
+      else setAutoSaveBadge('err', (e && e.message) || '네트워크 오류');
     }).finally(() => {
       serverAutoSaveBusy = false;
       if (serverAutoSaveQueued) {
@@ -455,9 +472,11 @@
     });
   }
 
+  // 바뀔 때마다 보내면 서버가 쉴 틈이 없다. 이 컴퓨터에는 바로 남고, 서버에는 15초에 한 번까지만 보낸다.
+  let serverAutoSaveAt = 0;
   function scheduleServerAutoSave(delayMs) {
     clearTimeout(serverAutoSaveTimer);
-    serverAutoSaveTimer = setTimeout(() => runServerAutoSave(false), typeof delayMs === 'number' ? delayMs : 3500);
+    serverAutoSaveTimer = setTimeout(() => { serverAutoSaveAt = Date.now(); runServerAutoSave(false); }, Math.max(typeof delayMs === 'number' ? delayMs : 3500, serverAutoSaveAt + 15000 - Date.now()));
   }
 
   function persistLocal() {

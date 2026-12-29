@@ -38,7 +38,8 @@
       const k = 'cb_lessondev' + SFX;
       try { let v = localStorage.getItem(k); if (!v) { v = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem(k, v); } return v; } catch (_) { return this._dev || (this._dev = 'd' + Math.random().toString(36).slice(2)); }
     },
-    async call(action, payload, keepalive) {
+    call(action, payload, keepalive) { return whenFree(() => this.callOnce(action, payload, keepalive), keepalive ? 0 : 4); },
+    async callOnce(action, payload, keepalive) {
       const ac = new AbortController(), t = setTimeout(() => ac.abort(), 25000);
       try {
         const r = await fetch(LESSON_SRV, { method: 'POST', redirect: 'follow', keepalive: !!keepalive, signal: ac.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, token: this.token(), trial: TRIAL }, payload)) });
