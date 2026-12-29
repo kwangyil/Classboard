@@ -111,7 +111,16 @@
     const s = String(v % 60).padStart(2, '0');
     return `${m}분 ${s}초`;
   }
+  // 학생 화면의 남은 시간. 시작·멈춤·늘리기 때만 서버에 알린다
+  let stuTimerT = 0;
+  function tellTimer() {
+    const end = timerRunning && timerMode === 'timer' && timerSec > 0 ? Date.now() + timerSec * 1000 : 0, last = window.__cbTimerEnd || 0;
+    if (!!end === !!last && Math.abs(end - last) < 3000) return;
+    window.__cbTimerEnd = end; clearTimeout(stuTimerT);
+    stuTimerT = setTimeout(() => { if (window.__cbSyncStudentGate) window.__cbSyncStudentGate(false); }, 700);
+  }
   function renderTimer() {
+    tellTimer();
     const val = Math.max(0, Math.floor(Number(timerMode === 'stopwatch' ? swSec : timerSec) || 0));
     const m = Math.floor(val / 60);
     const s = val % 60;

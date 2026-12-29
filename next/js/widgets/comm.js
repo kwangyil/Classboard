@@ -183,7 +183,7 @@
       d.className = 'info-card comm-msg-row';
       const raw = tkPlain(text), q = raw.match(/^\[질문 · ([^\]]*)\]\s*(.*)$/);
       d.classList.add(q ? 'is-q' : 'is-comm');
-      d.innerHTML = `<span class="m-raw">${escHtml(text)}</span><span class="m-neat">${escHtml(q ? `${tkName(q[1])}: ${q[2]}` : tkName(raw).replace(/: "(.*)"$/, ': $1'))}</span><button class="comm-msg-del" title="메시지 삭제">×</button>`;
+      d.innerHTML = `<span class="m-raw">${escHtml(q ? `🙋 질문: ${q[2]}` : text)}</span><span class="m-neat">${escHtml(q ? `질문: ${q[2]}` : tkName(raw).replace(/: "(.*)"$/, ': $1'))}</span><button class="comm-msg-del" title="메시지 삭제">×</button>`;
       d.querySelector('.comm-msg-del').addEventListener('click', () => {
         const removed = state.commMessages.splice(i, 1)[0];
         if (removed && /^sc_/.test(removed.id || '')) state.commGone = (state.commGone || []).concat(removed.id).slice(-400); // 서버 목록에서 다시 들어오지 않게
@@ -215,13 +215,11 @@
     return fb.length + cm.length;
   }
   // === 12. 피드백·소통 한 줄 흘러가기 ===
-  // 띠는 창을 덮어 두었을 때 대신 보여 주는 자리다(선생님 12-28). 왼쪽은 안내, 오른쪽은 피드백·소통·질문을 하나씩.
-  // 창이 화면에 떠 있으면 그 글은 창에서 보면 되므로 띠에서 뺀다.
-  const tkShown = (id) => { const c = state.widgets && state.widgets[id]; return !!c && c.visible !== false && !c.minimized; };
+  // 왼쪽은 안내, 오른쪽은 피드백·소통·질문을 하나씩. 창이 떠 있든 닫혀 있든 늘 흐른다(선생님 12-30).
   const tkPlain = (t) => String(t || '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim();
   const tkName = (t) => String(t || '').replace(/(^|[\s,])\d{4,5}\s+(?=[가-힣])/g, '$1').trim();
-  function tickerNotice(all) {
-    return (state.noticeItems || []).filter(n => all || !tkShown(n.id)).map(n => {
+  function tickerNotice() {
+    return (state.noticeItems || []).map(n => {
       const ed = document.querySelector(`#${CSS.escape(n.id)} .notice-editor`), tmp = document.createElement('div');
       tmp.innerHTML = String((ed ? ed.innerHTML : n.html) || '').replace(/<br\s*\/?>/gi, ' ').replace(/<\/(div|p|li)>/gi, ' ');
       return { id: n.id, text: (tmp.textContent || '').replace(/\s+/g, ' ').trim() };
@@ -234,19 +232,17 @@
       if (f.batchId) seen.add(f.batchId);
       out.push({ key: f.batchId || f.id, kind: 'fb', tag: '피드백', w: 'w-groups', at: at(f.time, i), text: tkPlain(`${f.batchId ? `${f.batchLabel || '여러 명'} ${f.batchCount || 1}명` : tkName(f.targetName)}: ${String(f.text || '').replace(/^\[(칭찬)\]\s*/, '')}`) });
     });
-    if (!tkShown('w-comm')) (state.commMessages || []).forEach((m, i) => {
+    (state.commMessages || []).forEach((m, i) => {
       const o = m && typeof m === 'object' ? m : { text: String(m || '') }, raw = tkPlain(o.text), q = raw.match(/^\[질문 · ([^\]]*)\]\s*(.*)$/), c = raw.match(/^(.*?) → (.*?): "?(.*?)"?$/);
-      const text = q ? `${tkName(q[1])}: ${q[2]}` : o.anonymous ? tkPlain(o.rawMsg) || raw : c ? `${tkName(c[1])} → ${tkName(c[2])}: ${c[3]}` : raw;
+      const text = q ? q[2] : o.anonymous ? tkPlain(o.rawMsg) || raw : c ? `${tkName(c[1])} → ${tkName(c[2])}: ${c[3]}` : raw;
       if (text) out.push({ key: o.id || 'c' + i + text, kind: q ? 'q' : 'comm', tag: q ? '질문' : '소통', w: 'w-comm', at: at(o.time, i), text });
     });
     return out.sort((a, b) => b.at - a.at).slice(0, 8);
   }
   function updateTickerClock() {
-    const el = document.getElementById('live-ticker-clock');
-    if (!el) return;
     const parts = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', weekday: 'long', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
     const get = t => (parts.find(x => x.type === t) || {}).value || '';
-    el.textContent = get('month') + '월 ' + get('day') + '일 ' + get('weekday') + ' ' + get('hour') + ':' + get('minute');
+    document.querySelectorAll('.bd-clock').forEach(el => { el.innerHTML = `<b>${get('hour')}:${get('minute')}</b><span>${get('month')}월 ${get('day')}일 ${get('weekday')}</span>`; });
   }
   updateTickerClock();
   setInterval(updateTickerClock, 10000);

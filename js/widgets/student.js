@@ -43,6 +43,17 @@
       });
       document.querySelector('.stu-shell').classList.toggle('ws-main', m === 'worksheet');
       document.querySelectorAll('#stu-tabs button').forEach(b => b.classList.toggle('active', b.dataset.smode === m));
+      if (!isTeacherMode && !isDirectUtilityMode) placeAsk(m === 'wait');
+    }
+    // 질문 칸은 하나다. 열린 활동이 없으면 가운데에, 있으면 위 줄의 [질문하기] 아래에 둔다. 쓰던 글은 그대로 따라간다
+    function placeAsk(home) {
+      const f = document.getElementById('stu-ask'), inp = document.getElementById('sq-text-input'), pop = document.getElementById('stu-ask-pop'), box = home ? document.getElementById('stu-home-ask') : pop;
+      document.querySelector('.stu-shell').classList.toggle('home', home);
+      document.getElementById('btn-stu-ask').hidden = home;
+      if (f.parentNode === box) { pop.hidden = true; return; }
+      setMobMsg('sq-msg', '', false);
+      const at = document.activeElement === inp, keep = !home && (at || inp.value.trim());
+      box.append(f); pop.hidden = !keep; if (at) inp.focus();
     }
     document.querySelectorAll('#stu-tabs button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.smode)));
     switchTab(['remote', 'teacher', 'student', 'poll', 'voice', 'cam', 'media'].includes(mode) ? mode : 'student');
@@ -135,13 +146,13 @@
       [['stu-no', no], ['stu-poll-no', no], ['sv-no', no], ['stu-name', name], ['stu-poll-name', name], ['sv-name', name]]
         .forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
       const has = !!(no && name);
-      document.getElementById('stu-me-form').hidden = has;
-      document.getElementById('stu-me-done').hidden = !has;
-      document.getElementById('stu-me-label').textContent = has ? `${no} ${name}` : '';
+      document.getElementById('stu-me').hidden = has;
+      document.getElementById('stu-me-done').hidden = true;
+      const nb = document.getElementById('btn-stu-name'); nb.hidden = !has; nb.textContent = has ? `${no} ${name}` : '';
+      document.querySelector('.stu-shell').classList.toggle('has-me', has);
       LessonStudent.refresh();
     }
     if (!isTeacherMode && !isDirectUtilityMode) {
-      document.getElementById('stu-me').hidden = false;
       let me = {};
       try { me = JSON.parse(sessionStorage.getItem(STU_ME_KEY) || '{}') || {}; } catch (_) {}
       applyStudentMe(me.no || '', me.name || '');
@@ -651,24 +662,33 @@
       });
     }
 
-    const btnSqSend = document.getElementById('btn-sq-send');
-    if (btnSqSend) {
-      btnSqSend.addEventListener('click', () => {
+    {
+      let asking = false;
+      const ask = (qText, isStuck) => {
         const fromName = requireStudentMe('sq-msg');
-        if (!fromName) return;
-        const qText = (document.getElementById('sq-text-input').value || '').trim();
-        if (!qText) { setMobMsg('sq-msg', '선생님께 보낼 질문을 입력해 주세요.', true); return; }
-        setMobMsg('sq-msg', '질문 전송 중...', false);
+        if (!fromName || asking) return;
+        if (!qText) { setMobMsg('sq-msg', '궁금한 것을 쓴 뒤에 [보내기]를 눌러 주세요.', true); return; }
+        asking = true; setMobMsg('sq-msg', '보내는 중...', false);
         apiPost('student_question_send', {
           className: cls,
           fromName,
           question: qText,
           deviceId: getPollDeviceId()
         }).then(() => {
-          document.getElementById('sq-text-input').value = '';
-          setMobMsg('sq-msg', '선생님께 질문이 전달되었습니다!', false);
-        }).catch(e => setMobMsg('sq-msg', '질문 전송 실패: ' + e.message, true));
-      });
+          if (!isStuck) document.getElementById('sq-text-input').value = '';
+          setMobMsg('sq-msg', '선생님께 전달했습니다', false);
+        }).catch(e => { const dup = /조금 전/.test(e.message); setMobMsg('sq-msg', dup ? '조금 전에 이미 알렸습니다' : '보내지 못했습니다: ' + e.message, !dup); }).finally(() => { asking = false; });
+      };
+      document.getElementById('stu-ask').addEventListener('submit', (e) => { e.preventDefault(); ask(document.getElementById('sq-text-input').value.trim(), false); });
+      document.getElementById('btn-sq-stuck').addEventListener('click', () => ask('막혔어요', true));
+      // 위 줄의 작은 창: [질문하기]와 이름
+      const pops = [['btn-stu-ask', 'stu-ask-pop'], ['btn-stu-name', 'stu-me-done']].map(x => x.map(id => document.getElementById(id)));
+      pops.forEach(([b, p]) => b.addEventListener('click', () => {
+        const open = p.hidden; pops.forEach(x => { x[1].hidden = true; }); p.hidden = !open;
+        if (open && p.id === 'stu-ask-pop') { setMobMsg('sq-msg', '', false); document.getElementById('sq-text-input').focus(); }
+      }));
+      document.addEventListener('pointerdown', (e) => pops.forEach(([b, p]) => { if (!p.hidden && !p.contains(e.target) && !b.contains(e.target)) p.hidden = true; }));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') pops.forEach(x => { x[1].hidden = true; }); });
     }
 
     // 활동지: 들어오면 학생 화면의 중심이 된다. 파일은 한 번만 받아 화면에 띄우고 내려받기에도 쓴다.
@@ -750,21 +770,39 @@
     });
 
     // 칠판의 안내. 한 줄을 넘으면 흐르고, 누르면 멈추고 전체가 보인다
+    let currentStuTab = mode;
+    let lastGatePollId = '', firstGate = true, gateSeen = false, gateFail = false;
     const stuNotice = document.getElementById('stu-notice');
     let stuNoticeText = '', stuNoticeW = 0;
     function showStuNotice(text, force) {
       if (text === stuNoticeText && !force) return;
-      stuNoticeText = text; stuNotice.hidden = !text; if (!text) return;
+      stuNoticeText = text;
+      const home = currentStuTab === 'wait', big = document.getElementById('stu-home-note'), lines = text.split(/\s{3}·\s{3}/).filter(Boolean);
+      big.classList.toggle('none', !text || !gateSeen); big.classList.toggle('long', text.length > 120);
+      big.replaceChildren(...(!gateSeen ? [gateFail ? '연결이 안 됩니다. 와이파이를 확인하고 [다시 연결]을 눌러 주세요.' : '연결하는 중입니다'] : lines.length ? lines : ['아직 안내가 없습니다. 활동이 열리면 저절로 바뀝니다.']).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
+      document.getElementById('btn-stu-gate-refresh').hidden = gateSeen || !gateFail;
+      stuNotice.hidden = !text || home; if (stuNotice.hidden) return;
       const open = stuNotice.classList.contains('open'), run = stuNotice.querySelector('.tk-run');
       if (open) { run.style.animation = 'none'; run.textContent = text; } else tickerRun(stuNotice, text, true);
     }
     stuNotice.addEventListener('click', () => { stuNotice.classList.toggle('open'); showStuNotice(stuNoticeText, true); });
     new ResizeObserver(() => { const w = stuNotice.clientWidth; if (w && w !== stuNoticeW) { stuNoticeW = w; showStuNotice(stuNoticeText, true); } }).observe(stuNotice);
 
-    let currentStuTab = mode;
-    let lastGatePollId = '', firstGate = true, gateSeen = false;
+    // 알람이 도는 동안만 남은 시간을 보인다. 서버가 남은 초로 주므로 이 기기의 시계와 상관없다
+    let stuTimerEnd = 0;
+    const paintStuTimer = () => {
+      const left = Math.ceil((stuTimerEnd - Date.now()) / 1000), el = document.getElementById('stu-timer');
+      el.hidden = left <= 0; if (left > 0) el.textContent = `남은 시간 ${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+    };
+    function setStuTimer(left) {
+      const end = left > 0 ? Date.now() + left * 1000 : 0;
+      if (!end || Math.abs(end - stuTimerEnd) > 2500) stuTimerEnd = end; // 받을 때마다 1~2초씩 흔들리지 않게
+      paintStuTimer();
+    }
+    if (!isTeacherMode && !isDirectUtilityMode) setInterval(() => { if (stuTimerEnd) paintStuTimer(); }, 500);
     function applyStudentGateUI(gate) {
       if (isTeacherMode || isDirectUtilityMode) return;
+      const notice = String((gate && gate.notice) || ''), wasHome = currentStuTab === 'wait';
       const openMap = {
         student: !!(gate && gate.submit),
         poll: !!(gate && gate.poll) || !!GAS_PARAMS.pollId,
@@ -786,9 +824,9 @@
         newPoll = !!gate.poll; // 새 투표가 시작됐다
       }
       pollIdEl.hidden = !!pollIdEl.value.trim();
-      showStuNotice(String((gate && gate.notice) || ''));
+      setStuTimer(Number(gate && gate.timerLeft) || 0);
       const stop = !!(gate && gate.commStop); document.getElementById('scomm-stop').hidden = !stop;
-      ['btn-scomm-send', 'btn-sq-send'].forEach(id => { document.getElementById(id).disabled = stop; });
+      ['btn-scomm-send', 'btn-sq-send', 'btn-sq-stuck'].forEach(id => { document.getElementById(id).disabled = stop; });
       const newSheet = renderStudentWorksheet(gate && gate.worksheet);
 
       const allowed = ['worksheet', 'student', 'poll', 'voice', 'comm'].filter(k => openMap[k]);
@@ -798,10 +836,12 @@
       });
       const tabsWrap = document.getElementById('stu-tabs');
       if (tabsWrap) tabsWrap.style.display = allowed.length ? 'flex' : 'none';
+      document.querySelector('.stu-shell').classList.toggle('solo', allowed.length < 2); // 고를 것이 없으면 왼쪽 칸도 없다
 
       if (!allowed.length) {
         currentStuTab = 'wait';
         switchTab('wait');
+        showStuNotice(notice, true);
         return;
       }
       const wsTab = document.querySelector('#stu-tabs button[data-smode="worksheet"]');
@@ -828,6 +868,7 @@
           loadStuPoll();
         }
       }
+      showStuNotice(notice, wasHome);
     }
 
     function pollStudentGate(manual) {
@@ -854,23 +895,15 @@
       }
       const ask = LessonNet.on() ? LessonNet.poll(cls).then(now => [{ gate: LessonNet.gate }, now]) : apiGet('student_gate_get', { className: cls }).then(r => [r, null]);
       ask.then(([r, now]) => {
-        gateSeen = true;
+        gateSeen = true; gateFail = false;
         const gate = Object.assign({}, r && r.gate), file = gate.worksheet && gate.worksheet.fileId ? gate.worksheet : null;
         // 쓰는 활동지와 파일 활동지가 둘 다 있으면 나중에 내준 것을 보인다.
         if (now && !(file && (file.at || 0) > (now.o || 0))) gate.worksheet = { fileId: 'lesson', fileName: now.title, updatedAt: now.id };
         applyStudentGateUI(gate);
         if (now) LessonStudent.refresh();
-        if (manual) {
-          const wd = document.getElementById('stu-wait-desc');
-          if (wd && currentStuTab === 'wait') {
-            wd.textContent = '아직 열린 활동이 없습니다. 선생님이 활동을 열면 자동으로 표시됩니다.';
-          }
-        }
       }).catch(() => {
         // 잠깐 끊겼다고 보던 활동지를 닫지 않는다. 한 번이라도 받은 뒤에는 마지막 화면을 그대로 둔다.
-        if (!gateSeen && !GAS_PARAMS.pollId && currentStuTab !== 'wait') {
-          applyStudentGateUI({});
-        }
+        if (!gateSeen && !GAS_PARAMS.pollId) { gateFail = true; applyStudentGateUI({}); }
       });
     }
 
@@ -1025,6 +1058,9 @@
         const badge = document.getElementById('stu-class-badge');
         if (badge) badge.textContent = st.className + '반';
       }
+      const asks = Array.isArray(st.asks) ? st.asks : [];
+      document.getElementById('rem-asks').hidden = !asks.length;
+      document.getElementById('rem-asks-list').replaceChildren(...asks.map(a => { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = a.who; d.append(b, ' ' + a.text); return d; }));
       if (remTimerBig) remTimerBig.textContent = `${tStr}${st.timerRunning ? ' (진행 중)' : ''}`;
       if (remTimerToggleBtn) remTimerToggleBtn.textContent = st.timerRunning ? '⏸ 일시정지' : '▶ 시작';
       const prefix = st.locked ? '잠김' : '연결됨';

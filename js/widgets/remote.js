@@ -41,6 +41,7 @@
       timerSec,
       swSec,
       timerRunning: !!timerRunning,
+      asks: (state.commMessages || []).filter(m => m && m.kind === 'question').slice(-4).reverse().map(m => ({ who: (String(m.text).match(/\[질문 · ([^\]]*)\]/) || [])[1] || '', text: m.rawMsg || '' })), // 이름은 선생님 폰에서만
       timerFull: !!(tCfg && tCfg.visible && tCfg.maximized),
       locked: !!state.isLocked
     };
@@ -678,10 +679,12 @@
       comm: !!(w['w-comm'] && w['w-comm'].visible && !w['w-comm'].minimized),
       commMax: typeof state.commMax === 'number' ? state.commMax : 3,
       commStop: !!state.commStop,
-      notice: tickerNotice(true).map(n => n.text).join('   ·   ').slice(0, 400),
+      notice: tickerNotice().map(n => n.text).join('   ·   ').slice(0, 400),
       worksheet: sharedWorksheetMeta || null
     };
-    const sig = state.selectedClass + '|' + JSON.stringify(gate);
+    // 날이 바뀌면 다시 알린다(서버는 오늘 칠판을 연 반의 질문만 받는다). 남은 시간은 보낼 때 센다
+    const end = window.__cbTimerEnd || 0, sig = [state.selectedClass, lessonToday(), end, JSON.stringify(gate)].join('|');
+    gate.timerLeft = end ? Math.max(0, Math.round((end - Date.now()) / 1000)) : 0;
     if (!force && sig === lastStudentGateSig) return;
     apiPost('student_gate_set', { className: state.selectedClass, gate, teacherCode: state.teacherPin || '' }).then(r => {
       if (r && r.ok === false) {
@@ -780,6 +783,7 @@
       if (added > 0) {
         persistLocal();
         renderComm();
+        pushRemoteState();
         showToast(`학생 소통·질문 ${added}건 도착!`);
       }
     }).catch(err => {
