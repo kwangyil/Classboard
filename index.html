@@ -16,7 +16,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261230-2">
+<link rel="stylesheet" href="css/app.css?v=20261230-3">
 </head>
 <body>
 <header id="topbar">
@@ -794,6 +794,7 @@
       <div id="tfb-msg" style="font-size:13px;font-weight:700;color:var(--on);"></div>
     </div>
     </div>
+    <div class="stu-privacy-foot"><button type="button" class="stu-privacy-link" data-open-privacy>개인정보 안내</button></div>
   </div>
 </div>
 <!-- 모둠 피드백 큰 프리셋 모달 -->
@@ -852,7 +853,41 @@
     <div class="join-row"><div><label for="join-no">학번</label><input id="join-no" class="stu-field" inputmode="numeric" placeholder="예: 2801" /></div><div><label for="join-name">이름</label><input id="join-name" class="stu-field" autocorrect="off" spellcheck="false" /></div></div>
     <button type="submit" class="stu-btn">들어가기</button>
     <p id="join-msg" role="status"></p>
+    <button type="button" class="stu-privacy-link join-privacy-link" data-open-privacy>개인정보 안내</button>
   </form>
+</div>
+<!-- 학생 개인정보 안내 모달 -->
+<div id="modal-stu-privacy" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stu-privacy-title">
+  <div class="modal-box stu-privacy-box">
+    <div class="modal-header">
+      <span id="stu-privacy-title">클래스로그 개인정보 안내</span>
+      <button type="button" class="tool-btn" data-close-privacy aria-label="닫기">×</button>
+    </div>
+    <div class="modal-body stu-privacy-body">
+      <p class="stu-privacy-lead">이 화면은 수업 활동에 꼭 필요한 정보만 모아 안전하게 다룹니다.</p>
+      <dl class="stu-privacy-dl">
+        <dt>1. 모으는 목적</dt>
+        <dd>수업 활동 확인, 사진·녹음 과제 제출, 설문 참여, 질문·응원 주고받기, 선생님 피드백 및 학습 기록 관리</dd>
+        <dt>2. 모으는 항목</dt>
+        <dd>학번, 이름, 반, 모둠명(선택), 제출한 활동지 사진·메모, 음성 녹음 파일과 받아쓰기 글(선생님이 켠 받아쓰기 기능으로만 글로 바꿈), 설문 응답, 발표·질문·응원 기록, 선생님의 관찰 메모·출결. 기기에는 탭을 닫으면 지워지는 임시 접속 정보(학번·이름·수업 열쇠)와 중복 투표 방지용 임의 기기 번호를 저장합니다.</dd>
+        <dt>3. 보관 기간과 파기</dt>
+        <dd>해당 학년도 종료 후 2월 말(또는 학업·생활기록부 마감 뒤) 일괄 파기합니다. 음성 녹음 원본은 글 변환 확인 뒤 먼저 정리할 수 있습니다. (담당 교사 확인 후 삭제 처리)</dd>
+        <dt>4. 보기·고치기·지우기 요청</dt>
+        <dd>수업 중이나 교무실을 통해 담당 교사에게 요청하시면 본인 확인 뒤 지체 없이 열람·정정·삭제·처리정지를 도와드립니다.</dd>
+        <dt>5. 안전하게 지키는 방법</dt>
+        <dd>학생 기기에는 관리자 열쇠를 보내지 않고, 매일 바뀌는 6자리 수업 번호로 자기 반만 접속하도록 제한합니다. 탭을 닫으면 기기에 임시로 담긴 학번과 이름은 지워집니다.</dd>
+        <dt>6. 제3자 제공·외부 도구·AI 정리</dt>
+        <dd>기본 수업 기록은 다른 곳에 팔거나 넘기지 않습니다. 선생님이 AI 정리 기능을 쓸 때는 이름과 학번을 떼고 부호(예: S482)로 바꾼 글만 따로 활용하며, 비공개 관찰 메모·출결·이름표는 AI에 넘기지 않습니다. 화면 제공은 GitHub Pages, 자료 저장은 Google 드라이브·시트, 화상기·리모컨 무선 연결은 PeerJS 공용 중계 서버(학번·이름 미포함)를 이용합니다(외부 서비스 특성상 해외 서버를 거칠 수 있습니다).</dd>
+        <dt>7. 만 14세 미만 학생</dt>
+        <dd>석적고등학교 학생(만 15~18세) 대상이므로 해당하지 않습니다. 초·중학교 등에서 사용할 경우 법정대리인 동의 절차가 필요합니다.</dd>
+        <dt>8. 담당자 및 개인정보 보호책임자</dt>
+        <dd>운영·개발 담당: 석적고등학교 담당 교사 김광일(교내 문의)<br />개인정보 보호책임자: 소속 학교 개인정보 보호책임자(학교 홈페이지 개인정보 처리방침·대표전화 참고)</dd>
+      </dl>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="tool-btn active" data-close-privacy>닫기</button>
+    </div>
+  </div>
 </div>
 <!-- QR 크게 보기 모달 -->
 <div id="qr-big-modal" class="modal-backdrop">
@@ -910,28 +945,28 @@
 </div>
 <div id="toast"></div>
 <script>window.__GAS_PARAMS__ = window.__GAS_PARAMS__ || {};</script>
-<script src="js/core.js?v=20261230-2"></script>
-<script src="js/widgets/groups.js?v=20261230-2"></script>
-<script src="js/widgets/attendance.js?v=20261230-2"></script>
-<script src="js/widgets/poll.js?v=20261230-2"></script>
-<script src="js/widgets/comm.js?v=20261230-2"></script>
-<script src="js/widgets/qr.js?v=20261230-2"></script>
-<script src="js/widgets/timer.js?v=20261230-2"></script>
-<script src="js/shell.js?v=20261230-2"></script>
-<script src="js/widgets/board.js?v=20261230-2"></script>
-<script src="js/widgets/voice.js?v=20261230-2"></script>
-<script src="js/widgets/camera.js?v=20261230-2"></script>
-<script src="js/widgets/screens.js?v=20261230-2"></script>
-<script src="js/widgets/nearmic.js?v=20261230-2"></script>
-<script src="js/widgets/student.js?v=20261230-2"></script>
-<script src="js/widgets/hwp.js?v=20261230-2"></script>
-<script src="js/widgets/lesson.js?v=20261230-2"></script>
-<script src="js/widgets/join.js?v=20261230-2"></script>
-<script src="js/widgets/day.js?v=20261230-2"></script>
-<script src="js/boot.js?v=20261230-2"></script>
-<script src="js/widgets/notice.js?v=20261230-2"></script>
-<script src="js/widgets/settings.js?v=20261230-2"></script>
-<script src="js/widgets/remote.js?v=20261230-2"></script>
+<script src="js/core.js?v=20261230-3"></script>
+<script src="js/widgets/groups.js?v=20261230-3"></script>
+<script src="js/widgets/attendance.js?v=20261230-3"></script>
+<script src="js/widgets/poll.js?v=20261230-3"></script>
+<script src="js/widgets/comm.js?v=20261230-3"></script>
+<script src="js/widgets/qr.js?v=20261230-3"></script>
+<script src="js/widgets/timer.js?v=20261230-3"></script>
+<script src="js/shell.js?v=20261230-3"></script>
+<script src="js/widgets/board.js?v=20261230-3"></script>
+<script src="js/widgets/voice.js?v=20261230-3"></script>
+<script src="js/widgets/camera.js?v=20261230-3"></script>
+<script src="js/widgets/screens.js?v=20261230-3"></script>
+<script src="js/widgets/nearmic.js?v=20261230-3"></script>
+<script src="js/widgets/student.js?v=20261230-3"></script>
+<script src="js/widgets/hwp.js?v=20261230-3"></script>
+<script src="js/widgets/lesson.js?v=20261230-3"></script>
+<script src="js/widgets/join.js?v=20261230-3"></script>
+<script src="js/widgets/day.js?v=20261230-3"></script>
+<script src="js/boot.js?v=20261230-3"></script>
+<script src="js/widgets/notice.js?v=20261230-3"></script>
+<script src="js/widgets/settings.js?v=20261230-3"></script>
+<script src="js/widgets/remote.js?v=20261230-3"></script>
 
 </body>
 </html>

@@ -647,3 +647,21 @@ body:has(#prep-root:not([hidden]))>#lesson-print{display:block!important;color:#
 [data-clear] :is(#topbar,#bottombar,.w-bar,.w-frame button,.comm-msg-del,#timer-preset-row,.unassigned-box .group-box-head .tool-btn,#btn-ticker-toggle){transition:opacity .5s}
 [data-clear] body.idle :is(#topbar,#bottombar,.w-bar,.w-frame button,.comm-msg-del,#timer-preset-row,.unassigned-box .group-box-head .tool-btn,#btn-ticker-toggle){opacity:.13}
 [data-clear] body.idle #topbar:has(.autosave-badge:is(.err,.off)){opacity:1}
+/* 학생 개인정보 안내 */
+.stu-privacy-foot{display:flex;justify-content:center;padding:2px 0 0}
+.is-student .stu-shell{grid-template-rows:auto 1fr auto}
+.is-student .stu-privacy-foot{grid-column:1/-1;justify-content:flex-end;padding:0 6px}
+.is-remote .stu-privacy-foot{display:none}
+.stu-privacy-link{border:0;background:none;padding:4px 8px;color:var(--mute);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;border-radius:6px}
+.stu-privacy-link:hover,.stu-privacy-link:focus-visible{color:var(--ink);background:var(--fill)}
+.join-privacy-link{align-self:center;margin-top:2px}
+#modal-stu-privacy{z-index:16000}
+.stu-privacy-box{max-width:620px;padding:18px;overflow:hidden}
+.stu-privacy-box .modal-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 0 10px;border-bottom:1px solid var(--line);font-size:18px;font-weight:700;flex:none}
+.stu-privacy-box .modal-footer{display:flex;justify-content:flex-end;padding:10px 0 0;border-top:1px solid var(--line);flex:none}
+.stu-privacy-body{padding:12px 2px;font-size:15px;line-height:1.55;color:var(--ink);overflow-y:auto;flex:1;min-height:0}
+.stu-privacy-lead{margin:0 0 12px;font-weight:600;color:var(--on)}
+.stu-privacy-dl{margin:0;display:grid;gap:10px}
+.stu-privacy-dl dt{font-weight:700;font-size:14px;color:var(--ink)}
+.stu-privacy-dl dd{margin:2px 0 0;font-size:14px;color:var(--mute)}
+
