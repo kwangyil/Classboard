@@ -1532,3 +1532,42 @@
     // 초기 진입 시 저장된 연결 정보로 자동 연결
     connectRemoteClient(false);
   }
+
+  // === 학생 개인정보 안내 모달 (접속 화면·학생 화면 공용) ===
+  (function initStudentPrivacyModal() {
+    if (window.__cbPrivacyModalInit) return;
+    window.__cbPrivacyModalInit = true;
+    const modal = document.getElementById('modal-stu-privacy');
+    if (!modal) return;
+    let lastTrigger = null;
+    const close = () => {
+      modal.classList.remove('open');
+      if (lastTrigger && typeof lastTrigger.focus === 'function') {
+        try { lastTrigger.focus(); } catch (_) {}
+      }
+      lastTrigger = null;
+    };
+    const open = (trigger) => {
+      lastTrigger = trigger || null;
+      modal.classList.add('open');
+      const body = modal.querySelector('.stu-privacy-body');
+      if (body) body.scrollTop = 0;
+      const closeBtn = modal.querySelector('[data-close-privacy]');
+      if (closeBtn && typeof closeBtn.focus === 'function') {
+        try { closeBtn.focus(); } catch (_) {}
+      }
+    };
+    document.querySelectorAll('[data-open-privacy]').forEach(btn => {
+      btn.addEventListener('click', () => open(btn));
+    });
+    modal.querySelectorAll('[data-close-privacy]').forEach(btn => {
+      btn.addEventListener('click', close);
+    });
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) close();
+    });
+  })();
+
