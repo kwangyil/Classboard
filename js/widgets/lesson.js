@@ -486,7 +486,8 @@
       this.seen = notes;
       if (this.seenH) { const news = hints.filter(x => !this.seenH.includes(x.h)); if (news.length) showToast(`선생님 힌트가 왔습니다: ${Array.from(new Set(news.map(x => this.tab(x.i)))).join(', ')}`); }
       this.seenH = hints.map(x => x.h);
-      if (this.part > lesson.parts.length) this.part = 0;
+      if (this.part > lesson.parts.length || (this.onId && this.onId !== lesson.id)) this.part = 0; // 활동지가 바뀌면 처음 활동부터
+      this.onId = lesson.id;
       const sig = JSON.stringify([lesson.id, lesson.rev, lesson.title, lesson.passage, lesson.parts, me, g, notes, hints, this.cut, this.part, this.side[this.part]]);
       if (sig === this.sig) return;
       this.sig = sig;
@@ -572,9 +573,9 @@
       const guide = !this.me ? '학번과 이름을 넣고 [확인]을 누르면 쓸 수 있습니다.' : '';
       this.root.innerHTML = `<div class="ls-top"><b class="ls-title">${escHtml(l.title || '활동지')}</b>${g ? `<b class="ls-grp">${g}모둠</b>` : ''}${LessonNet.on() && this.me ? `<small id="ls-saved" class="${LessonNet.bad ? 'bad' : ''}" role="status">${escHtml(LessonNet.saved)}</small>` : ''}</div>
         ${guide || l.demo ? `<div class="ls-guide">${guide}${l.demo ? ' <small>견본입니다.</small>' : ''}</div>` : ''}
-        <div class="ls-tabs">${l.parts.concat(0).map((x, i) => `<button type="button" data-part="${i}" class="${i === this.part ? 'on' : ''}" aria-pressed="${i === this.part}"><span>${escHtml(this.tab(i))}</span>${notes.includes(i) ? '<small>쪽지</small>' : ''}${this.hints().some(x => x.i === i) ? '<small>힌트</small>' : ''}<i class="${this.mark(i)}"></i></button>`).join('')}</div>
+        <div class="ls-tabs">${l.parts.concat(0).map((x, i) => `<button type="button" data-part="${i}" class="${i === this.part ? 'on' : ''}" aria-pressed="${i === this.part}"><span>${escHtml(this.tab(i))}</span>${notes.includes(i) ? '<small class="nt">쪽지</small>' : ''}${this.hints().some(x => x.i === i) ? '<small>힌트</small>' : ''}<i class="${this.mark(i)}"></i></button>`).join('')}</div>
         <div class="ls-body ${read ? '' : 'solo'} ${isSum ? 'sum' : ''}">${read}<div class="ls-work">${isSum
-          ? `${this.hintBox(l.parts.length)}<section class="ls-q"><h3>친구들을 만난 뒤 내 정리</h3>${this.field('sum', '친구들과 설명을 주고받고 나서 알게 된 것을 내 말로 정리하세요', 12)}</section>`
+          ? `${this.hintBox(l.parts.length)}<section class="ls-q"><h3>친구들을 만난 뒤 내 정리</h3>${this.field('sum', '친구들과 설명을 주고받고 나서 알게 된 것을 내 말로 정리하세요', 12)}</section><button type="button" class="tool-btn ls-thx" ${document.querySelector('#stu-tabs [data-smode=comm]').style.display === 'none' ? 'hidden' : ''}>도움이 된 친구에게 한마디</button>`
           : `${l.type === 'choice' ? '' : `<h3>${escHtml(p.title)}</h3>`}${this.drawPart(this.part, notes)}`}</div></div>`;
       const nq = this.root.querySelector('.ls-work'), np = this.root.querySelector('.ls-text');
       this.paintNote();
@@ -600,7 +601,8 @@
     onClick(e) {
       const b = e.target.closest('button');
       if (!b) { if (!this.me && e.target.matches('textarea')) document.getElementById('stu-me-no').focus(); return; }
-      if (b.dataset.part) { this.part = Number(b.dataset.part); this.refresh(); }
+      if (b.classList.contains('ls-thx')) document.querySelector('#stu-tabs [data-smode=comm]').click();
+      else if (b.dataset.part) { this.part = Number(b.dataset.part); this.refresh(); }
       else if (b.dataset.side) { this.side[this.part] = b.dataset.side; this.refresh(); }
       else if (b.dataset.pick) { this.work.v[b.dataset.pick] = b.dataset.v; this.save(); this.redraw(); }
     }
@@ -613,7 +615,7 @@
   // ---------- 칠판 창: 고르기, 쪽지, 얼마나 썼는지 ----------
   // 반 전체가 보는 화면이라 학생이 쓴 글은 여기서 열리지 않는다. 글은 선생님 화면(LessonCheck)에서 보고, 거기서 띄운 것만 나온다.
   const LessonBoard = {
-    cls: '', sig: '', viewing: null, shown: '', names: false,
+    cls: '', sig: '', shown: '', names: false,
     init() {
       const body = document.getElementById('lesson-body');
       if (!body) return;
@@ -663,19 +665,20 @@
           return `<button type="button" class="tool-btn ${on ? 'active' : ''}" data-lb="start" data-id="${it.id}" ${bad ? 'disabled' : ''}><b>${escHtml(p.title || '제목 없음')}</b><small>${on ? '지금 하는 중' : bad || (past ? '이어서 하기' : lessonCount(p))}</small></button>`;
         }).join('') || '<span class="note">준비한 활동지가 없습니다.</span>';
       }
-      const sig = JSON.stringify([this.cls, l, live && live.notes, works, LessonNet.boardMsg]);
+      const sig = JSON.stringify([this.cls, l, live && live.notes, works, LessonNet.boardMsg, all.map(s => state.studentStage[`${this.cls}_${s}`] || 0), state.studentStageCount]);
       if (sig === this.sig) return;
       this.sig = sig;
       const fb = document.querySelector('#w-lesson [data-lb=fill]'); if (fb) fb.hidden = LessonNet.on();
       document.getElementById('lesson-sub').textContent = l ? l.title : '';
       if (!l) { this.body.innerHTML = '<div class="note">[활동지 고르기]에서 오늘 쓸 활동지를 고르면 학생 화면에 바로 열립니다.</div>'; return; }
-      const chips = (a) => `<div class="lb-mem">${a.map(s => { const n = lessonDone(l, works[s]); return `<button type="button" class="lb-stu ${n >= l.parts.length ? 'full' : ''}" data-lb="view" data-s="${escHtml(s)}">${stuHtml(s)}<em>${n}/${l.parts.length}</em></button>`; }).join('')}</div>`;
+      const maxSt = Math.max(1, Number(state.studentStageCount || state.stageCount) || 3), st = (s) => state.studentStage[`${this.cls}_${s}`] || 0;
+      const chips = (a) => `<div class="lb-mem">${a.map(s => { const n = lessonDone(l, works[s]); return `<button type="button" class="lb-stu ${n >= l.parts.length ? 'full' : ''}" data-lb="stage" data-s="${escHtml(s)}" aria-label="${escHtml(s)} ${st(s) || '아직'} 단계">${stuHtml(s)}${st(s) ? `<i class="lb-st">${st(s) >= maxSt ? '완료' : `${st(s)}단계`}</i>` : ''}<em>${n}/${l.parts.length}</em></button>`; }).join('')}</div>`;
       const loose = all.filter(s => !l.groups[s]);
       this.body.innerHTML = `${LessonNet.boardMsg ? `<div class="note lb-bad" role="status">${escHtml(LessonNet.boardMsg)}</div>` : ''}
-        <div class="lb-prog">${l.parts.map((p, i) => `<span>${l.type === 'choice' ? escHtml(p.title || `${i + 1}번`) : `활동 ${i + 1}`} <b>${all.filter(s => lessonMine(l, works[s], i)).length}</b>/${all.length}명</span>`.replace('<span>', `<span style="--p:${all.length ? Math.round(all.filter(s => lessonMine(l, works[s], i)).length / all.length * 100) : 0}%">`)).join('')}</div>
+        <div class="lb-prog">${l.parts.map((p, i) => `<span>${l.type === 'choice' ? escHtml(p.title || `${i + 1}번`) : `활동 ${i + 1}`} <b>${all.filter(s => lessonMine(l, works[s], i)).length}</b>/${all.length}명${l.type === 'choice' || !p.title ? '' : `<small>${escHtml(p.title)}</small>`}</span>`.replace('<span>', `<span style="--p:${all.length ? Math.round(all.filter(s => lessonMine(l, works[s], i)).length / all.length * 100) : 0}%">`)).join('')}</div>
         ${l.groupNos.map(g => `<div class="lb-row"><b>${g}모둠</b>${lessonNoteBtns(l, live, g)}${chips(all.filter(s => l.groups[s] === g))}</div>`).join('')}
         ${loose.length ? `<div class="lb-row"><b>${l.groupNos.length ? '모둠 없음' : '전체'}</b>${chips(loose)}</div>` : ''}
-        <div class="note">${l.groupNos.length ? '쪽지 번호를 누르면 그 모둠에 주고, 다시 누르면 걷습니다.' : '모둠은 [활동] 창에서 짜면 여기에 바로 나옵니다.'}</div>`;
+        <div class="note">${l.groupNos.length ? '이름을 누르면 단계가 오릅니다. 쪽지 번호를 누르면 그 모둠에 주고, 다시 누르면 걷습니다.' : '이름을 누르면 단계가 오릅니다. 모둠은 [활동] 창에서 짜면 여기에 바로 나옵니다.'}</div>`;
     },
     start(id) {
       const it = LessonStore.library().find(x => x.id === id); if (!it) return;
@@ -728,11 +731,7 @@
       if (act === 'open') { window.open(`${location.pathname}?mode=student&cls=${encodeURIComponent(this.cls)}`, '_blank', 'noopener'); return; }
       if (!l) { showToast('먼저 활동지를 골라 주세요'); return; }
       if (act === 'names') { this.names = !this.names; this.tick(); }
-      else if (act === 'view') {
-        this.viewing = b.dataset.s;
-        this.open(this.viewing, '<p>쓴 글은 [선생님 화면 열기]나 폰에서 봅니다.</p>' + (LessonNet.on() ? '<div class="p-g"><button type="button" class="tool-btn" data-lb="release">다른 크롬북에서 쓰게 하기</button><span class="note">"다른 기기에서 쓰고 있는 학번"이라고 나올 때 누르세요. 쓴 글은 그대로 이어집니다.</span></div>' : ''), 'view');
-      }
-      else if (act === 'release') LessonNet.asTeacher('lesson_release', this.cls, { no: lessonStuNo(this.viewing) }).then(() => showToast('이제 다른 크롬북에서 쓸 수 있습니다')).catch(e => showToast(e.message));
+      else if (act === 'stage') { stepStage(b.dataset.s); this.tick(); }
       else if (act === 'fill') { this.fill(l); this.sig = ''; this.tick(); }
     },
     // 시험판에서 창을 채워 보기 위한 가짜 답. 이미 쓴 답은 건드리지 않는다.
@@ -790,6 +789,7 @@
       return b && Date.now() - b.at < 15000 && b.s === lessonScreen() ? 'same' : '';
     },
     async load() {
+      if (TRIAL && !LessonNet.on()) return this.loadHere();
       if (!LessonNet.on()) { this.msg = '이 브라우저에 접속 토큰이 없습니다. 이 기기에서 칠판 화면을 열어 [설정]에 토큰을 넣은 뒤 다시 여세요.'; this.draw(); return; }
       if (this.busy) { this.again = true; return; }
       this.busy = true;
@@ -808,6 +808,14 @@
       this.busy = false;
       this.draw();
       if (this.again) { this.again = false; this.load(); }
+    },
+    // 시험판은 서버 없이 같은 브라우저의 칠판·학생 탭과 이어진다
+    loadHere() {
+      const c = Object.keys(state.rosters || {}), cls = this.cls = this.cls || c[0], l = LessonStore.lesson(cls), works = {};
+      if (l) (l.roster || []).forEach(s => { const no = lessonStuNo(s); works[no] = LessonStore.work(cls, l.id, no); });
+      this.classes = c; if (!this.d || !this.d.lesson || !l || this.d.lesson.id !== l.id) { this.tab = 0; this.picks = []; this.order = []; }
+      this.d = { lesson: l, works, live: l ? LessonStore.live(cls, l.id) : { notes: {}, show: null }, bank: (this.d && this.d.bank) || [] };
+      this.at = Date.now(); this.msg = ''; this.draw();
     },
     turn(cls) { this.cls = cls; try { localStorage.setItem('cb_lessoncheck' + SFX, cls); } catch (_) {} this.d = null; this.tab = 0; this.picks = []; this.text.value = ''; this.order = []; this.pick(null); this.load(); },
     work(no) { return (this.d.works || {})[no] || { v: {} }; },
@@ -891,7 +899,7 @@
         const key = this.sel.slice(1), all = this.all(), back = '<button type="button" class="tool-btn ck-back" data-ck="back">목록</button>', o = { tools: true, hints: true, sent: this.hints() };
         if (this.sel[0] === 'n') v = this.noteView(back);
         else if (this.sel[0] === 'g') v = `<div class="ck-head">${back}<h3>${key}모둠 토의</h3></div>${lessonGrpHtml(l, all.filter(s => String(l.groups[s]) === key).map(s => [s, this.work(lessonStuNo(s))]), d.live.notes[key] || [], key, o)}`;
-        else { const w = this.work(key); v = `<div class="ck-head">${back}<h3>${escHtml(all.find(s => lessonStuNo(s) === key) || key)}</h3><small>${w.at ? `${lessonAgo(w.at)} 씀` : ''}</small></div>${lessonStuHtml(l, w, key, o)}`; }
+        else { const w = this.work(key); v = `<div class="ck-head">${back}<h3>${escHtml(all.find(s => lessonStuNo(s) === key) || key)}</h3><small>${w.at ? `${lessonAgo(w.at)} 씀` : ''}</small></div>${lessonStuHtml(l, w, key, o)}${LessonNet.on() ? '<div class="ck-rel"><button type="button" class="tool-btn" data-ck="release">다른 크롬북에서 쓰게 하기</button><p class="note">학생 화면에 "다른 기기에서 쓰고 있는 학번"이라고 나올 때 누르세요. 쓴 글은 그대로 이어집니다.</p></div>' : ''}`; }
       }
       const vs = JSON.stringify([v, this.hist]);
       if (vs !== this.viewSig) {
@@ -945,12 +953,13 @@
         const got = this.hints().filter(x => x.i === (q ? Number(i) : l.parts.length) && x.to.includes(no)).map(x => [x.t, `<li class="hint"><small>${clock(x.t)} 힌트</small>${lessonNl(x.text)}</li>`]);
         const step = a.map(x => [x[1], `<li><small>${clock(x[1])}</small>${x[2] ? lessonNl(/\.mine$/.test(k) && q ? lessonPick(q, x[2]) : x[2]) : '지움'}</li>`]);
         t = `<ol class="lv-steps">${step.length ? step.concat(got).sort((x, y) => x[0] - y[0]).map(x => x[1]).join('') : '<li>남은 과정이 없습니다.</li>'}</ol>`;
-      } catch (e) { t = '<div class="lv-steps">불러오지 못했습니다. 다시 눌러 주세요.</div>'; }
+      } catch (e) { t = `<div class="lv-steps">${TRIAL && !LessonNet.on() ? '시험판에서는 고친 과정이 남지 않습니다.' : '불러오지 못했습니다. 다시 눌러 주세요.'}</div>`; }
       if (this.sel === sel) { this.hist[k] = t; this.draw(); }
     },
     async live(op) {
       const d = this.d, cls = this.cls, before = d.live;
       d.live = lessonLive(before, op); this.draw();
+      if (TRIAL && !LessonNet.on()) { LessonStore.saveLive(cls, d.lesson.id, d.live); return true; }
       const v = await LessonNet.op(cls, d.lesson.id, op, before);
       if (v && this.d && this.cls === cls) { this.d.live = v; this.draw(); }
       return v !== before;
@@ -975,6 +984,7 @@
       else if (x.ck === 'none') { this.picks = []; this.draw(); }
       else if (x.ck === 'back') this.pick(null);
       else if (x.ck === 'anyway') { this.seeAnyway = true; this.lock = this.why(); this.draw(); }
+      else if (x.ck === 'release') LessonNet.asTeacher('lesson_release', this.cls, { no: this.sel.slice(1) }).then(() => showToast('이제 다른 크롬북에서 쓸 수 있습니다')).catch(e => showToast(e.message));
       else if (x.ck === 'reload') { this.handAt = 0; this.load(); }
     }
   };

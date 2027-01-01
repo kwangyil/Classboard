@@ -80,6 +80,20 @@
     sel.removeAllRanges();
     editorEl.dispatchEvent(new Event('input'));
   }
+  // 안내 글자는 창에 맞춰 저절로 커진다. 선생님이 [가-][가+]를 누르면 그 크기를 지킨다.
+  function fitNotice(win, item) {
+    const ed = win && win.querySelector('.notice-editor');
+    if (!ed || !item) return;
+    let fs = item.fontSize || 16;
+    if (!item.sized && (fs === 16 || fs === 20)) {
+      if (!ed.clientHeight) return;
+      for (fs = 64; fs > 20; fs -= 4) { ed.style.fontSize = fs + 'px'; if (ed.scrollHeight <= ed.clientHeight + 1) break; }
+    }
+    ed.style.fontSize = fs + 'px';
+    const r = win.querySelector('.notice-font-range'), v = win.querySelector('.notice-font-val');
+    if (r) { r.max = 80; r.value = String(fs); }
+    if (v) v.textContent = fs + 'px';
+  }
   function bindNoticeWidgetControls(win, item) {
     if (!win || !item || win.dataset.noticeBound === '1') return;
     win.dataset.noticeBound = '1';
@@ -96,28 +110,27 @@
     const titleLbl = win.querySelector('.notice-title-lbl');
     if (titleLbl) titleLbl.textContent = item.title || '안내';
     populateNoticeTemplateSelect(tplSel);
-    const fs = item.fontSize || 16;
     if (ed) {
       ed.innerHTML = item.html || '';
-      ed.style.fontSize = fs + 'px';
       const onNoticeChange = () => {
         const cur = getLiveItem();
         if (cur) cur.html = ed.innerHTML;
         syncPrimaryNoticeText();
+        fitNotice(win, cur);
         persistLocal();
         if (typeof renderLiveTicker === 'function') renderLiveTicker();
       };
+      new ResizeObserver(() => fitNotice(win, getLiveItem())).observe(ed);
       ed.addEventListener('input', onNoticeChange);
       ed.addEventListener('keyup', onNoticeChange);
       ed.addEventListener('blur', onNoticeChange);
     }
     if (fontRange && fontVal) {
-      fontRange.value = String(fs);
-      fontVal.textContent = fs + 'px';
+      fitNotice(win, item);
       fontRange.addEventListener('input', () => {
         const cur = getLiveItem();
         const nextFs = Number(fontRange.value) || 16;
-        if (cur) cur.fontSize = nextFs;
+        if (cur) { cur.fontSize = nextFs; cur.sized = true; }
         fontVal.textContent = nextFs + 'px';
         if (ed) ed.style.fontSize = nextFs + 'px';
         persistLocal();
@@ -231,11 +244,8 @@
         if (el.dataset.noticeBound !== '1') bindNoticeWidgetControls(el, item);
         else {
           const ed = el.querySelector('.notice-editor');
-          if (ed) { ed.innerHTML = item.html || ''; ed.style.fontSize = (item.fontSize || 16) + 'px'; }
-          const fr = el.querySelector('.notice-font-range');
-          const fv = el.querySelector('.notice-font-val');
-          if (fr) fr.value = String(item.fontSize || 16);
-          if (fv) fv.textContent = (item.fontSize || 16) + 'px';
+          if (ed) ed.innerHTML = item.html || '';
+          fitNotice(el, item);
           const lbl = el.querySelector('.notice-title-lbl');
           if (lbl) lbl.textContent = '' + (item.title || ('안내 ' + (idx + 1)));
           populateNoticeTemplateSelect(el.querySelector('.notice-tpl-select'));
@@ -278,10 +288,10 @@
     const ed = el && el.querySelector('.notice-editor');
     if (ed) {
       ed.innerHTML = item.html || '';
-      ed.style.fontSize = (item.fontSize || 20) + 'px';
     }
     bringToFront(item.id);
     applyWidgets();
+    fitNotice(el, item);
     persistLocal();
     showToast(`${item.title || '안내'}를 다시 띄웠습니다.`);
   }
@@ -398,7 +408,7 @@
     list.forEach((stu, idx) => { state.groupAssignments[state.selectedClass + '_' + stu] = Math.floor(idx / sz) + 1; });
     persistLocal(); renderRoster();
     pushGroupUndo('모둠 편성', __before);
-    showToast(`${sz}인 1조 자동 편성 완료 (결석·조퇴·자리비움 제외)`);
+    showToast(`${sz}명씩 모둠을 나눴습니다 (결석·조퇴·자리비움 제외)`);
   });
   document.getElementById('btn-add-group').addEventListener('click', () => {
     const __before = snapGroupState();
@@ -409,7 +419,7 @@
     if (!state.extraGroups[state.selectedClass].includes(nextNo)) state.extraGroups[state.selectedClass].push(nextNo);
     persistLocal(); renderRoster();
     pushGroupUndo('모둠 추가', __before);
-    showToast(`${nextNo}조 추가됨 (학생을 끌어다 놓으세요)`);
+    showToast(`${nextNo}모둠을 더했습니다 (학생을 끌어다 놓으세요)`);
   });
   document.getElementById('btn-remove-group').addEventListener('click', () => {
     const __before = snapGroupState();
@@ -420,7 +430,7 @@
     if (state.extraGroups && Array.isArray(state.extraGroups[state.selectedClass])) state.extraGroups[state.selectedClass] = state.extraGroups[state.selectedClass].filter(n => n !== last);
     persistLocal(); renderRoster();
     pushGroupUndo('모둠 삭제', __before);
-    showToast(`${last}조 삭제됨 (학생은 미배정으로 이동)`);
+    showToast(`${last}모둠 삭제됨 (학생은 미배정으로 이동)`);
   });
   document.getElementById('btn-reset-progress').addEventListener('click', () => {
     deleteClassKeys(state.studentStage, state.selectedClass);
@@ -485,8 +495,8 @@
     const gridEl = document.getElementById('gfb-preset-grid');
     if (!modal || !gridEl) return;
     const fbSel = document.getElementById('fb-target-select');
-    if (fbSel) fbSel.value = `group:${groupNo}조`;
-    if (titleEl) titleEl.textContent = `${groupNo}조`;
+    if (fbSel) fbSel.value = `group:${groupNo}모둠`;
+    if (titleEl) titleEl.textContent = `${groupNo}모둠`;
     if (subEl) {
       const mList = Array.isArray(members) && members.length ? members.join(', ') : '배정된 학생 없음';
       subEl.textContent = `구성원(${Array.isArray(members) ? members.length : 0}명): ${mList}`;
@@ -498,7 +508,7 @@
       btn.className = 'big-preset-btn ' + (p.type === 'warn' ? 'warn' : 'praise');
       btn.textContent = `${p.type === 'warn' ? '' : ''} ${p.text}`;
       btn.addEventListener('click', () => {
-        recordFeedbackItem(p.type, p.text, `group:${groupNo}조`, false);
+        recordFeedbackItem(p.type, p.text, `group:${groupNo}모둠`, false);
         modal.classList.remove('open');
       });
       gridEl.appendChild(btn);
@@ -936,7 +946,7 @@
       const activeList = getRosterList().filter(stu => !isStudentExcluded(stu, pickerExcludeOpts));
       const grpNums = Array.from(new Set(activeList.map(stu => Number(state.groupAssignments[state.selectedClass + '_' + stu] || 0)).filter(g => g > 0))).sort((a, b) => a - b);
       if (!grpNums.length) { showToast('먼저 [활동] 위젯에서 모둠을 편성해 주세요.'); return; }
-      let pool = grpNums.map(g => g + '조');
+      let pool = grpNums.map(g => g + '모둠');
       if (state.pickerNoDup) pool = pool.filter(gn => !pickedGroupHistory.includes(gn));
       if (!pool.length) { showToast('뽑을 모둠이 남아 있지 않습니다. [초기화]를 눌러 주세요.'); return; }
       const picks = [];
@@ -952,10 +962,10 @@
         c.className = 'picker-res-chip';
         c.dataset.fbtarget = 'group:' + gn;
         c.textContent = '' + gn;
-        c.addEventListener('click', () => setPickerFbTarget('group:' + gn, gn + ' (모둠)'));
+        c.addEventListener('click', () => setPickerFbTarget('group:' + gn, gn));
         chipsBox.appendChild(c);
       });
-      setPickerFbTarget('group:' + picks[0], picks[0] + ' (모둠)');
+      setPickerFbTarget('group:' + picks[0], picks[0]);
       document.getElementById('picker-history').textContent = '뽑힌 모둠: ' + pickedGroupHistory.join(', ');
       if (typeof playClassroomSfx === 'function') playClassroomSfx('picker');
       return;

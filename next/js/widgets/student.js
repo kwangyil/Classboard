@@ -48,7 +48,7 @@
       document.querySelectorAll('#stu-tabs button').forEach(b => b.classList.toggle('active', b.dataset.smode === m));
       if (!isTeacherMode && !isDirectUtilityMode) placeAsk(m === 'wait');
       // 모둠을 이미 알면 다시 적게 하지 않는다
-      if (m === 'voice') { const g = LessonStudent.lesson ? LessonStudent.myGroup() : 0, inp = document.getElementById('sv-group'); inp.hidden = !!g; if (g) inp.value = `${g}조`; }
+      if (m === 'voice') { const g = LessonStudent.lesson ? LessonStudent.myGroup() : 0, inp = document.getElementById('sv-group'); inp.hidden = !!g; if (g) inp.value = `${g}모둠`; }
     }
     // 질문 칸은 하나다. 열린 활동이 없으면 가운데에, 있으면 위 줄의 [질문하기] 아래에 둔다. 쓰던 글은 그대로 따라간다
     function placeAsk(home) {
@@ -534,9 +534,9 @@
     let tfbVis = 'public', tfbRec = null, tfbChunks = [], tfbB64 = '', tfbMime = '', tfbNames = [], tfbStt = null;
     const tfbSel = document.getElementById('tfb-target-select');
     const populateTfbTargets = (arr) => {
-      const groups = ['1조', '2조', '3조', '4조', '5조', '6조'];
+      const groups = [1, 2, 3, 4, 5, 6].map(n => n + '모둠');
       tfbNames = arr;
-      tfbSel.innerHTML = '<option value="auto:">말한 이름으로 붙이기</option>' + groups.map(g => `<option value="group:${g}">[모둠] ${g}</option>`).join('') +
+      tfbSel.innerHTML = '<option value="auto:">말한 이름으로 붙이기</option>' + groups.map(g => `<option value="group:${g}">${g}</option>`).join('') +
         arr.map(s => `<option value="student:${escHtml(s)}">${escHtml(s)}</option>`).join('');
     };
     // 칠판이 다음 반으로 넘어가면 피드백도 그 반 학생에게 붙어야 한다
@@ -820,6 +820,7 @@
         comm: !!(gate && gate.comm),
         worksheet: !!(gate && gate.worksheet && gate.worksheet.fileId)
       };
+      document.querySelectorAll('.ls-thx').forEach(b => { b.hidden = !openMap.comm; });
       // 선생님이 새 설문을 열면 학생이 ID를 넣지 않아도 그 설문으로 바뀐다. (QR로 받은 설문은 그대로 둔다)
       let newPoll = false;
       const pollIdEl = document.getElementById('stu-poll-id');

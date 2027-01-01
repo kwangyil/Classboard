@@ -133,7 +133,7 @@ input[type=range]{accent-color:var(--on);height:44px;width:min(260px,50cqw)}
 .w-dot i{display:block;border-radius:50%;background:currentColor}
 
 /* 안내 */
-.notice-editor{flex:1;min-height:0;overflow:auto;outline:0;padding:14px 16px;line-height:1.55;font-weight:600;white-space:pre-wrap;word-break:break-word}
+.notice-editor{flex:1;min-height:0;overflow:auto;outline:0;padding:14px 16px;line-height:1.55;font-weight:600;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 .notice-editor:empty::before{content:attr(data-placeholder);color:var(--mute);font-weight:500}
 mark.notice-hl{background:#ffe48a;color:#16181f;border-radius:4px;padding:1px 5px}
 
@@ -684,3 +684,11 @@ body:has(#prep-root:not([hidden]))>#lesson-print{display:block!important;color:#
 .lb-stu{font-size:calc(18px*var(--fs))}.is-remote #rem-voice-status,.is-remote #stu-pane-teacher>div:first-child{font-size:14px!important;font-weight:500!important}
 #save-meta-line{font-size:20px}#save-sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:14px 0;font-size:17px}#save-sum dt{color:var(--mute)}#save-sum dd{margin:0;font-weight:600}.save-mode{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px;margin-bottom:12px}#modal-save summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--mute)}#modal-save details .tool-btn{margin-top:8px}
 #rem-asks-list>div{display:flex;align-items:center;gap:8px}#rem-asks-list span{flex:1;min-width:0;overflow-wrap:anywhere}#rem-asks-list .tool-btn{flex:none;min-height:42px}.comm-msg-row.done{opacity:.5}.comm-done{flex:none}
+
+/* 20270102-2 */
+.lb-prog>span small{display:block;font-size:calc(15px*var(--fs));font-weight:500;color:var(--mute);overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.lb-st{font-style:normal;font-size:14px;font-weight:700;background:var(--warm,#ffeec2);color:#5c3d00;border-radius:6px;padding:2px 7px}
+.ls-tabs small.nt{background:#ffe9ad;color:#5c3d00;border-radius:6px;padding:1px 7px}
+.ls-thx{margin-top:12px;min-height:48px;font-size:16px;align-self:flex-start}.ls-thx[hidden]{display:none}
+.ck-rel{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+body:not(:has(#student-mode-root.open,#check-root,#prep-root:not([hidden]))) #toast{top:5px;padding:8px 20px}

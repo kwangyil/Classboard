@@ -485,10 +485,10 @@
       const name = parts.slice(1).join(' ') || stu;
       const key = state.selectedClass + '_' + stu;
       const grpNo = state.groupAssignments[key];
-      const groupName = grpNo ? (grpNo + '조') : '';
+      const groupName = grpNo ? (grpNo + '모둠') : '';
       const gStage = grpNo ? String(state.groupStage[state.selectedClass + '_G' + grpNo] || 0) : '';
       const stuFbs = clsFbs.filter(f => f.targetType === 'student' && String(f.targetName).split(', ').includes(stu) && f.visibility !== 'private').map(f => f.text).join(' | ');
-      const grpFbs = groupName ? clsFbs.filter(f => f.targetType === 'group' && f.targetName === groupName).map(f => f.text).join(' | ') : '';
+      const grpFbs = groupName ? clsFbs.filter(f => f.targetType === 'group' && parseInt(f.targetName, 10) === Number(grpNo)).map(f => f.text).join(' | ') : '';
       const privMemos = clsFbs.filter(f => String(f.targetName).split(', ').includes(stu) && f.visibility === 'private').map(f => f.text).join(' | ');
       const voiceMatch = (state.voiceNotes || []).find(v => v.targetName === stu && v.driveUrl);
       return {

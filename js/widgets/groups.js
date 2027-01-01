@@ -30,6 +30,20 @@
     return 'stage-5';
   }
 
+  // 이름을 누르면 다음 단계로. 활동 창과 활동지 창이 함께 쓴다.
+  function stepStage(stu) {
+    const at = (m) => state.studentStage[state.selectedClass + '_' + m] || 0;
+    const max = Math.max(1, Number(state.studentStageCount || state.stageCount) || 3), list = getActiveRosterList();
+    const grpOf = (m) => Number(state.groupAssignments[state.selectedClass + '_' + m] || 0), g = grpOf(stu), mates = g ? list.filter(m => grpOf(m) === g) : [];
+    const done = (a) => a.length > 0 && a.every(m => at(m) >= max), was = [done(mates), done(list)], before = snapGroupState();
+    state.studentStage[state.selectedClass + '_' + stu] = (at(stu) + 1) % (max + 1);
+    pushGroupUndo('활동 단계', before);
+    persistLocal();
+    renderRoster();
+    if (!was[0] && done(mates)) showToast(`${g}모둠 모두 마쳤습니다`);
+    if (!was[1] && done(list)) showToast('모두 마쳤습니다');
+  }
+
   function renderRoster() {
     const grid = document.getElementById('roster-grid');
     const gbar = document.getElementById('group-stage-bar');
@@ -120,7 +134,7 @@
               const targetGrp = Number(targetBox.dataset.dropGroup || 0);
               if (targetGrp > 0) {
                 state.groupAssignments[key] = targetGrp;
-                showToast(`${stu} → ${targetGrp}조 이동`);
+                showToast(`${stu} → ${targetGrp}모둠 이동`);
               } else {
                 delete state.groupAssignments[key];
                 showToast(`${stu} → 미배정으로 이동`);
@@ -130,24 +144,7 @@
               renderRoster();
             }
           } else {
-            // 일반 클릭: 활동 단계 순환 + 전원 완료 알림 체크
-            const prevGrpDone = inGroup && byGroup[inGroup] && byGroup[inGroup].length > 0 &&
-              byGroup[inGroup].every(m => (state.studentStage[state.selectedClass + '_' + m] || 0) >= maxStage);
-            const prevAllDone = list.length > 0 && doneCnt === list.length;
-            const nextSt = (st + 1) % (maxStage + 1);
-            const __before = snapGroupState();
-            state.studentStage[key] = nextSt;
-            pushGroupUndo('활동 단계', __before);
-            persistLocal();
-            renderRoster();
-            if (nextSt >= maxStage) {
-              if (inGroup && !prevGrpDone && byGroup[inGroup].every(m => (state.studentStage[state.selectedClass + '_' + m] || 0) >= maxStage)) {
-                showToast(`${inGroup}조 전원 활동 완료!`);
-              }
-              if (!prevAllDone && list.length > 0 && list.every(m => (state.studentStage[state.selectedClass + '_' + m] || 0) >= maxStage)) {
-                showToast('🏆 전체 학생 활동 완료!');
-              }
-            }
+            stepStage(stu);
           }
         };
         window.addEventListener('pointermove', onMove);
@@ -171,8 +168,8 @@
         box.className = 'group-box ' + gStageCls + (isAllDone ? ' all-done' : '');
         box.dataset.dropGroup = String(g);
         box.innerHTML = `
-          <div class="group-box-head" title="눌러서 ${g}조 빠른 피드백 열기">
-            <span>${g}조 (${gDone}/${members.length} · ${pct}%)${isAllDone ? ' ' : ''} </span>
+          <div class="group-box-head" title="눌러서 ${g}모둠 빠른 피드백 열기">
+            <span>${g}모둠 (${gDone}/${members.length} · ${pct}%)${isAllDone ? ' ' : ''} </span>
             <button class="grp-pill ${gStageCls}" data-gstage="${g}" style="padding:1px 6px;font-size:10.5px;">${gst === 0 ? '준비' : gst >= grpMaxStage ? '완료' : gst + '단계'}</button>
           </div>
           <div class="grp-prog-wrap"><div class="grp-prog-fill" style="width:${pct}%;"></div></div>
@@ -241,13 +238,13 @@
         const pct = members.length ? Math.round((gDone / members.length) * 100) : 0;
         const b = document.createElement('button');
         b.className = 'grp-pill' + (members.length && gDone === members.length ? ' done' : '');
-        b.textContent = `${g}조 ${pct}%`;
+        b.textContent = `${g}모둠 ${pct}%`;
         const gKeyPill = state.selectedClass + '_G' + g;
         const gstPill = state.groupStage[gKeyPill] || 0;
         b.className = 'grp-pill ' + getStageColorClass(gstPill, grpMaxStage);
-        b.title = `${g}조 빠른 피드백 열기`;
+        b.title = `${g}모둠 빠른 피드백 열기`;
         b.addEventListener('click', () => {
-          if (fbSel) fbSel.value = `group:${g}조`;
+          if (fbSel) fbSel.value = `group:${g}모둠`;
           if (typeof openGroupFeedbackModal === 'function') openGroupFeedbackModal(g, members);
         });
         gbar.appendChild(b);
@@ -261,7 +258,7 @@
       const prev = fbSel.value;
       const grpHtml = grps.length
         ? `<optgroup label="모둠 대상">` +
-          grps.map(g => `<option value="group:${g}조">${g}조 (모둠)</option>`).join('') +
+          grps.map(g => `<option value="group:${g}모둠">${g}모둠</option>`).join('') +
           `</optgroup>`
         : '';
       fbSel.innerHTML =
@@ -357,7 +354,7 @@
       });
     }
     const allDoneFlag = list.length > 0 && doneCnt === list.length;
-    document.getElementById('groups-mini-stat').textContent = `${doneCnt}/${list.length}` + (allDoneFlag ? ' ' : '');
+    document.getElementById('groups-mini-stat').textContent = `마침 ${doneCnt}/${list.length}명`;
     renderFeedbackPresets();
     if (typeof renderLiveTicker === 'function') renderLiveTicker();
   }
