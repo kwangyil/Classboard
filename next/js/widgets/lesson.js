@@ -9,7 +9,7 @@
     read(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } },
     write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } },
     lesson(cls) { return this.read(this.key(cls)); },
-    saveLesson(cls, v) { if (LessonNet.on()) { v.at = Date.now(); LessonNet.pushLesson(cls, v); } return this.write(this.key(cls), v); },
+    saveLesson(cls, v) { if (LessonNet.on()) { v.at = Math.max(Date.now(), (v.at || 0) + 1); LessonNet.pushLesson(cls, v); } return this.write(this.key(cls), v); },
     work(cls, id, no) { return this.read(this.workPrefix(cls, id) + no + SFX) || { v: {} }; },
     saveWork(cls, id, no, w) { return this.write(this.workPrefix(cls, id) + no + SFX, w); },
     live(cls, id) { return this.read(`cb_lessonlive_${cls}_${id}${SFX}`) || { notes: {}, show: null }; },
@@ -45,7 +45,7 @@
         const r = await fetch(LESSON_SRV, { method: 'POST', redirect: 'follow', keepalive: !!keepalive, signal: ac.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, token: this.token(), trial: TRIAL }, payload)) });
         if (!r.ok) throw new Error('서버에 닿지 않습니다');
         return parseGasJsonText(await r.text(), r.status);
-      } finally { clearTimeout(t); }
+      } catch (e) { if (e && e._fromServer) e.message = String(e.message).replace(/^활동지 처리 실패: /, ''); throw e; } finally { clearTimeout(t); }
     },
     // ----- 칠판 -----
     lessonQ: {}, opened: {}, boardMsg: '',
@@ -72,6 +72,7 @@
         if (Array.isArray(r.lib)) LessonStore.write('cb_lessonlib' + SFX, r.lib); else this.pushLib(LessonStore.library());
         if (r.lesson && (!mine || (mine.at || 0) < (r.lesson.at || 0))) LessonStore.write(LessonStore.key(cls), r.lesson);
         else if (mine && (!r.lesson || (mine.at || 0) > (r.lesson.at || 0))) this.pushLesson(cls, mine);
+        this.opened[cls] = 2;
         this.say('');
         // 지난 시간 끝에 쓴 글을 마저 정리한다.
         const l = LessonStore.lesson(cls);
@@ -645,14 +646,41 @@
         if ((vis || live) && Date.now() - (this.pullAt || 0) > 4000) { this.pullAt = Date.now(); LessonNet.pull(this.cls, l, this.roster()); }
         if (l.day && l.day.date === lessonToday() && Date.now() - (this.tidyAt || 0) > 600000) { this.tidyAt = Date.now(); LessonNet.tidy(this.cls, l, this.roster()); }
       }
-      if (l) {
-        const groups = {}, all = this.roster();
-        all.forEach(s => { const g = Number(state.groupAssignments[this.cls + '_' + s] || 0); if (g) groups[s] = g; });
-        const nos = getClassGroupNumbers(all);
-        if (JSON.stringify([groups, nos, all]) !== JSON.stringify([l.groups, l.groupNos, l.roster])) { l.groups = groups; l.groupNos = nos; l.roster = all; LessonStore.saveLesson(this.cls, l); }
+      const groups = {}, all = this.roster();
+      all.forEach(s => { const g = Number(state.groupAssignments[this.cls + '_' + s] || 0); if (g) groups[s] = g; });
+      const at = this.groupAt(groups, l), ready = !net || LessonNet.opened[this.cls] === 2;
+      if (l && all.length) {
+        const nos = getClassGroupNumbers(all), same = JSON.stringify([groups, nos, all]) === JSON.stringify([l.groups, l.groupNos, l.roster]);
+        if ((!same || (this.owe === this.cls && ready)) && !this.takeGroups(l, all, groups, at)) {
+          l.groups = groups; l.groupNos = nos; l.roster = all; l.gAt = at;
+          // 서버 것을 받기 전에는 이 컴퓨터에만 적어 두었다가, 받은 뒤에 견주어 보낸다
+          if (ready) { this.owe = ''; LessonStore.saveLesson(this.cls, l); } else { this.owe = this.cls; LessonStore.write(LessonStore.key(this.cls), l); }
+        }
       }
       if (vis) this.draw(l);
       this.showUp(l);
+    },
+    // 이 컴퓨터에서 모둠을 마지막으로 바꾼 때. 0은 한 번도 짜지 않음, 1은 언제인지 모름
+    // 컴퓨터마다 시계가 조금씩 달라도 나중에 한 일이 이기게, 지금 아는 때보다는 늘 뒤로 적는다.
+    groupAt(groups, l) {
+      const k = `cb_groupmark_${this.cls}${SFX}`, sig = JSON.stringify(Object.keys(groups).sort().map(s => [s, groups[s]])), m = LessonStore.read(k);
+      if (m && m.sig === sig) return m.at;
+      const at = m ? Math.max(Date.now(), ((l && l.gAt) || 0) + 1) : sig === '[]' ? 0 : 1;
+      LessonStore.write(k, { sig, at });
+      return at;
+    },
+    // 교실마다 컴퓨터가 다르다. 다른 컴퓨터에서 나중에 짠 모둠이 있으면 빈 모둠으로 덮지 않고 그것을 가져온다.
+    takeGroups(l, all, groups, at) {
+      const has = all.filter(s => l.groups && l.groups[s]);
+      if (!has.length || ((l.gAt || 0) <= at && at !== 0)) return false;
+      all.forEach(s => { const k = `${this.cls}_${s}`; if (l.groups[s]) state.groupAssignments[k] = l.groups[s]; else delete state.groupAssignments[k]; });
+      const used = has.map(s => l.groups[s]);
+      if (!state.extraGroups) state.extraGroups = {};
+      state.extraGroups[this.cls] = (l.groupNos || []).filter(n => !used.includes(n));
+      const now = {}; has.forEach(s => { now[s] = l.groups[s]; });
+      LessonStore.write(`cb_groupmark_${this.cls}${SFX}`, { sig: JSON.stringify(Object.keys(now).sort().map(s => [s, now[s]])), at: l.gAt || 1 });
+      persistLocal(); renderRoster();
+      return true;
     },
     draw(l) {
       const works = {}, live = l ? LessonStore.live(this.cls, l.id) : null, all = this.roster();
@@ -683,10 +711,11 @@
     },
     start(id) {
       const it = LessonStore.library().find(x => x.id === id); if (!it) return;
+      if (LessonNet.on() && LessonNet.opened[this.cls] === 1) { showToast('지난 기록을 받는 중입니다. 잠시 뒤 다시 눌러 주세요'); return; }
       const p = parseLessonText(it.src), now = LessonStore.lesson(this.cls);
       if (now && now.id !== id) { LessonStore.write(LessonStore.pastKey(this.cls, now.id), now); LessonNet.tidy(this.cls, now, this.roster(), true); }
       const base = now && now.id === id ? now : LessonStore.read(LessonStore.pastKey(this.cls, id));
-      const l = Object.assign({ id, groups: {}, groupNos: [], roster: this.roster() }, p, { type: lessonType(p), openAt: Date.now() });
+      const l = Object.assign({ id, groups: {}, groupNos: [], roster: this.roster() }, p, { type: lessonType(p), openAt: Date.now(), at: (now && now.at) || 0 });
       this.touch(l);
       LessonStore.saveLesson(this.cls, l);
       setWidgetPan(document.getElementById('w-lesson'), null);
