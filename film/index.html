@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>클래스보드</title></head>
+<body><p id="m" style="font:16px sans-serif;padding:24px">여는 중입니다.</p>
+<script>
+// 촬영용 화면. 수업용 index.html을 그대로 읽어 와 지어낸 반으로 연다. 수업용 파일은 바꾸지 않는다.
+// ?ep=1~5 편마다 시작 모습이 다르다. 새로고침하면 늘 그 편의 처음 모습으로 돌아간다.
+fetch('../index.html', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (h) {
+  var ep = Number(new URLSearchParams(location.search).get('ep')) || 0;
+  h = h.replace(/(src|href)="(js|css)\//g, '$1="../$2/')
+    .replace('<head>', '<head><meta name="robots" content="noindex"><script src="film.js"><\/script>')
+    .replace(/(<script src="\.\.\/js\/core\.js[^"]*"><\/script>)/, '$1<script src="film-data.js"><\/script>');
+  if (ep !== 5) h = h.replace(/클래스로그\s*\(ClassLog\)|클래스로그 ClassLog|클래스로그/g, '클래스보드');
+  document.open(); document.write(h); document.close();
+}).catch(function () { document.getElementById('m').textContent = '화면을 열지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.'; });
+</script></body></html>
