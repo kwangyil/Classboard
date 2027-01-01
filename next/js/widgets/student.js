@@ -11,6 +11,7 @@
     const teacherTabBtn = document.querySelector('#stu-tabs button[data-smode="teacher"]');
     if (remoteTabBtn) remoteTabBtn.style.display = isTeacherMode ? '' : 'none';
     if (teacherTabBtn) teacherTabBtn.style.display = isTeacherMode ? '' : 'none';
+    document.querySelector('#stu-tabs button[data-smode="check"]').style.display = isTeacherMode ? '' : 'none';
     // [3묶음] 교사 리모컨 화면에서는 학생용 제출·설문 탭 숨김 (판서·화상기·음성·수업 제어 중심)
     const studentTabBtn = document.querySelector('#stu-tabs button[data-smode="student"]');
     const pollTabBtn = document.querySelector('#stu-tabs button[data-smode="poll"]');
@@ -36,14 +37,18 @@
     root.classList.toggle('is-remote', isTeacherMode);
 
     function switchTab(m) {
-      if ((m === 'teacher' || m === 'remote') && !isTeacherMode) m = 'student';
-      ['wait', 'remote', 'teacher', 'student', 'poll', 'voice', 'comm', 'worksheet', 'cam', 'media'].forEach(k => {
+      if ((m === 'teacher' || m === 'remote' || m === 'check') && !isTeacherMode) m = 'student';
+      ['wait', 'check', 'remote', 'teacher', 'student', 'poll', 'voice', 'comm', 'worksheet', 'cam', 'media'].forEach(k => {
         const pane = document.getElementById('stu-pane-' + k);
         if (pane) pane.style.display = (k === m) ? 'flex' : 'none';
       });
       document.querySelector('.stu-shell').classList.toggle('ws-main', m === 'worksheet');
+      document.querySelector('.stu-shell').classList.toggle('ck-main', m === 'check');
+      if (m === 'check') { if (!LessonCheck.root) { LessonCheck.cls = cls; LessonCheck.init(document.getElementById('stu-pane-check')); } else LessonCheck.load(); }
       document.querySelectorAll('#stu-tabs button').forEach(b => b.classList.toggle('active', b.dataset.smode === m));
       if (!isTeacherMode && !isDirectUtilityMode) placeAsk(m === 'wait');
+      // 모둠을 이미 알면 다시 적게 하지 않는다
+      if (m === 'voice') { const g = LessonStudent.lesson ? LessonStudent.myGroup() : 0, inp = document.getElementById('sv-group'); inp.hidden = !!g; if (g) inp.value = `${g}조`; }
     }
     // 질문 칸은 하나다. 열린 활동이 없으면 가운데에, 있으면 위 줄의 [질문하기] 아래에 둔다. 쓰던 글은 그대로 따라간다
     function placeAsk(home) {
@@ -534,13 +539,15 @@
       tfbSel.innerHTML = '<option value="auto:">말한 이름으로 붙이기</option>' + groups.map(g => `<option value="group:${g}">[모둠] ${g}</option>`).join('') +
         arr.map(s => `<option value="student:${escHtml(s)}">${escHtml(s)}</option>`).join('');
     };
-    populateTfbTargets(state.rosters[cls] || DEFAULT_ROSTERS['1-1']);
-    apiGet('get_rosters', {}).then(r => {
-      const ros = (r && r.rosters) || {};
-      const matchedKey = Object.keys(ros).find(k => normalizeRosterClassName(k) === normalizeRosterClassName(cls));
-      const list = matchedKey ? ros[matchedKey] : null;
-      if (Array.isArray(list) && list.length) populateTfbTargets(list.map(s => `${s.id || ''} ${s.name || ''}`.trim()));
-    }).catch(() => {});
+    // 칠판이 다음 반으로 넘어가면 피드백도 그 반 학생에게 붙어야 한다
+    let fbCls = cls, allRosters = null;
+    const turnTfb = (c) => {
+      fbCls = c;
+      const k = allRosters && Object.keys(allRosters).find(x => normalizeRosterClassName(x) === normalizeRosterClassName(c)), list = k ? allRosters[k] : null;
+      populateTfbTargets(Array.isArray(list) && list.length ? list.map(s => `${s.id || ''} ${s.name || ''}`.trim()) : state.rosters[c] || (allRosters ? [] : DEFAULT_ROSTERS['1-1']));
+    };
+    turnTfb(cls);
+    apiGet('get_rosters', {}).then(r => { allRosters = (r && r.rosters) || {}; turnTfb(fbCls); }).catch(() => {});
 
     const setTfbVis = (v) => {
       tfbVis = v; localStorage.setItem(Say.visKey, v); // 다음에도 고른 대로
@@ -555,7 +562,7 @@
       const [tType, ...rest] = String(tfbSel.value).split(':'), auto = tType === 'auto', priv = tfbVis === 'private';
       setMobMsg('tfb-msg', '보내는 중', false);
       apiPost('teacher_feedback', Object.assign({
-        className: cls, targetType: auto ? 'class' : tType, targetName: auto ? cls + '반' : rest.join(':'),
+        className: fbCls, targetType: auto ? 'class' : tType, targetName: auto ? fbCls + '반' : rest.join(':'),
         type: priv ? 'memo' : 'praise', visibility: tfbVis, text: textVal, audioBase64: audioB64 || '', audioMime: tfbMime || 'audio/webm'
       }, auto ? { names: tfbNames } : {})).then(r => {
         const who = auto ? (r.sure || []).map(getShortName).join(', ') : rest.join(':');
@@ -626,8 +633,10 @@
     const scommToSel = document.getElementById('scomm-to-select');
     const fillStudentCommRoster = (arr) => {
       if (!scommToSel) return;
-      scommToSel.innerHTML = '<option value="우리 반 전체">우리 반 전체</option>' +
-        (arr || []).map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
+      const was = scommToSel.value;
+      scommToSel.innerHTML = '<option value="">받을 친구 고르기</option>' +
+        (arr || []).map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('') + '<option value="우리 반 전체">우리 반 전체</option>';
+      if (was) scommToSel.value = was;
     };
     fillStudentCommRoster(state.rosters[cls] || DEFAULT_ROSTERS['1-1']);
     apiGet('get_rosters', {}).then(r => {
@@ -642,9 +651,10 @@
     const btnScommSend = document.getElementById('btn-scomm-send');
     if (btnScommSend) {
       btnScommSend.addEventListener('click', () => {
-        const toName = (scommToSel && scommToSel.value) || '우리 반 전체';
+        const toName = scommToSel ? scommToSel.value : '';
         const fromName = requireStudentMe('scomm-msg');
         if (!fromName) return;
+        if (!toName) { setMobMsg('scomm-msg', '받을 친구를 골라 주세요.', true); scommToSel.focus(); return; }
         const txt = (document.getElementById('scomm-msg-input').value || '').trim();
         if (!txt) { setMobMsg('scomm-msg', '응원 메시지를 선택하거나 입력해 주세요.', true); return; }
         setMobMsg('scomm-msg', '전송 중...', false);
@@ -1001,6 +1011,8 @@
     const remPairBox = document.getElementById('rem-pair-box');
     const remControls = document.getElementById('rem-controls');
     const remAckLine = document.getElementById('rem-ack-line');
+    // 확인 글은 잠깐만. 다음 글이 오면 다시 센다
+    if (remAckLine) { let t = 0; new MutationObserver(() => { clearTimeout(t); if (remAckLine.textContent.startsWith('✓')) t = setTimeout(() => { remAckLine.textContent = ''; }, 4000); }).observe(remAckLine, { childList: true }); }
     const remBoardNameEl = document.getElementById('rem-board-name');
     const remTimerBig = document.getElementById('rem-timer-big');
     const remTimerToggleBtn = document.getElementById('btn-rem-timer-toggle');
@@ -1049,6 +1061,13 @@
       }
       if (remPairBox) remPairBox.style.display = (!clientPair || remAuthFailed) ? 'flex' : 'none';
     }
+    let remCls = '', askKnown = [], askNew = 0, remPicked = '';
+    const paintAskDot = () => {
+      const on = document.getElementById('stu-pane-remote').style.display !== 'none', b = document.querySelector('#stu-tabs [data-smode="remote"]');
+      if (on) askNew = 0;
+      b.innerHTML = '칠판' + (askNew ? ` <small class="tab-new">질문 ${askNew}</small>` : '');
+    };
+    document.getElementById('stu-tabs').addEventListener('click', () => { if (isTeacherMode) paintAskDot(); });
     function applyRemBoardState(st) {
       if (!st || typeof st !== 'object') return;
       remState = st;
@@ -1057,10 +1076,17 @@
       if (st.className) {
         const badge = document.getElementById('stu-class-badge');
         if (badge) badge.textContent = st.className + '반';
+        // [활동지] 탭은 칠판이 연 반을 따라간다. 폰에서 다른 반을 골라 보고 있으면 칠판이 반을 바꿀 때만 옮긴다
+        if (st.className !== remCls) { remCls = GAS_PARAMS.cls = st.className; turnTfb(remCls); if (LessonCheck.root && LessonCheck.cls !== remCls) LessonCheck.turn(remCls); }
       }
       const asks = Array.isArray(st.asks) ? st.asks : [];
       document.getElementById('rem-asks').hidden = !asks.length;
-      document.getElementById('rem-asks-list').replaceChildren(...asks.map(a => { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = a.who; d.append(b, ' ' + a.text); return d; }));
+      // 다른 탭을 보고 있어도 새 질문이 온 것을 알린다
+      const askKeys = asks.map(a => a.who + '|' + a.text), fresh = asks.filter((a, i) => !askKnown.includes(askKeys[i]));
+      if (fresh.length) { askKnown = askKeys; askNew += fresh.length; if (document.getElementById('stu-pane-remote').style.display === 'none') showToast(`질문 · ${fresh[0].who}: ${fresh[0].text}`); paintAskDot(); }
+      document.getElementById('rem-asks-list').replaceChildren(...asks.map(a => { const d = document.createElement('div'), t = document.createElement('span'), b = document.createElement('b'), k = document.createElement('button'); b.textContent = a.who; t.append(b, ' ' + a.text); k.type = 'button'; k.className = 'tool-btn'; k.textContent = '답함'; k.addEventListener('click', () => sendRemCommand('ask_done', 0, a.id)); d.append(t, k); return d; }));
+      // 방금 뽑은 학생이 피드백의 받는 사람으로 먼저 잡힌다
+      if ((st.picked || '') !== remPicked) { remPicked = st.picked || ''; const v = 'student:' + remPicked; if (remPicked && !document.getElementById('tfb-text').value.trim() && Array.from(tfbSel.options).some(o => o.value === v)) tfbSel.value = v; }
       if (remTimerBig) remTimerBig.textContent = `${tStr}${st.timerRunning ? ' (진행 중)' : ''}`;
       if (remTimerToggleBtn) remTimerToggleBtn.textContent = st.timerRunning ? '⏸ 일시정지' : '▶ 시작';
       const prefix = st.locked ? '잠김' : '연결됨';
@@ -1242,13 +1268,13 @@
       }
     }
 
-    function sendRemCommand(cmd, sec) {
+    function sendRemCommand(cmd, sec, id) {
       if (!remConnected || !remConn || !remConn.open) {
         showRemError('칠판과 연결되어 있지 않습니다. [재연결]을 눌러 주세요.');
         return;
       }
       const now = Date.now();
-      const sig = cmd + ':' + (sec || '');
+      const sig = cmd + ':' + (sec || '') + (id || '');
       if (sig === remLastSendSig && (now - remLastSendAt) < 500) return;
       remLastSendSig = sig;
       remLastSendAt = now;
@@ -1267,7 +1293,7 @@
       remPendingAcks.set(reqId, t);
 
       try {
-        remConn.send({ type: 'cmd', reqId, cmd, sec: sec ? Number(sec) : 0 });
+        remConn.send({ type: 'cmd', reqId, cmd, sec: sec ? Number(sec) : 0, id: id || '' });
       } catch (_) {
         clearTimeout(t);
         remPendingAcks.delete(reqId);

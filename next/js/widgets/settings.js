@@ -413,7 +413,7 @@
   document.getElementById('btn-save-lesson').addEventListener('click', () => {
     const list = getRosterList();
     const prog = document.getElementById('today-progress-input').value.trim() || '(미입력)';
-    const dateStr = new Date().toISOString().slice(0, 10);
+    const dateStr = lessonToday();
     const sceneNotes = (state.scenes || []).map((sc, i) => {
       const pages = (Array.isArray(sc.pages) && sc.pages.length) ? sc.pages : [sc];
       return pages.map((pg, j) => {
@@ -434,7 +434,13 @@
       `- 낸 녹음: ${(state.voiceNotes || []).length}건`,
       `- 명렬 수: ${list.length}명`
     ].join('\n');
-    document.getElementById('save-meta-line').textContent = `${state.selectedClass}반 · ${state.selectedPeriod} · ${state.lessonId}`;
+    document.getElementById('save-meta-line').textContent = `${state.selectedClass}반 · ${state.selectedPeriod} · ${Number(dateStr.slice(5, 7))}월 ${Number(dateStr.slice(8))}일`;
+    {
+      const pages = (state.scenes || []).reduce((n, sc) => n + ((Array.isArray(sc.pages) && sc.pages.length) ? sc.pages : [sc]).filter(p => (p.strokes || []).length || (p.textBoxes || []).some(t => t.text)).length, 0), l = LessonStore.lesson(state.selectedClass), on = l && l.day && l.day.date === dateStr;
+      const wrote = on ? getActiveRosterList().filter(s => LessonStore.work(state.selectedClass, l.id, lessonStuNo(s)).at).length : 0, marked = getActiveRosterList().filter(s => state.studentStage[state.selectedClass + '_' + s]).length;
+      const a = [prog !== '(미입력)' && ['진도', prog], on && ['활동지', `${l.title} · ${wrote}명 씀`], ['판서', pages ? `${pages}쪽` : '없음'], marked && ['활동 표시', `${marked}명`], (state.pickedList || []).length && ['발표', state.pickedList.map(tkName).join(', ')], (state.commMessages || []).length && ['소통·질문', `${state.commMessages.length}건`], (state.pollVotes || []).length && ['설문', `${state.pollVotes.length}명`]].filter(Boolean);
+      document.getElementById('save-sum').replaceChildren(...a.flatMap(x => [['dt', x[0]], ['dd', x[1]]]).map(([t, v]) => { const e = document.createElement(t); e.textContent = v; return e; }));
+    }
     document.getElementById('save-md-preview').value = md;
     document.getElementById('modal-save').classList.add('open');
   });
@@ -443,14 +449,14 @@
     const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `${new Date().toISOString().slice(0, 10)}_${state.selectedClass}_${state.selectedPeriod}.md`;
+    a.download = `${lessonToday()}_${state.selectedClass}_${state.selectedPeriod}.md`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   });
   document.getElementById('btn-send-gas').addEventListener('click', async (ev) => {
     const __btn = ev.currentTarget; const __orig = __btn.textContent;
-    __btn.disabled = true; __btn.textContent = '전송 중... (수십 초 걸릴 수 있어요)';
-    showToast('드라이브·시트로 전송 중...');
+    __btn.disabled = true; __btn.textContent = '저장하는 중입니다';
+    showToast('저장하는 중입니다');
     let __ok = false; try { await __sendGasInner(); __ok = true; } catch (e) { showToast('전송 실패: ' + e.message); } finally { __btn.disabled = false; __btn.textContent = __orig; if (__ok && window.__newLessonAfterSave) { window.__newLessonAfterSave = false; document.getElementById('modal-save').classList.remove('open'); if (window.__resetForNewLesson) window.__resetForNewLesson(); } }
   });
   async function __sendGasInner() {
@@ -459,7 +465,7 @@
     if (!overwrite) state.lessonId = 'LSN_' + Date.now();
     const list = getRosterList();
     const prog = document.getElementById('today-progress-input').value.trim();
-    const dateStr = new Date().toISOString().slice(0, 10);
+    const dateStr = lessonToday();
     let boardPages = []; try { boardPages = window.__cbExportAllScenes ? await window.__cbExportAllScenes() : []; } catch (e) { boardPages = []; }
     if (!Array.isArray(state.pastSessions)) state.pastSessions = [];
     const existingIdx = state.pastSessions.findIndex(p => p.lessonId === state.lessonId);
@@ -509,7 +515,7 @@
       });
       await apiPost('save_past_session', { className: state.selectedClass, session: snap }).catch(() => {});
       document.getElementById('modal-save').classList.remove('open');
-      showToast('구글 드라이브(모든 화면)·누적시트(18컬럼) 전송 완료!');
+      showToast('수업을 저장했습니다');
     } catch (e) {
       document.getElementById('modal-save').classList.remove('open');
       showToast('로컬 아카이브에 저장됨 (' + e.message + ')');

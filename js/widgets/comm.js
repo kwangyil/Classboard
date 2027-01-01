@@ -118,6 +118,11 @@
   }
   document.getElementById('btn-comm-stop').addEventListener('click', () => { state.commStop = !state.commStop; paintCommLimit(); persistLocal(); window.__cbSyncStudentGate(false); showToast(state.commStop ? '학생이 보내는 것을 멈췄습니다' : '학생이 다시 보낼 수 있습니다'); });
   document.getElementById('comm-max-select').addEventListener('change', (e) => { state.commMax = Number(e.target.value); persistLocal(); window.__cbSyncStudentGate(false); showToast(state.commMax ? `한 사람이 한 시간에 ${state.commMax}번까지` : '횟수 제한을 풀었습니다'); });
+  // 답한 질문은 띠와 폰에서 내린다. 기록은 그대로 둔다
+  function askDone(id) {
+    const m = (state.commMessages || []).find(x => x && x.id === id); if (!m) return false;
+    m.done = true; persistLocal(); renderComm(); if (window.__cbRemoteNotify) window.__cbRemoteNotify(); return true;
+  }
   function renderComm() {
     paintCommLimit();
     renderCommPresetEditor();
@@ -183,7 +188,9 @@
       d.className = 'info-card comm-msg-row';
       const raw = tkPlain(text), q = raw.match(/^\[질문 · ([^\]]*)\]\s*(.*)$/);
       d.classList.add(q ? 'is-q' : 'is-comm');
-      d.innerHTML = `<span class="m-raw">${escHtml(q ? `🙋 질문: ${q[2]}` : text)}</span><span class="m-neat">${escHtml(q ? `질문: ${q[2]}` : tkName(raw).replace(/: "(.*)"$/, ': $1'))}</span><button class="comm-msg-del" title="메시지 삭제">×</button>`;
+      d.innerHTML = `<span class="m-raw">${escHtml(q ? `🙋 질문: ${q[2]}` : text)}</span><span class="m-neat">${escHtml(q ? `질문: ${q[2]}` : tkName(raw).replace(/: "(.*)"$/, ': $1'))}</span>${q && !m.done ? '<button type="button" class="tool-btn comm-done">답함</button>' : ''}<button class="comm-msg-del" title="메시지 삭제">×</button>`;
+      d.classList.toggle('done', !!(m && m.done));
+      const dn = d.querySelector('.comm-done'); if (dn) dn.addEventListener('click', () => askDone(m.id));
       d.querySelector('.comm-msg-del').addEventListener('click', () => {
         const removed = state.commMessages.splice(i, 1)[0];
         if (removed && /^sc_/.test(removed.id || '')) state.commGone = (state.commGone || []).concat(removed.id).slice(-400); // 서버 목록에서 다시 들어오지 않게
@@ -233,6 +240,7 @@
       out.push({ key: f.batchId || f.id, kind: 'fb', tag: '피드백', w: 'w-groups', at: at(f.time, i), text: tkPlain(`${f.batchId ? `${f.batchLabel || '여러 명'} ${f.batchCount || 1}명` : tkName(f.targetName)}: ${String(f.text || '').replace(/^\[(칭찬)\]\s*/, '')}`) });
     });
     (state.commMessages || []).forEach((m, i) => {
+      if (m && m.done) return; // 답한 질문
       const o = m && typeof m === 'object' ? m : { text: String(m || '') }, raw = tkPlain(o.text), q = raw.match(/^\[질문 · ([^\]]*)\]\s*(.*)$/), c = raw.match(/^(.*?) → (.*?): "?(.*?)"?$/);
       const text = q ? q[2] : o.anonymous ? tkPlain(o.rawMsg) || raw : c ? `${tkName(c[1])} → ${tkName(c[2])}: ${c[3]}` : raw;
       if (text) out.push({ key: o.id || 'c' + i + text, kind: q ? 'q' : 'comm', tag: q ? '질문' : '소통', w: 'w-comm', at: at(o.time, i), text });

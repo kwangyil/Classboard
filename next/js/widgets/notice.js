@@ -982,6 +982,7 @@
       chipsBox.appendChild(c);
     });
     setPickerFbTarget('student:' + picks[0], picks[0]);
+    if (window.__cbRemoteNotify) window.__cbRemoteNotify(); // 폰의 피드백에 뽑힌 학생이 먼저 잡히게
     document.getElementById('picker-history').textContent = '뽑힘: ' + state.pickedList.join(', ');
     if (typeof playClassroomSfx === 'function') playClassroomSfx('picker');
     persistLocal();

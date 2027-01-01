@@ -218,7 +218,7 @@
       const uBox = document.createElement('div');
       uBox.className = 'group-box unassigned-box';
       uBox.dataset.dropGroup = '0';
-      uBox.innerHTML = `<div class="group-box-head"><span>전체 활동 명단 (${list.length}명 · 모둠 편성 전)</span><button type="button" id="btn-auto-groups-inline" class="tool-btn active" style="height:26px;padding:0 9px;font-size:11.5px;">모둠 자동 편성</button></div><div class="group-members"></div>`;
+      uBox.innerHTML = `<div class="group-box-head"><span>전체 활동 명단 (${list.length}명 · 모둠 편성 전)</span><button type="button" id="btn-auto-groups-inline" class="tool-btn active">모둠 자동 편성</button></div><div class="group-members"></div>`;
       const autoInlineBtn = uBox.querySelector('#btn-auto-groups-inline');
       if (autoInlineBtn) {
         autoInlineBtn.addEventListener('click', () => {

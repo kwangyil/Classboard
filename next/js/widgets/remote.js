@@ -3,7 +3,7 @@
     'scene_prev', 'scene_next', 'page_prev', 'page_next',
     'timer_toggle', 'timer_add', 'timer_set', 'timer_full', 'timer_reset', 'state_req',
     'board_stroke_live', 'board_stroke_commit', 'board_clear', 'board_undo',
-    'open_cam', 'open_voice', 'remote_voice_send'
+    'open_cam', 'open_voice', 'remote_voice_send', 'ask_done'
   ]);
   function isMobileAppMode() {
     const m = String(GAS_PARAMS.mode || '').toLowerCase();
@@ -41,7 +41,8 @@
       timerSec,
       swSec,
       timerRunning: !!timerRunning,
-      asks: (state.commMessages || []).filter(m => m && m.kind === 'question').slice(-4).reverse().map(m => ({ who: (String(m.text).match(/\[질문 · ([^\]]*)\]/) || [])[1] || '', text: m.rawMsg || '' })), // 이름은 선생님 폰에서만
+      asks: (state.commMessages || []).filter(m => m && m.kind === 'question' && !m.done).slice(-4).reverse().map(m => ({ id: m.id, who: (String(m.text).match(/\[질문 · ([^\]]*)\]/) || [])[1] || '', text: m.rawMsg || '' })), // 이름은 선생님 폰에서만
+      picked: (state.pickedList || []).slice(-1)[0] || '',
       timerFull: !!(tCfg && tCfg.visible && tCfg.maximized),
       locked: !!state.isLocked
     };
@@ -124,7 +125,7 @@
     }
 
     const now = Date.now();
-    const sig = cmd + ':' + sec;
+    const sig = cmd + ':' + sec + ':' + (msg.id || '');
     const isStreamCmd = (cmd === 'board_stroke_live' || cmd === 'board_stroke_commit');
     if ((reqId && remoteSeenReqIds.has(reqId)) || (!isStreamCmd && sig === remoteLastCmdSig && (now - remoteLastCmdAt) < 500)) {
       return { ok: false, cmd, reqId, duplicate: true, message: '중복 신호 무시됨', state: buildRemoteState() };
@@ -150,6 +151,7 @@
       }
     };
 
+    if (cmd === 'ask_done') { const ok = askDone(String(msg.id || '')); return { ok, cmd, reqId, message: '답한 질문으로 내렸습니다', error: '이미 없는 질문입니다.', state: buildRemoteState() }; }
     if (cmd === 'scene_prev') {
       const r = window.__cbRemoteBoard ? window.__cbRemoteBoard.scenePrev() : { ok: false, message: '판서 준비 전' };
       return { ok: r.ok, cmd, reqId, message: r.message, state: buildRemoteState() };

@@ -16,7 +16,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261230-3">
+<link rel="stylesheet" href="css/app.css?v=20270102-1">
 </head>
 <body>
 <header id="topbar">
@@ -465,21 +465,21 @@
 <div id="modal-save" class="modal-backdrop">
   <div class="modal-box">
     <div class="modal-header">
-      <span>수업 기록 저장 미리보기 (ClassBoard_누적과정기록)</span>
-      <button class="tool-btn close-modal">×</button>
+      <span>수업 저장</span>
+      <button class="tool-btn close-modal" aria-label="닫기">×</button>
     </div>
-    <div class="modal-body" style="display:flex;flex-direction:column;gap:8px;">
-      <div id="save-meta-line" style="font-size:12.5px;font-weight:800;"></div>
-      <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;">
-        <label><input type="radio" name="saveModeOpt" value="overwrite" checked /> 기존 수업ID 덮어쓰기</label>
-        <label><input type="radio" name="saveModeOpt" value="new" /> 새 수업ID로 별도 저장</label>
+    <div class="modal-body">
+      <b id="save-meta-line"></b>
+      <dl id="save-sum"></dl>
+      <div class="save-mode">
+        <label><input type="radio" name="saveModeOpt" value="overwrite" checked /> 이번 시간 기록에 저장</label>
+        <label><input type="radio" name="saveModeOpt" value="new" /> 따로 새로 저장</label>
       </div>
-      <textarea id="save-md-preview" class="code-preview"></textarea>
+      <details><summary>저장할 글 보고 고치기</summary><textarea id="save-md-preview" class="code-preview"></textarea><button id="btn-download-md" class="tool-btn">글 파일로 내려받기</button></details>
     </div>
     <div class="modal-footer">
-      <button id="btn-download-md" class="tool-btn">⬇️ .md 저장</button>
-      <button id="btn-send-gas" class="tool-btn success-tool">드라이브·시트 전송</button>
       <button class="tool-btn close-modal">닫기</button>
+      <button id="btn-send-gas" class="tool-btn success-tool">저장</button>
     </div>
   </div>
 </div>
@@ -561,6 +561,7 @@
     </div>
     <div class="stu-tabs" id="stu-tabs">
       <button data-smode="remote" style="display:none;">칠판</button>
+      <button data-smode="check" style="display:none;">활동지</button>
       <button data-smode="teacher" style="display:none;">피드백</button>
       <button data-smode="worksheet" style="display:none;">활동지</button>
       <button data-smode="student" class="active">제출</button>
@@ -572,6 +573,8 @@
     </div>
     </div>
     <div class="stu-main">
+
+    <div id="stu-pane-check" style="display:none;flex-direction:column;"></div>
 
     <div id="stu-pane-remote" style="display:none;flex-direction:column;gap:10px;">
       <div id="rem-status-bar" class="rem-status-bar wait">
@@ -693,7 +696,7 @@
 
     <div id="stu-pane-student" style="display:flex;flex-direction:column;gap:8px;">
       <h2 class="stu-pane-title">사진 제출</h2>
-      <input id="stu-no" class="stu-field" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric" placeholder="학번 4자리 (예: 2801) *" />
+      <input id="stu-no" class="stu-field" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric" placeholder="학번 *" />
       <input id="stu-name" class="stu-field" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="이름 *" />
       <input id="stu-act" class="stu-field" autocomplete="off" value="활동지" placeholder="활동 이름" />
       <label class="stu-file"><input id="stu-files" type="file" accept="image/*" multiple /><b>사진 고르기</b><span>고른 사진이 없습니다</span></label>
@@ -708,7 +711,7 @@
       <input id="stu-poll-id" class="stu-field" autocomplete="off" placeholder="설문 ID (QR 접속 시 자동 입력)" />
       <button id="btn-stu-poll-load" class="stu-btn secondary">설문 불러오기</button>
       <div id="stu-poll-id-wrap" style="display:none;flex-direction:column;gap:6px;">
-        <input id="stu-poll-no" class="stu-field" autocomplete="off" inputmode="numeric" placeholder="학번 4자리 (예: 2801) *" />
+        <input id="stu-poll-no" class="stu-field" autocomplete="off" inputmode="numeric" placeholder="학번 *" />
         <input id="stu-poll-name" class="stu-field" autocomplete="off" placeholder="이름 *" />
       </div>
       <div id="stu-poll-q" style="font-weight:800;font-size:15px;"></div>
@@ -722,7 +725,7 @@
       <h2 class="stu-pane-title">녹음 제출</h2>
       <p class="note">마이크를 입에 한 뼘 안으로 대고 말하세요</p>
       <input id="sv-group" class="stu-field" autocomplete="off" placeholder="모둠명 (선택 · 예: 1조)" />
-      <input id="sv-no" class="stu-field" autocomplete="off" inputmode="numeric" placeholder="학번 4자리 (필수 · 예: 2801) *" />
+      <input id="sv-no" class="stu-field" autocomplete="off" inputmode="numeric" placeholder="학번 *" />
       <input id="sv-name" class="stu-field" autocomplete="off" placeholder="이름 (필수) *" />
       <div style="display:flex;gap:8px;">
         <button id="btn-sv-rec" class="stu-btn success" style="flex:1;">녹음 시작</button>
@@ -760,7 +763,7 @@
         <div class="stu-section-title">친구에게 응원·피드백 보내기</div>
         <select id="scomm-to-select" class="stu-field"></select>
         <div id="scomm-preset-row" class="stu-preset-row"></div>
-        <input id="scomm-msg-input" class="stu-field" autocomplete="off" placeholder="응원·피드백 메시지 입력..." />
+        <input id="scomm-msg-input" class="stu-field" autocomplete="off" placeholder="어떤 점이 도움이 됐는지 쓰세요" />
         <button id="btn-scomm-send" type="button" class="stu-btn success">응원 보내기</button>
         <div id="scomm-msg" style="font-size:13px;font-weight:700;color:var(--on);"></div>
       </div>
@@ -787,7 +790,7 @@
       <div id="tfb-quick-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
       <div style="display:flex;gap:6px;">
         <button id="btn-tfb-mic" class="stu-btn" style="flex:1;">말하기</button>
-        <button id="btn-tfb-mic-stop" class="stu-btn danger" style="width:84px;">■ 중지</button>
+        <button id="btn-tfb-mic-stop" class="stu-btn danger" style="flex:none;">멈추기</button>
       </div>
       <textarea id="tfb-text" class="stu-field" autocomplete="off" rows="2" placeholder="말한 내용 확인·수정 또는 직접 입력..."></textarea>
       <button id="btn-tfb-send" class="stu-btn">남기기</button>
@@ -945,28 +948,28 @@
 </div>
 <div id="toast"></div>
 <script>window.__GAS_PARAMS__ = window.__GAS_PARAMS__ || {};</script>
-<script src="js/core.js?v=20261230-3"></script>
-<script src="js/widgets/groups.js?v=20261230-3"></script>
-<script src="js/widgets/attendance.js?v=20261230-3"></script>
-<script src="js/widgets/poll.js?v=20261230-3"></script>
-<script src="js/widgets/comm.js?v=20261230-3"></script>
-<script src="js/widgets/qr.js?v=20261230-3"></script>
-<script src="js/widgets/timer.js?v=20261230-3"></script>
-<script src="js/shell.js?v=20261230-3"></script>
-<script src="js/widgets/board.js?v=20261230-3"></script>
-<script src="js/widgets/voice.js?v=20261230-3"></script>
-<script src="js/widgets/camera.js?v=20261230-3"></script>
-<script src="js/widgets/screens.js?v=20261230-3"></script>
-<script src="js/widgets/nearmic.js?v=20261230-3"></script>
-<script src="js/widgets/student.js?v=20261230-3"></script>
-<script src="js/widgets/hwp.js?v=20261230-3"></script>
-<script src="js/widgets/lesson.js?v=20261230-3"></script>
-<script src="js/widgets/join.js?v=20261230-3"></script>
-<script src="js/widgets/day.js?v=20261230-3"></script>
-<script src="js/boot.js?v=20261230-3"></script>
-<script src="js/widgets/notice.js?v=20261230-3"></script>
-<script src="js/widgets/settings.js?v=20261230-3"></script>
-<script src="js/widgets/remote.js?v=20261230-3"></script>
+<script src="js/core.js?v=20270102-1"></script>
+<script src="js/widgets/groups.js?v=20270102-1"></script>
+<script src="js/widgets/attendance.js?v=20270102-1"></script>
+<script src="js/widgets/poll.js?v=20270102-1"></script>
+<script src="js/widgets/comm.js?v=20270102-1"></script>
+<script src="js/widgets/qr.js?v=20270102-1"></script>
+<script src="js/widgets/timer.js?v=20270102-1"></script>
+<script src="js/shell.js?v=20270102-1"></script>
+<script src="js/widgets/board.js?v=20270102-1"></script>
+<script src="js/widgets/voice.js?v=20270102-1"></script>
+<script src="js/widgets/camera.js?v=20270102-1"></script>
+<script src="js/widgets/screens.js?v=20270102-1"></script>
+<script src="js/widgets/nearmic.js?v=20270102-1"></script>
+<script src="js/widgets/student.js?v=20270102-1"></script>
+<script src="js/widgets/hwp.js?v=20270102-1"></script>
+<script src="js/widgets/lesson.js?v=20270102-1"></script>
+<script src="js/widgets/join.js?v=20270102-1"></script>
+<script src="js/widgets/day.js?v=20270102-1"></script>
+<script src="js/boot.js?v=20270102-1"></script>
+<script src="js/widgets/notice.js?v=20270102-1"></script>
+<script src="js/widgets/settings.js?v=20270102-1"></script>
+<script src="js/widgets/remote.js?v=20270102-1"></script>
 
 </body>
 </html>
