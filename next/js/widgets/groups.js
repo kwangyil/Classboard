@@ -44,6 +44,13 @@
     if (!was[1] && done(list)) showToast('모두 마쳤습니다');
   }
 
+  function stepGroupStage(g) {
+    const k = state.selectedClass + '_G' + g, max = Math.max(1, Number(state.groupStageCount || state.stageCount) || 3);
+    state.groupStage[k] = ((state.groupStage[k] || 0) + 1) % (max + 1);
+    persistLocal();
+    renderRoster();
+  }
+
   function renderRoster() {
     const grid = document.getElementById('roster-grid');
     const gbar = document.getElementById('group-stage-bar');
@@ -176,9 +183,7 @@
           <div class="group-members"></div>`;
         box.querySelector('[data-gstage]').addEventListener('click', (ev) => {
           ev.stopPropagation();
-          state.groupStage[gKey] = (gst + 1) % (grpMaxStage + 1);
-          persistLocal();
-          renderRoster();
+          stepGroupStage(g);
         });
         box.addEventListener('click', (ev) => {
           if (ev.target.closest('.stu-chip') || ev.target.closest('[data-gstage]') || ev.target.closest('.stu-unassign-btn')) return;

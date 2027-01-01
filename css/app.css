@@ -685,10 +685,12 @@ body:has(#prep-root:not([hidden]))>#lesson-print{display:block!important;color:#
 #save-meta-line{font-size:20px}#save-sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:14px 0;font-size:17px}#save-sum dt{color:var(--mute)}#save-sum dd{margin:0;font-weight:600}.save-mode{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px;margin-bottom:12px}#modal-save summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--mute)}#modal-save details .tool-btn{margin-top:8px}
 #rem-asks-list>div{display:flex;align-items:center;gap:8px}#rem-asks-list span{flex:1;min-width:0;overflow-wrap:anywhere}#rem-asks-list .tool-btn{flex:none;min-height:42px}.comm-msg-row.done{opacity:.5}.comm-done{flex:none}
 
-/* 20270102-3 */
+/* 20270102-4 */
 .lb-prog>span small{display:block;font-size:calc(15px*var(--fs));font-weight:500;color:var(--mute);overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .lb-st{font-style:normal;font-size:14px;font-weight:700;background:var(--warm,#ffeec2);color:#5c3d00;border-radius:6px;padding:2px 7px}
 .ls-tabs small.nt{background:#ffe9ad;color:#5c3d00;border-radius:6px;padding:1px 7px}
 .ls-thx{margin-top:12px;min-height:48px;font-size:16px;align-self:flex-start}.ls-thx[hidden]{display:none}
 .ck-rel{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
 body:not(:has(#student-mode-root.open,#check-root,#prep-root:not([hidden]))) #toast{top:5px;padding:8px 20px}
+.lb-grp{min-width:calc(136px*var(--fs));border:0;border-radius:8px;background:var(--paper);min-height:44px;padding:0 10px;font-size:calc(18px*var(--fs));font-weight:700;display:inline-flex;align-items:center;gap:7px;color:inherit}
+.ck-head2 .lv-sent{margin:8px 0 0}

@@ -665,20 +665,21 @@
           return `<button type="button" class="tool-btn ${on ? 'active' : ''}" data-lb="start" data-id="${it.id}" ${bad ? 'disabled' : ''}><b>${escHtml(p.title || '제목 없음')}</b><small>${on ? '지금 하는 중' : bad || (past ? '이어서 하기' : lessonCount(p))}</small></button>`;
         }).join('') || '<span class="note">준비한 활동지가 없습니다.</span>';
       }
-      const sig = JSON.stringify([this.cls, l, live && live.notes, works, LessonNet.boardMsg, all.map(s => state.studentStage[`${this.cls}_${s}`] || 0), state.studentStageCount]);
+      const sig = JSON.stringify([this.cls, l, live && live.notes, works, LessonNet.boardMsg, all.map(s => state.studentStage[`${this.cls}_${s}`] || 0), state.studentStageCount, l && l.groupNos.map(g => state.groupStage[`${this.cls}_G${g}`] || 0), state.groupStageCount]);
       if (sig === this.sig) return;
       this.sig = sig;
       const fb = document.querySelector('#w-lesson [data-lb=fill]'); if (fb) fb.hidden = LessonNet.on();
       document.getElementById('lesson-sub').textContent = l ? l.title : '';
       if (!l) { this.body.innerHTML = '<div class="note">[활동지 고르기]에서 오늘 쓸 활동지를 고르면 학생 화면에 바로 열립니다.</div>'; return; }
       const maxSt = Math.max(1, Number(state.studentStageCount || state.stageCount) || 3), st = (s) => state.studentStage[`${this.cls}_${s}`] || 0;
+      const gMax = Math.max(1, Number(state.groupStageCount || state.stageCount) || 3), gst = (g) => state.groupStage[`${this.cls}_G${g}`] || 0;
       const chips = (a) => `<div class="lb-mem">${a.map(s => { const n = lessonDone(l, works[s]); return `<button type="button" class="lb-stu ${n >= l.parts.length ? 'full' : ''}" data-lb="stage" data-s="${escHtml(s)}" aria-label="${escHtml(s)} ${st(s) || '아직'} 단계">${stuHtml(s)}${st(s) ? `<i class="lb-st">${st(s) >= maxSt ? '완료' : `${st(s)}단계`}</i>` : ''}<em>${n}/${l.parts.length}</em></button>`; }).join('')}</div>`;
       const loose = all.filter(s => !l.groups[s]);
       this.body.innerHTML = `${LessonNet.boardMsg ? `<div class="note lb-bad" role="status">${escHtml(LessonNet.boardMsg)}</div>` : ''}
         <div class="lb-prog">${l.parts.map((p, i) => `<span>${l.type === 'choice' ? escHtml(p.title || `${i + 1}번`) : `활동 ${i + 1}`} <b>${all.filter(s => lessonMine(l, works[s], i)).length}</b>/${all.length}명${l.type === 'choice' || !p.title ? '' : `<small>${escHtml(p.title)}</small>`}</span>`.replace('<span>', `<span style="--p:${all.length ? Math.round(all.filter(s => lessonMine(l, works[s], i)).length / all.length * 100) : 0}%">`)).join('')}</div>
-        ${l.groupNos.map(g => `<div class="lb-row"><b>${g}모둠</b>${lessonNoteBtns(l, live, g)}${chips(all.filter(s => l.groups[s] === g))}</div>`).join('')}
+        ${l.groupNos.map(g => `<div class="lb-row"><b><button type="button" class="lb-grp" data-lb="gstage" data-g="${g}">${g}모둠${gst(g) ? `<i class="lb-st">${gst(g) >= gMax ? '완료' : `${gst(g)}단계`}</i>` : ''}</button></b>${lessonNoteBtns(l, live, g)}${chips(all.filter(s => l.groups[s] === g))}</div>`).join('')}
         ${loose.length ? `<div class="lb-row"><b>${l.groupNos.length ? '모둠 없음' : '전체'}</b>${chips(loose)}</div>` : ''}
-        <div class="note">${l.groupNos.length ? '이름을 누르면 단계가 오릅니다. 쪽지 번호를 누르면 그 모둠에 주고, 다시 누르면 걷습니다.' : '이름을 누르면 단계가 오릅니다. 모둠은 [활동] 창에서 짜면 여기에 바로 나옵니다.'}</div>`;
+        <div class="note">${l.groupNos.length ? '모둠이나 이름을 누르면 단계가 오릅니다. 쪽지 번호를 누르면 그 모둠에 주고, 다시 누르면 걷습니다.' : '이름을 누르면 단계가 오릅니다. 모둠은 [활동] 창에서 짜면 여기에 바로 나옵니다.'}</div>`;
     },
     start(id) {
       const it = LessonStore.library().find(x => x.id === id); if (!it) return;
@@ -731,18 +732,21 @@
       if (act === 'open') { window.open(`${location.pathname}?mode=student&cls=${encodeURIComponent(this.cls)}`, '_blank', 'noopener'); return; }
       if (!l) { showToast('먼저 활동지를 골라 주세요'); return; }
       if (act === 'names') { this.names = !this.names; this.tick(); }
+      else if (act === 'gstage') { stepGroupStage(Number(b.dataset.g)); this.tick(); }
       else if (act === 'stage') { stepStage(b.dataset.s); this.tick(); }
       else if (act === 'fill') { this.fill(l); this.sig = ''; this.tick(); }
     },
     // 시험판에서 창을 채워 보기 위한 가짜 답. 이미 쓴 답은 건드리지 않는다.
     fill(l) {
+      const said = ['글에서 까닭을 찾아 한 문장으로 적었다.', '비슷한 말이 되풀이되어 뜻이 더 강해진다고 생각한다.', '잘 모르겠다', '앞 문단과 이어 보니 글쓴이가 하고 싶은 말이 보였다. 그래서 이 부분이 중요하다고 생각한다.', '고른 까닭을 내 경험과 이어 보았다.'];
       this.roster().forEach((s, n) => {
         const no = lessonStuNo(s), w = LessonStore.work(this.cls, l.id, no);
         if (Object.keys(w.v).length) return;
         l.parts.forEach((p, i) => {
           if (n % 4 === 3 && i > 3) return;
-          p.qs.forEach((q, j) => { const k = `${i}.${j}`; w.v[k + '.mine'] = q.opts.length ? String(((n + i) % q.opts.length) + 1) : '(보기용) 내가 쓴 답'; if (i === l.groups[s] - 1) w.v[k + '.talk'] = '(보기용) 토의한 내용'; });
+          p.qs.forEach((q, j) => { const k = `${i}.${j}`; w.v[k + '.mine'] = q.opts.length ? String(((n + i) % q.opts.length) + 1) : said[(n + i * 2 + j) % said.length]; if (i === l.groups[s] - 1) w.v[k + '.talk'] = '모둠에서 이야기한 것: 서로 다르게 읽은 곳을 견주어 하나로 정리했다.'; });
         });
+        if (n % 4 !== 3) w.v.sum = ['친구 설명을 듣고 처음 생각을 바꾸었다.', '내가 놓친 부분을 알게 되었다.', '까닭까지 말하니 더 잘 이해되었다.'][n % 3];
         w.who = s; w.at = Date.now();
         LessonStore.saveWork(this.cls, l.id, no, w);
       });
@@ -851,7 +855,7 @@
       this.sort();
       const n = all.filter(s => this.wrote(this.work(lessonStuNo(s)), i)).length, q = i < l.parts.length ? l.parts[i].qs.map(x => x.text).join(' / ') : '친구들을 만난 뒤 내 정리';
       const gs = l.groupNos.map(g => `<button type="button" class="tool-btn" data-ckall="${g}">${g}모둠</button>`).join('');
-      return `<div class="ck-head2"><div><b>${escHtml(lessonPart(l, i < l.parts.length ? i : -1))}</b> <small>${n}명 씀 · ${all.length - n}명 아직</small></div><p>${escHtml(q)}</p><div class="ck-gs"><small>고르기</small><button type="button" class="tool-btn" data-ckall="0">모두</button>${gs}</div></div>
+      return `<div class="ck-head2"><div><b>${escHtml(lessonPart(l, i < l.parts.length ? i : -1))}</b> <small>${n}명 씀 · ${all.length - n}명 아직</small></div><p>${escHtml(q)}</p><div class="ck-gs"><small>고르기</small><button type="button" class="tool-btn" data-ckall="0">모두</button>${gs}</div>${lessonSent(this.hints().filter(x => x.i === i).slice(-2).reverse())}</div>
         <div class="ck-grid">${this.order.map(s => {
           const no = lessonStuNo(s), w = this.work(no), body = this.begun(w, i) ? this.brief(w, i) : '', on = this.picks.includes(no), st = this.still(w), got = this.hints().filter(x => x.i === i && x.to.includes(no));
           return `<div class="ck-cell ${on ? 'on' : ''} ${body || got.length ? 'has' : ''}"><button type="button" class="ck-hit" data-ckpick="${no}" aria-pressed="${on}"><span class="ck-name">${escHtml(s.replace(/^\d+\s*/, ''))}${body ? '' : '<em>아직 안 씀</em>'}${st ? `<em>${st}분째 그대로</em>` : ''}</span>${body ? `<span class="ck-txt">${body}</span>` : ''}${got.map(x => `<span class="ck-got">힌트 보냄: ${escHtml(x.text)}</span>`).join('')}</button><button type="button" class="ck-more" data-sel="s${no}" aria-label="${escHtml(s)} 글 모두 보기">모두 보기</button></div>`;
