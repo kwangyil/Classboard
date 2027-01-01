@@ -119,8 +119,24 @@
     window.__cbTimerEnd = end; clearTimeout(stuTimerT);
     stuTimerT = setTimeout(() => { if (window.__cbSyncStudentGate) window.__cbSyncStudentGate(false); }, 700);
   }
+  // 칠판을 새로고침하거나 닫았다 열어도 알람이 이어지게 남겨 둔다
+  const TIMER_KEY = 'cb_timer' + SFX;
+  let timerWas = null;
+  try { timerWas = GAS_PARAMS.mode ? null : JSON.parse(localStorage.getItem(TIMER_KEY)); } catch (_) {}
+  function keepTimer() {
+    if (GAS_PARAMS.mode || timerWas) return;
+    try { localStorage.setItem(TIMER_KEY, JSON.stringify({ m: timerMode, run: timerRunning, t: Date.now(), v: timerMode === 'stopwatch' ? swSec : timerSec })); } catch (_) {}
+  }
+  function restoreTimer() {
+    const w = timerWas; timerWas = null;
+    if (!w || !(w.v >= 0) || Date.now() - w.t > 3 * 3600000) return;
+    const gone = w.run ? Math.floor((Date.now() - w.t) / 1000) : 0;
+    if (w.m === 'stopwatch') { timerMode = 'stopwatch'; swSec = w.v + gone; }
+    else { if (w.v - gone <= 0) return; timerSec = w.v - gone; }
+    if (w.run) document.getElementById('btn-timer-toggle').click(); else renderTimer();
+  }
   function renderTimer() {
-    tellTimer();
+    tellTimer(); keepTimer();
     const val = Math.max(0, Math.floor(Number(timerMode === 'stopwatch' ? swSec : timerSec) || 0));
     const m = Math.floor(val / 60);
     const s = val % 60;

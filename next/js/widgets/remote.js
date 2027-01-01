@@ -816,3 +816,4 @@
   if (!SIDE_PAGE) startRemoteHost(false);
   LessonBoard.init();
   if (!GAS_PARAMS.mode) { LessonDay.init(); LessonLog.init(); }
+  restoreTimer(); // 새로고침 전에 돌던 알람을 잇는다

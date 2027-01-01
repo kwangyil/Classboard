@@ -858,13 +858,18 @@
   document.getElementById('btn-timer-toggle').addEventListener('click', () => {
     timerRunning = !timerRunning; clearInterval(timerInterval);
     if (timerRunning) {
+      // 창이 가려져 느리게 돌아도 밀리지 않게, 지난 시간을 재서 뺀다
+      let mark = Date.now();
       timerInterval = setInterval(() => {
+        const n = Math.floor((Date.now() - mark) / 1000);
+        if (n < 1) return;
+        mark += n * 1000;
         if (timerMode === 'stopwatch') {
-          swSec++;
+          swSec += n;
           renderTimer();
         } else {
           if (timerSec > 0) {
-            timerSec--;
+            timerSec = Math.max(0, timerSec - n);
             renderTimer();
             if (timerSec === 0) {
               timerRunning = false; clearInterval(timerInterval);
@@ -876,7 +881,7 @@
             timerRunning = false; clearInterval(timerInterval); renderTimer();
           }
         }
-      }, 1000);
+      }, 200);
     }
     renderTimer();
   });
